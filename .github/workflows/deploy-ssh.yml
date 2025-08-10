@@ -1,0 +1,31 @@
+name: Deploy (SSH)
+
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        description: "SSH host"
+        required: true
+      user:
+        description: "SSH username"
+        required: true
+      path:
+        description: "Path on server"
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ inputs.host }}
+          username: ${{ inputs.user }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -euo pipefail
+            cd ${{ inputs.path }}
+            # Deploy using Kubernetes manifests
+            kubectl apply -f infrastructure/
+            kubectl rollout restart deployment/skydrop-app

@@ -1,0 +1,49 @@
+import { Callout } from 'nextra/components'
+import { Steps } from 'nextra/components'
+
+# Deployment Guide
+
+SkyDrop is designed for Kubernetes deployment with automated CI/CD pipelines and production-ready configurations.
+
+<Callout type="info" emoji="🚀">
+  The deployment process uses the same infrastructure patterns as local development, ensuring consistency across environments.
+</Callout>
+
+## Container Images
+
+Images are automatically built and pushed to GitHub Container Registry:
+
+```bash
+# Images are available at:
+ghcr.io/minemidnight/skydrop:latest
+ghcr.io/minemidnight/skydrop:v1.0.0
+```
+
+## Production Deployment
+
+<Steps>
+### Configure Kubernetes Cluster
+Ensure your cluster has the required resources and networking.
+
+### Deploy Infrastructure
+```bash
+kubectl apply -k infrastructure/production/overlays/production
+```
+
+### Verify Deployment
+```bash
+kubectl get pods -n skydrop
+kubectl get ingress -n skydrop
+```
+
+### Configure DNS
+Point your domain to the cluster's load balancer IP.
+</Steps>
+
+## Environment Configuration
+
+Production deployments use environment-specific overlays with Kustomize for configuration management.
+
+## Monitoring
+
+Production deployments include comprehensive monitoring and alerting through Kubernetes-native tools.

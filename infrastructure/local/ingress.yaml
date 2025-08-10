@@ -1,0 +1,114 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: skydrop-ingress
+  namespace: skydrop
+  labels:
+    app.kubernetes.io/name: skydrop-ingress
+    app.kubernetes.io/instance: local
+    app.kubernetes.io/part-of: skydrop
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: skydrop-security@kubernetescrd
+spec:
+  tls:
+    - hosts:
+        - app.local.skydrop.dev
+        - admin.local.skydrop.dev
+        - docs.local.skydrop.dev
+      secretName: skydrop-tls
+  rules:
+    # Main application
+    - host: app.local.skydrop.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: skydrop-app
+                port:
+                  name: http
+
+    # Admin interface (same app, different routing)
+    - host: admin.local.skydrop.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: skydrop-app
+                port:
+                  name: http
+
+    # Documentation site
+    - host: docs.local.skydrop.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: skydrop-docs
+                port:
+                  name: http
+
+---
+# Traefik Dashboard Ingress
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: traefik-dashboard
+  namespace: skydrop
+  labels:
+    app.kubernetes.io/name: traefik-dashboard
+    app.kubernetes.io/instance: local
+    app.kubernetes.io/part-of: skydrop
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.service: api@internal
+spec:
+  tls:
+    - hosts:
+        - traefik.local.skydrop.dev
+      secretName: skydrop-tls
+  rules:
+    - host: traefik.local.skydrop.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: traefik
+                port:
+                  number: 9080
+
+---
+# Security middleware for headers
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: security
+  namespace: skydrop
+  labels:
+    app.kubernetes.io/name: security-middleware
+    app.kubernetes.io/instance: local
+    app.kubernetes.io/part-of: skydrop
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: "https"
+    customResponseHeaders:
+      X-Frame-Options: "DENY"
+      X-Content-Type-Options: "nosniff"
+      X-XSS-Protection: "1; mode=block"
+      Referrer-Policy: "strict-origin-when-cross-origin"
+      Permissions-Policy: "camera=(), microphone=(), geolocation=(), browsing-topics=()"
+      Strict-Transport-Security: "max-age=31536000; includeSubDomains; preload"
+    contentSecurityPolicy: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'self'; frame-src 'none';"

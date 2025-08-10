@@ -1,0 +1,55 @@
+// External data integration models
+/// Currency exchange rates for price normalization
+model CurrencyRate {
+  id        String   @id @default(cuid())
+  fromCode  String   // e.g., "EUR", "GBP", "JPY"
+  toCode    String   // e.g., "USD"
+  rate      Float    // Exchange rate to convert from -> to
+  fetchedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@unique([fromCode, toCode])
+  @@index([fetchedAt])
+
+}
+
+/// Weather and seasonality data for dropzones
+model WeatherData {
+  id                String   @id @default(cuid())
+  dropzoneId        String
+  month             Int      // 1-12
+  avgTempCelsius    Float?
+  avgWindSpeedKmh   Float?
+  rainyDaysPct      Float?   // Percentage of rainy days
+  cloudCoverPct     Float?   // Average cloud cover percentage
+  visibility        String?  // Good/Fair/Poor
+  jumpablePhrase    String?  // e.g., "Excellent", "Good with wind limits", "Limited by weather"
+  jumpableDaysPct   Float?   // Estimated percentage of jumpable days
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([dropzoneId, month])
+  @@index([dropzoneId])
+
+}
+
+/// API keys for external services (weather, maps, etc.)
+model ApiKey {
+  id          String   @id @default(cuid())
+  name        String   // e.g., "exchange_rates", "weather_api", "maps"
+  keyValue    String   // encrypted API key
+  provider    String   // e.g., "exchangerate-api", "openweather", "mapbox"
+  isActive    Boolean  @default(true)
+  dailyLimit  Int?     // Optional daily usage limit
+  usageCount  Int      @default(0)
+  lastUsed    DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([name])
+  @@index([provider])
+  @@index([isActive])
+
+}

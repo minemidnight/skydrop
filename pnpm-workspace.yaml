@@ -1,0 +1,13 @@
+packages:
+  - "packages/*"
+  - "infrastructure"
+  - "docs"
+
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - esbuild
+  - prisma
+  - sharp
+  - swc
+

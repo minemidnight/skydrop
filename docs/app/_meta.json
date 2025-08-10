@@ -1,0 +1,8 @@
+{
+  "index": "Introduction",
+  "cli": "CLI Reference",
+  "infrastructure": "Infrastructure",
+  "development": "Development",
+  "api": "API Reference",
+  "deployment": "Deployment"
+}

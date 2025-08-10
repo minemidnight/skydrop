@@ -1,0 +1,35 @@
+{
+  "name": "@skydrop/shared",
+  "version": "1.0.0",
+  "description": "Shared utilities and constants for SkyDrop",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./domains": "./dist/domains.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "eslint src --fix",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@skydrop/eslint-config": "workspace:*",
+    "@skydrop/tsconfig": "workspace:*",
+    "@types/node": "24.2.1",
+    "typescript": "5.9.2",
+    "eslint": "^9.33.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "skydrop",
+    "shared",
+    "utilities"
+  ]
+}

@@ -1,0 +1,161 @@
+import { Callout } from 'nextra/components'
+import { Cards } from 'nextra/components'
+import { Steps } from 'nextra/components'
+import { Tabs } from 'nextra/components'
+import { ArchitectureDiagram } from '../components/ArchitectureDiagram'
+
+# SkyDrop Documentation
+
+Welcome to the comprehensive documentation for SkyDrop - the modern skydiving dropzone directory platform.
+
+<Callout type="info" emoji="🚀">
+  SkyDrop is built with modern web technologies and cloud-native infrastructure, designed for scalability and developer experience.
+</Callout>
+
+## What is SkyDrop?
+
+SkyDrop is a comprehensive platform for discovering and comparing skydiving dropzones worldwide. It features:
+
+- **Interactive Map**: Explore dropzones with advanced clustering and filtering
+- **Comprehensive Database**: Detailed information on dropzones, pricing, and facilities  
+- **Real-time Data**: Weather integration and currency normalization
+- **Admin Panel**: Complete management interface for operators
+- **API Access**: RESTful API for third-party integrations
+
+## Quick Start
+
+Get SkyDrop running locally in minutes with our unified CLI:
+
+<Steps>
+### Install Dependencies
+
+```bash
+pnpm install
+```
+
+### Complete Setup
+
+```bash
+pnpm sd setup
+```
+
+This command handles everything: CLI installation, Kubernetes cluster setup, database initialization, and application deployment.
+
+### Start Development
+
+```bash
+pnpm sd deploy --watch
+```
+
+### Access Your Environment
+
+- **Application**: https://app.local.skydrop.dev
+- **Admin Panel**: https://admin.local.skydrop.dev
+- **Traefik Dashboard**: https://traefik.local.skydrop.dev
+</Steps>
+
+## Architecture Overview
+
+<ArchitectureDiagram />
+
+<Cards>
+  <Cards.Card icon="🏗️" title="Infrastructure" href="/infrastructure">
+    Kubernetes-native architecture with local development support
+  </Cards.Card>
+  <Cards.Card icon="⚡" title="CLI Reference" href="/cli">
+    Unified command-line interface for all operations
+  </Cards.Card>
+  <Cards.Card icon="🔧" title="Development" href="/development">
+    Development workflow, testing, and contribution guidelines
+  </Cards.Card>
+  <Cards.Card icon="🚀" title="Deployment" href="/deployment">
+    Production deployment guides and best practices
+  </Cards.Card>
+  <Cards.Card icon="📊" title="API Reference" href="/api">
+    Complete API documentation and examples
+  </Cards.Card>
+  <Cards.Card icon="🎨" title="Components" href="/components">
+    UI components and design system documentation
+  </Cards.Card>
+</Cards>
+
+## Technology Stack
+
+SkyDrop leverages modern technologies for optimal performance and developer experience:
+
+<Tabs items={['Frontend', 'Backend', 'Infrastructure', 'Testing']}>
+  <Tabs.Tab>
+    - **Next.js 15**: App Router with React Server Components
+    - **TypeScript**: Full type safety across the application
+    - **Tailwind CSS**: Utility-first styling with custom design system
+    - **Prisma**: Type-safe database client and migrations
+    - **Zod**: Runtime type validation and schema definition
+  </Tabs.Tab>
+  <Tabs.Tab>
+    - **PostgreSQL**: Primary database with full-text search
+    - **Prisma ORM**: Database abstraction with type safety
+    - **Next.js API Routes**: Serverless API endpoints
+    - **Authentication**: Magic link and session-based auth
+    - **File Storage**: Integrated image upload and processing
+  </Tabs.Tab>
+  <Tabs.Tab>
+    - **Kubernetes**: Container orchestration for all environments
+    - **k3d**: Lightweight Kubernetes for local development
+    - **Traefik**: Ingress controller with automatic HTTPS
+    - **PostgreSQL**: Containerized database with persistence
+    - **Docker**: Container images built with multi-stage builds
+  </Tabs.Tab>
+  <Tabs.Tab>
+    - **Vitest**: Fast unit testing with TypeScript support
+    - **Testing Library**: Component testing utilities
+    - **Playwright**: End-to-end testing across browsers
+    - **MSW**: API mocking for integration tests
+    - **Coverage**: Comprehensive test coverage reporting
+  </Tabs.Tab>
+</Tabs>
+
+## Key Features
+
+### For Users
+- **Global Search**: Find dropzones by location, features, and pricing
+- **Interactive Maps**: Visual exploration with clustering and filtering
+- **Detailed Profiles**: Comprehensive dropzone information and photos
+- **Weather Integration**: Real-time weather data and forecasts
+- **Currency Support**: Pricing in multiple currencies with live rates
+
+### For Operators
+- **Admin Dashboard**: Complete dropzone management interface
+- **Bulk Operations**: Efficient management of multiple locations
+- **Analytics**: Detailed insights into dropzone performance
+- **API Access**: Integration capabilities for existing systems
+- **Content Management**: Easy updates to dropzone information
+
+### For Developers
+- **Modern Stack**: Built with the latest web technologies
+- **Type Safety**: Full TypeScript coverage with runtime validation
+- **Developer Experience**: Hot reloading, comprehensive tooling
+- **Testing**: Complete test suite with multiple testing strategies
+- **Documentation**: Comprehensive guides and API references
+
+## Getting Help
+
+<Cards>
+  <Cards.Card icon="📖" title="Guides" href="/guides">
+    Step-by-step tutorials and how-to guides
+  </Cards.Card>
+  <Cards.Card icon="❓" title="FAQ" href="/faq">
+    Frequently asked questions and troubleshooting
+  </Cards.Card>
+  <Cards.Card icon="🐛" title="Issues" href="https://github.com/minemidnight/skydrop/issues">
+    Report bugs and request features
+  </Cards.Card>
+  <Cards.Card icon="💬" title="Discussions" href="https://github.com/minemidnight/skydrop/discussions">
+    Community discussions and support
+  </Cards.Card>
+</Cards>
+
+---
+
+<Callout type="default" emoji="📚">
+  **New to SkyDrop?** Start with our [Getting Started Guide](/guides/getting-started) for a comprehensive walkthrough.
+</Callout>

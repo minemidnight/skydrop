@@ -1,0 +1,649 @@
+import { Callout, Steps, Tabs } from 'nextra/components'
+
+# Development Guide
+
+This guide covers the complete development workflow for SkyDrop, from initial setup to contributing changes.
+
+<Callout type="info" emoji="🚀">
+  SkyDrop uses a modern development stack with TypeScript, Next.js, and Kubernetes-native infrastructure for an optimal developer experience.
+</Callout>
+
+## Getting Started
+
+### Prerequisites
+
+Ensure you have the following tools installed:
+
+- **Node.js** v24 (use `nvm use` to match .nvmrc)
+- **pnpm** 10.14.0 (managed via corepack - run `corepack enable`)
+- **Docker Desktop** or Docker Engine
+- **kubectl** CLI tool
+- **k3d** for local Kubernetes
+
+### Quick Setup
+
+<Steps>
+### Clone Repository
+```bash
+git clone https://github.com/your-org/skydrop.git
+cd skydrop
+```
+
+### Install Dependencies
+```bash
+pnpm install
+```
+
+### Complete Setup
+```bash
+# This handles everything: cluster, database, application
+pnpm sd setup
+```
+
+### Start Development
+```bash
+# Deploy with hot reloading
+pnpm sd deploy --watch
+```
+
+### Access Applications
+- **Main App**: https://app.local.skydrop.dev
+- **Admin Panel**: https://admin.local.skydrop.dev
+- **Traefik Dashboard**: https://traefik.local.skydrop.dev
+</Steps>
+
+## Project Structure
+
+```
+skydrop/
+├── packages/
+│   ├── web/
+│   │   ├── src/
+│   │   │   ├── app/
+│   │   │   ├── components/
+│   │   │   ├── lib/
+│   │   │   └── server/
+│   │   └── package.json
+│   ├── cli/
+│   │   └── src/
+│   │       ├── commands/
+│   │       └── cli.ts
+│   ├── types/
+│   │   └── src/index.ts
+│   └── ui/
+│       ├── src/button.tsx
+│       └── src/input.tsx
+├── infrastructure/
+│   ├── local/
+│   ├── production/
+│   └── scripts/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+└── docs/
+    └── package.json
+```
+
+## Development Workflow
+
+### Daily Development
+
+<Tabs items={['Hot Reloading', 'Database Changes', 'Testing', 'Debugging']}>
+  <Tabs.Tab>
+    **Hot Reloading Development**
+    
+    The `--watch` flag enables automatic rebuilding and deployment:
+    
+    ```bash
+    # Start development with hot reloading
+    pnpm sd deploy --watch
+    ```
+    
+    **What happens:**
+    - File changes trigger automatic rebuilds
+    - Docker images are rebuilt and deployed
+    - Browser automatically refreshes
+    - Database migrations run automatically
+    
+    **Supported file types:**
+    - TypeScript/JavaScript files
+    - CSS/Tailwind files
+    - Prisma schema changes
+    - Environment variable changes
+  </Tabs.Tab>
+  <Tabs.Tab>
+    **Database Development**
+    
+    Database changes are handled through Prisma:
+    
+    ```bash
+    # Create a new migration
+    pnpm prisma migrate dev --name add-user-preferences
+    
+    # Generate Prisma client
+    pnpm prisma generate
+    
+    # Reset database (development only)
+    pnpm prisma migrate reset
+    
+    # Seed database
+    pnpm prisma db seed
+    ```
+    
+    **Schema changes:**
+    1. Edit `packages/web/prisma/schema/schema.prisma`
+    2. Run `pnpm prisma migrate dev`
+    3. Update TypeScript types automatically generated
+    4. Test changes with `pnpm test`
+  </Tabs.Tab>
+  <Tabs.Tab>
+    **Testing During Development**
+    
+    Run tests continuously during development:
+    
+    ```bash
+    # Unit tests with watch mode
+    pnpm test --watch
+    
+    # Integration tests
+    pnpm test:integration
+    
+    # E2E tests (requires running app)
+    pnpm test:e2e
+    
+    # All tests
+    pnpm test:all
+    ```
+    
+    **Test-Driven Development:**
+    1. Write failing test
+    2. Implement feature
+    3. Ensure test passes
+    4. Refactor if needed
+  </Tabs.Tab>
+  <Tabs.Tab>
+    **Debugging**
+    
+    Multiple debugging approaches available:
+    
+    ```bash
+    # View application logs
+    pnpm sd logs app --follow
+    
+    # Check system status
+    pnpm sd status --detailed
+    
+    # Database debugging
+    pnpm sd logs db
+    
+    # Access database directly
+    kubectl exec -it deployment/postgres -n skydrop -- psql -U skydrop
+    ```
+    
+    **Browser debugging:**
+    - Next.js dev tools in browser
+    - React Developer Tools
+    - Network tab for API debugging
+    - Console for client-side issues
+  </Tabs.Tab>
+</Tabs>
+
+### Code Quality
+
+SkyDrop enforces high code quality standards through automated tooling:
+
+**Linting and Formatting:**
+```bash
+# Run ESLint
+pnpm lint
+
+# Fix auto-fixable issues
+pnpm lint --fix
+
+# Format code with Prettier
+pnpm format
+
+# Check formatting
+pnpm format:check
+```
+
+**Type Checking:**
+```bash
+# TypeScript type checking
+pnpm typecheck
+
+# Type checking with watch mode
+pnpm typecheck --watch
+```
+
+**Pre-commit Hooks:**
+Husky automatically runs quality checks before commits:
+- ESLint for code quality
+- Prettier for formatting
+- TypeScript type checking
+- Test suite execution
+
+## Architecture Patterns
+
+### Component Architecture
+
+SkyDrop follows a component-based architecture with clear separation of concerns:
+
+**Component Structure:**
+```typescript
+// components/DropzoneCard/DropzoneCard.tsx
+import { Dropzone } from '@skydrop/types'
+
+interface DropzoneCardProps {
+  dropzone: Dropzone
+  onSave?: (id: string) => void
+  className?: string
+}
+
+export function DropzoneCard({ dropzone, onSave, className }: DropzoneCardProps) {
+  // Component implementation
+}
+
+// Export with proper typing
+export type { DropzoneCardProps }
+```
+
+**Directory Structure:**
+```
+components/
+├── DropzoneCard/
+│   ├── DropzoneCard.tsx
+│   ├── DropzoneCard.test.tsx
+│   ├── DropzoneCard.stories.tsx
+│   └── index.ts
+```
+
+### API Design
+
+API routes follow RESTful conventions with proper error handling:
+
+```typescript
+// app/api/dropzones/route.ts
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { prisma } from '@/lib/prisma'
+
+const QuerySchema = z.object({
+  country: z.string().optional(),
+  limit: z.coerce.number().min(1).max(100).default(20),
+  offset: z.coerce.number().min(0).default(0)
+})
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const query = QuerySchema.parse(Object.fromEntries(searchParams))
+    
+    const dropzones = await prisma.dropzone.findMany({
+      where: query.country ? { country: query.country } : undefined,
+      take: query.limit,
+      skip: query.offset,
+      include: {
+        reviews: {
+          select: {
+            rating: true
+          }
+        }
+      }
+    })
+    
+    return NextResponse.json({ dropzones })
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: 'Invalid query parameters', details: error.errors },
+        { status: 400 }
+      )
+    }
+    
+    console.error('API Error:', error)
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
+  }
+}
+```
+
+### State Management
+
+SkyDrop uses a combination of server state and client state management:
+
+**Server State (React Query):**
+```typescript
+// hooks/useDropzones.ts
+import { useQuery } from '@tanstack/react-query'
+import { DropzoneFilters } from '@skydrop/types'
+
+export function useDropzones(filters: DropzoneFilters) {
+  return useQuery({
+    queryKey: ['dropzones', filters],
+    queryFn: () => fetchDropzones(filters),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    cacheTime: 10 * 60 * 1000, // 10 minutes
+  })
+}
+```
+
+**Client State (Zustand):**
+```typescript
+// stores/useMapStore.ts
+import { create } from 'zustand'
+import { MapState, MapActions } from '@skydrop/types'
+
+interface MapStore extends MapState, MapActions {}
+
+export const useMapStore = create<MapStore>((set, get) => ({
+  // State
+  center: [0, 0],
+  zoom: 2,
+  selectedDropzone: null,
+  
+  // Actions
+  setCenter: (center) => set({ center }),
+  setZoom: (zoom) => set({ zoom }),
+  selectDropzone: (dropzone) => set({ selectedDropzone: dropzone }),
+}))
+```
+
+## Testing Strategy
+
+### Unit Testing
+
+Unit tests focus on individual components and functions:
+
+```typescript
+// components/DropzoneCard/DropzoneCard.test.tsx
+import { render, screen, fireEvent } from '@testing-library/react'
+import { DropzoneCard } from './DropzoneCard'
+import { mockDropzone } from '@/tests/fixtures'
+
+describe('DropzoneCard', () => {
+  it('renders dropzone information', () => {
+    render(<DropzoneCard dropzone={mockDropzone} />)
+    
+    expect(screen.getByText(mockDropzone.name)).toBeInTheDocument()
+    expect(screen.getByText(mockDropzone.country)).toBeInTheDocument()
+  })
+  
+  it('calls onSave when save button is clicked', () => {
+    const onSave = vi.fn()
+    render(<DropzoneCard dropzone={mockDropzone} onSave={onSave} />)
+    
+    fireEvent.click(screen.getByRole('button', { name: /save/i }))
+    
+    expect(onSave).toHaveBeenCalledWith(mockDropzone.id)
+  })
+})
+```
+
+### Integration Testing
+
+Integration tests verify API endpoints and database interactions:
+
+```typescript
+// tests/integration/api/dropzones.test.ts
+import { testApiHandler } from 'next-test-api-route-handler'
+import handler from '@/app/api/dropzones/route'
+import { prisma } from '@/lib/prisma'
+
+describe('/api/dropzones', () => {
+  beforeEach(async () => {
+    await prisma.dropzone.deleteMany()
+    await prisma.dropzone.createMany({
+      data: [
+        { name: 'Test DZ 1', country: 'US' },
+        { name: 'Test DZ 2', country: 'CA' }
+      ]
+    })
+  })
+  
+  it('returns dropzones with default pagination', async () => {
+    await testApiHandler({
+      handler,
+      test: async ({ fetch }) => {
+        const response = await fetch({ method: 'GET' })
+        const data = await response.json()
+        
+        expect(response.status).toBe(200)
+        expect(data.dropzones).toHaveLength(2)
+      }
+    })
+  })
+})
+```
+
+### End-to-End Testing
+
+E2E tests verify complete user workflows:
+
+```typescript
+// tests/e2e/dropzone-search.spec.ts
+import { test, expect } from '@playwright/test'
+
+test.describe('Dropzone Search', () => {
+  test('user can search and filter dropzones', async ({ page }) => {
+    await page.goto('/')
+    
+    // Search for dropzones
+    await page.fill('[data-testid="search-input"]', 'California')
+    await page.click('[data-testid="search-button"]')
+    
+    // Verify results
+    await expect(page.locator('[data-testid="dropzone-card"]')).toHaveCount(5)
+    
+    // Apply filter
+    await page.click('[data-testid="filter-aff"]')
+    
+    // Verify filtered results
+    await expect(page.locator('[data-testid="dropzone-card"]')).toHaveCount(3)
+  })
+})
+```
+
+## Performance Optimization
+
+### Build Optimization
+
+SkyDrop uses several optimization techniques:
+
+**Bundle Analysis:**
+```bash
+# Analyze bundle size
+pnpm build --analyze
+
+# Check for unused dependencies
+pnpm depcheck
+```
+
+**Code Splitting:**
+```typescript
+// Lazy load heavy components
+import { lazy, Suspense } from 'react'
+
+const MapComponent = lazy(() => import('./MapComponent'))
+
+function App() {
+  return (
+    <Suspense fallback={<div>Loading map...</div>}>
+      <MapComponent />
+    </Suspense>
+  )
+}
+```
+
+### Database Optimization
+
+**Query Optimization:**
+```typescript
+// Efficient queries with proper indexing
+const dropzones = await prisma.dropzone.findMany({
+  where: {
+    country: 'US',
+    active: true
+  },
+  select: {
+    id: true,
+    name: true,
+    latitude: true,
+    longitude: true,
+    // Only select needed fields
+  },
+  orderBy: {
+    name: 'asc'
+  }
+})
+```
+
+**Connection Pooling:**
+```typescript
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // Connection pooling configured in DATABASE_URL
+}
+```
+
+## Contributing
+
+### Contribution Workflow
+
+<Steps>
+### Fork and Clone
+```bash
+# Fork repository on GitHub
+git clone https://github.com/your-username/skydrop.git
+cd skydrop
+```
+
+### Create Feature Branch
+```bash
+git checkout -b feature/your-feature-name
+```
+
+### Set Up Development Environment
+```bash
+pnpm install
+pnpm sd setup
+```
+
+### Make Changes
+- Follow coding standards
+- Add tests for new features
+- Update documentation
+
+### Test Changes
+```bash
+pnpm test:all
+pnpm lint
+pnpm typecheck
+```
+
+### Commit Changes
+```bash
+# Conventional commit format
+git commit -m "feat: add dropzone filtering by amenities"
+```
+
+### Push and Create PR
+```bash
+git push origin feature/your-feature-name
+# Create pull request on GitHub
+```
+</Steps>
+
+### Code Standards
+
+**TypeScript:**
+- Use strict type checking
+- Avoid `any` types
+- Prefer interfaces over types for object shapes
+- Use proper generic constraints
+
+**React:**
+- Use functional components with hooks
+- Implement proper error boundaries
+- Follow accessibility guidelines
+- Use semantic HTML
+
+**CSS:**
+- Use Tailwind CSS utility classes
+- Follow mobile-first responsive design
+- Maintain consistent spacing scale
+- Use CSS custom properties for theming
+
+### Documentation
+
+When contributing, ensure you:
+
+- Update relevant documentation
+- Add JSDoc comments for public APIs
+- Include examples in component stories
+- Update changelog for breaking changes
+
+## Troubleshooting
+
+### Common Development Issues
+
+**Port conflicts:**
+```bash
+# Check what's using ports
+lsof -i :3000
+lsof -i :5432
+
+# Kill processes if needed
+kill -9 <PID>
+```
+
+**Database connection issues:**
+```bash
+# Check database status
+pnpm sd status
+
+# Reset database
+pnpm prisma migrate reset
+
+# Restart database
+kubectl rollout restart deployment/postgres -n skydrop
+```
+
+**Build failures:**
+```bash
+# Clear build cache
+pnpm clean
+
+# Rebuild dependencies
+rm -rf node_modules
+pnpm install
+
+# Check for TypeScript errors
+pnpm typecheck
+```
+
+**Hot reloading not working:**
+```bash
+# Restart development server
+pnpm sd deploy --watch
+
+# Check file watchers
+echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+sudo sysctl -p
+```
+
+### Getting Help
+
+- **Documentation**: Check this documentation site
+- **Issues**: Search existing GitHub issues
+- **Discussions**: Use GitHub Discussions for questions
+- **Discord**: Join our development Discord server

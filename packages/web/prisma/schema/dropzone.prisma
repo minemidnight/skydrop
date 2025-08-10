@@ -1,0 +1,76 @@
+// Dropzone and related models
+model Dropzone {
+  id             String   @id @default(cuid())
+  name           String
+  country        String
+  region         String?
+  city           String?
+  latitude       Float
+  longitude      Float
+  currency       String   @default("USD")
+  priceTandem    Int?
+  priceAff       Int?
+  website        String?
+  phone          String?
+  email          String?
+  description    String?
+  altitudeMeters Int?
+  aircraft       Json?
+  facilities     Json?
+  isYearRound    Boolean  @default(true)
+  indoorTunnel   Boolean  @default(false)
+  hasAff         Boolean  @default(true)
+  rating         Float?
+  openingMonths  Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  savedBy SavedDropzone[]
+  reviews Review[]
+  weather WeatherData[]
+  submissions DropzoneSubmission[]
+
+  @@index([country])
+  @@index([latitude, longitude])
+  @@index([rating])
+}
+
+model SavedDropzone {
+  id          String   @id @default(cuid())
+  sessionId   String?
+  userId      String?
+  dropzoneId  String
+  createdAt   DateTime @default(now())
+
+  session   Session?  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dropzone  Dropzone  @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, dropzoneId])
+  @@unique([userId, dropzoneId])
+}
+
+/// A submission from a public operator/user to add a new dropzone or update an existing one.
+model DropzoneSubmission {
+  id            String   @id @default(cuid())
+  // Optional link to an existing dropzone if this is an update
+  dropzoneId    String?
+  // JSON payload with proposed fields; should align to Partial<Dropzone>
+  payload       Json
+  // Contact information for follow-up
+  submitterName  String?
+  submitterEmail String?
+  message        String?
+  // Moderation status
+  status        SubmissionStatus @default(PENDING)
+  decisionNote  String?
+  decidedAt     DateTime?
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  dropzone Dropzone? @relation(fields: [dropzoneId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([createdAt])
+}

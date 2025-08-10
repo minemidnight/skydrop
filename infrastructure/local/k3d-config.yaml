@@ -1,0 +1,51 @@
+# k3d cluster configuration for SkyDrop local development
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: skydrop
+servers: 1
+agents: 2
+kubeAPI:
+  host: "127.0.0.1"
+  hostIP: "127.0.0.1"
+  hostPort: "6443"
+image: rancher/k3s:v1.29.1-k3s2
+ports:
+  # HTTP
+  - port: 80:80
+    nodeFilters:
+      - loadbalancer
+  # HTTPS
+  - port: 443:443
+    nodeFilters:
+      - loadbalancer
+  # Traefik Dashboard
+  - port: 8080:8080
+    nodeFilters:
+      - loadbalancer
+env:
+  # Disable Traefik (we'll deploy our own)
+  - envVar: K3S_ARG_DISABLE=traefik
+    nodeFilters:
+      - server:*
+options:
+  k3d:
+    wait: true
+    timeout: "60s"
+    disableLoadbalancer: false
+  k3s:
+    extraArgs:
+      - arg: "--disable=traefik"
+        nodeFilters:
+          - server:*
+      - arg: "--disable=servicelb"
+        nodeFilters:
+          - server:*
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true
+registries:
+  create:
+    name: skydrop-registry
+    host: "127.0.0.1"
+    hostPort: "5000"

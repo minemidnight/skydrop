@@ -1,0 +1,48 @@
+// Core enums for the schema
+// Core user roles enum
+enum UserRole {
+  USER          // Regular user - can save dropzones, write reviews
+  MODERATOR     // Can approve reviews, moderate submissions
+  ADMIN         // Full admin access - manage users, system settings
+  SUPER_ADMIN   // System owner - all permissions + user role management
+}
+
+// Submission statuses
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Audit action types
+enum AuditAction {
+  // User management
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  USER_ROLE_CHANGED
+  USER_ACTIVATED
+  USER_DEACTIVATED
+  
+  // Content moderation
+  REVIEW_APPROVED
+  REVIEW_REJECTED
+  SUBMISSION_APPROVED
+  SUBMISSION_REJECTED
+  
+  // System management
+  API_KEY_CREATED
+  API_KEY_UPDATED
+  API_KEY_DELETED
+  SYSTEM_SETTINGS_CHANGED
+  
+  // Data management
+  DROPZONE_CREATED
+  DROPZONE_UPDATED
+  DROPZONE_DELETED
+  
+  // Authentication
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+}

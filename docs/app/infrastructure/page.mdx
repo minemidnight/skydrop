@@ -1,0 +1,59 @@
+# Infrastructure
+
+SkyDrop uses a Kubernetes-native architecture designed for both local development and production deployment. The infrastructure is fully managed through the unified CLI and follows cloud-native best practices.
+
+## Architecture Overview
+
+The infrastructure is designed to be identical between local development and production environments, ensuring consistency and reducing deployment issues.
+
+## Directory Structure
+
+```
+infrastructure/
+├── local/
+│   ├── app/
+│   │   ├── app-deployment.yaml
+│   │   └── app-service.yaml
+│   ├── postgres/
+│   │   ├── postgres-deployment.yaml
+│   │   ├── postgres-service.yaml
+│   │   ├── postgres-pvc.yaml
+│   │   └── postgres-secret.yaml
+│   ├── traefik/
+│   │   ├── traefik-deployment.yaml
+│   │   ├── traefik-service.yaml
+│   │   └── traefik-config.yaml
+│   ├── namespace.yaml
+│   ├── ingress.yaml
+│   └── k3d-config.yaml
+├── production/
+│   ├── base/
+│   │   └── kustomization.yaml
+│   └── overlays/
+│       ├── staging.yaml
+│       └── production.yaml
+└── scripts/
+    ├── setup.ts
+    ├── cluster.ts
+    ├── certs.ts
+    ├── hosts.ts
+    └── status.ts
+```
+
+## Components
+
+### k3d Cluster
+
+k3d provides a lightweight Kubernetes distribution perfect for local development with single-node cluster configuration, custom network isolation, port forwarding for HTTP/HTTPS, and Traefik disabled (we use our own).
+
+### Traefik Ingress Controller
+
+Traefik handles all incoming traffic and provides automatic HTTPS with dashboard access, configuration management, and ingress rules for routing.
+
+### PostgreSQL Database
+
+PostgreSQL provides the primary data storage with persistence, automatic backup capabilities, health checks and monitoring, and connection pooling ready configuration.
+
+### SkyDrop Application
+
+The main application runs as a containerized Next.js application with multi-stage Docker build for optimization, health checks for Kubernetes probes, environment-based configuration, and horizontal scaling ready setup.

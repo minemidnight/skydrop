@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik
+  namespace: skydrop
+  labels:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: local
+    app.kubernetes.io/component: loadbalancer
+    app.kubernetes.io/part-of: skydrop
+spec:
+  type: LoadBalancer
+  ports:
+    - name: web
+      port: 80
+      targetPort: web
+      protocol: TCP
+    - name: websecure
+      port: 443
+      targetPort: websecure
+      protocol: TCP
+    - name: dashboard
+      port: 9080
+      targetPort: dashboard
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: local

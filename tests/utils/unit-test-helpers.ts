@@ -1,0 +1,141 @@
+/**
+ * Shared utilities for unit tests
+ */
+
+import { vi } from 'vitest';
+
+/**
+ * Mock fetch for API testing
+ */
+export const mockFetch = (response: any, status = 200) => {
+  global.fetch = vi.fn(() =>
+    Promise.resolve({
+      ok: status >= 200 && status < 300,
+      status,
+      json: () => Promise.resolve(response),
+      text: () => Promise.resolve(JSON.stringify(response)),
+    } as Response)
+  );
+};
+
+/**
+ * Reset all mocks
+ */
+export const resetMocks = () => {
+  vi.clearAllMocks();
+  vi.resetAllMocks();
+};
+
+/**
+ * Create mock dropzone data
+ */
+export const createMockDropzone = (overrides = {}) => ({
+  id: 'test-dropzone-1',
+  name: 'Test Dropzone',
+  country: 'United States',
+  region: 'California',
+  latitude: 37.7749,
+  longitude: -122.4194,
+  currency: 'USD',
+  priceTandem: 250,
+  priceAff: 400,
+  email: 'test@example.com',
+  website: 'https://example.com',
+  phone: '+1234567890',
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+/**
+ * Create mock user data
+ */
+export const createMockUser = (overrides = {}) => ({
+  id: 'test-user-1',
+  email: 'test@example.com',
+  role: 'USER',
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  lastLogin: new Date(),
+  ...overrides,
+});
+
+/**
+ * Create mock API key data
+ */
+export const createMockApiKey = (overrides = {}) => ({
+  id: 'test-api-key-1',
+  name: 'Test API Key',
+  key: 'sk_test_123456789',
+  userId: 'test-user-1',
+  lastUsed: new Date(),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  ...overrides,
+});
+
+/**
+ * Wait for a specified amount of time
+ */
+export const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+/**
+ * Generate random test data
+ */
+export const generateRandomString = (length = 10) => {
+  return Math.random().toString(36).substring(2, length + 2);
+};
+
+export const generateRandomNumber = (min = 0, max = 100) => {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+};
+
+/**
+ * Mock console methods for testing
+ */
+export const mockConsole = () => {
+  const originalConsole = { ...console };
+  
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  return originalConsole;
+};
+
+/**
+ * Mock localStorage for testing
+ */
+export const mockLocalStorage = () => {
+  const localStorageMock = {
+    getItem: vi.fn(),
+    setItem: vi.fn(),
+    removeItem: vi.fn(),
+    clear: vi.fn(),
+  };
+
+  Object.defineProperty(window, 'localStorage', {
+    value: localStorageMock,
+  });
+
+  return localStorageMock;
+};
+
+/**
+ * Mock window.location for testing
+ */
+export const mockLocation = (url = 'http://localhost:3000') => {
+  const locationMock = new URL(url);
+  Object.defineProperty(window, 'location', {
+    value: locationMock,
+    writable: true,
+  });
+
+  return locationMock;
+};

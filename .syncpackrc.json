@@ -1,0 +1,38 @@
+{
+  "versionGroups": [
+    {
+      "label": "Use workspace protocol for internal packages",
+      "packages": ["**"],
+      "dependencies": ["@skydrop/**"],
+      "dependencyTypes": ["dev", "peer", "prod"],
+      "pinVersion": "workspace:*"
+    },
+    {
+      "label": "Keep React versions in sync",
+      "packages": ["**"],
+      "dependencies": ["react", "react-dom", "@types/react", "@types/react-dom"],
+      "dependencyTypes": ["dev", "peer", "prod"]
+    },
+    {
+      "label": "Keep TypeScript versions in sync",
+      "packages": ["**"],
+      "dependencies": ["typescript"],
+      "dependencyTypes": ["dev", "prod"]
+    },
+    {
+      "label": "Keep ESLint versions in sync",
+      "packages": ["**"],
+      "dependencies": ["eslint"],
+      "dependencyTypes": ["dev", "prod"]
+    }
+  ],
+  "semverGroups": [
+    {
+      "label": "Use exact versions for build tools",
+      "packages": ["**"],
+      "dependencies": ["turbo", "next", "typescript"],
+      "dependencyTypes": ["dev", "prod"],
+      "range": ""
+    }
+  ]
+}

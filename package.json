@@ -1,0 +1,66 @@
+{
+  "name": "skydrop-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SkyDrop monorepo with Next.js web app and CLI tools",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:unit": "turbo test:unit",
+    "test:integration": "turbo test:integration",
+    "test:all": "turbo test:all",
+    "test:e2e": "turbo test:e2e",
+    "clean": "turbo clean",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "commit": "git-cz",
+    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
+    "prepare": "husky install",
+    "syncpack:check": "syncpack list-mismatches",
+    "syncpack:fix": "syncpack fix-mismatches",
+    "setup": "sd setup",
+    "deploy": "sd deploy",
+    "status": "sd status",
+    "logs": "sd logs",
+    "cluster:start": "sd cluster start",
+    "cluster:stop": "sd cluster stop",
+    "cluster:reset": "sd cluster reset",
+    "reset": "sd reset",
+    "audit": "audit-ci --config audit-ci.json",
+    "audit:fix": "pnpm audit --fix",
+    "audit:secrets": "tsx scripts/audit-secrets.ts",
+    "security:scan": "pnpm audit && pnpm run audit && pnpm run audit:secrets"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.6.0",
+    "@commitlint/config-conventional": "^19.6.0",
+    "audit-ci": "^7.1.0",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.5",
+    "prettier": "^3.4.2",
+    "syncpack": "^13.0.4",
+    "tsx": "^4.20.3",
+    "turbo": "2.5.5",
+    "typescript": "5.9.2"
+  },
+  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748",
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  }
+}
