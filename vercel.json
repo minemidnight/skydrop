@@ -1,0 +1,12 @@
+{
+  "buildCommand": "cd packages/web && pnpm build",
+  "devCommand": "cd packages/web && pnpm dev",
+  "installCommand": "pnpm install",
+  "outputDirectory": "packages/web/.next",
+  "framework": "nextjs",
+  "functions": {
+    "packages/web/src/app/api/**/*.ts": {
+      "maxDuration": 30
+    }
+  }
+}

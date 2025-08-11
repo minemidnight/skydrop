@@ -1,148 +1,136 @@
 # SkyDrop Directory
 
-Find and compare skydiving dropzones around the world. Filter by location, pricing, AFF availability, year-round operation, and more — with an interactive map.
-
-## Architecture
-
-SkyDrop is built with modern web technologies and cloud-native infrastructure:
-
-- **Frontend**: Next.js 15 with App Router, TypeScript, Tailwind CSS
-- **Backend**: Prisma ORM with PostgreSQL database
-- **Infrastructure**: Kubernetes-native with local development support
-- **Testing**: Comprehensive test suite with Vitest, Testing Library, and Playwright
-- **Validation**: Zod for runtime type checking and data validation
-
-## Prerequisites
-
-- **Node.js** v24 (use `nvm use` to match .nvmrc)
-- **pnpm** 10.14.0 (managed via corepack - run `corepack enable`)
-- **Docker Desktop** or Docker Engine
-- **kubectl** CLI tool
-- **k3d** for local Kubernetes
+Find and compare skydiving dropzones around the world. Filter by location, pricing, AFF
+availability, year-round operation, and more — with an interactive map.
 
 ## Quick Start
 
-SkyDrop uses a unified CLI for all development and infrastructure operations. Get started in minutes:
+Get SkyDrop running locally in under 2 minutes:
 
 ```bash
 # Install dependencies
 pnpm install
 
-# Complete setup (installs CLI, sets up cluster, database, and application)
-skydrop setup --force
+# Set up environment
+cp .env.example .env
+# Edit .env with your database URL and admin password
 
-# View logs and monitor system
-skydrop logs --follow
+# Set up database
+pnpm prisma:generate
+pnpm prisma:migrate
+pnpm prisma:seed
+
+# Start development server
+pnpm dev
 ```
 
-Access your local environment:
+Visit [http://localhost:3000](http://localhost:3000) to see your local SkyDrop instance.
 
-- **Application**: <https://app.local.skydrop.zone:47281>
-- **Admin Panel**: <https://admin.local.skydrop.zone:47281>
-- **Documentation**: <https://docs.local.skydrop.zone:47281>
-- **Traefik Dashboard**: <https://traefik.local.skydrop.zone:47281>
+## Tech Stack
 
-## CLI Commands
+- **Frontend**: Next.js 15 with App Router, React 19, TypeScript
+- **Styling**: Tailwind CSS v4
+- **Database**: PostgreSQL with Prisma ORM
+- **Maps**: React Leaflet with clustering
+- **Authentication**: Magic link (passwordless)
+- **Validation**: Zod schemas
+- **Testing**: Vitest + Testing Library + Playwright
 
-The SkyDrop CLI (`skydrop`) provides all necessary operations:
+## Prerequisites
+
+- **Node.js** v24 (use `nvm use` to match .nvmrc)
+- **pnpm** 10.14.0 (run `corepack enable` to activate)
+- **PostgreSQL** database (local or hosted)
+
+## Environment Setup
+
+1. Copy `.env.example` to `.env`
+2. Set your `DATABASE_URL` (PostgreSQL connection string)
+3. Set `ADMIN_PASSWORD` for admin panel access
+4. Optional: Configure email provider for magic links
+
+## Development Commands
 
 ```bash
-# Infrastructure Management
-skydrop setup          # Complete environment setup
-skydrop setup --force  # Setup without confirmation prompts
-skydrop reset          # Safe reset with confirmations
-skydrop reset --confirm # Reset without prompts
+# Development
+pnpm dev                    # Start dev server
+pnpm build                  # Build for production
+pnpm start                  # Start production server
 
-# Monitoring & Debugging
-skydrop status         # Check system health
-skydrop logs           # View application logs
-skydrop logs --follow  # Follow logs in real-time
+# Database
+pnpm prisma:generate        # Generate Prisma client
+pnpm prisma:migrate         # Run database migrations
+pnpm prisma:seed           # Seed with sample data
 
-# Utilities
-skydrop token          # Generate authentication token
-skydrop docs           # Open documentation
+# Testing
+pnpm test                   # Unit tests
+pnpm test:integration       # Integration tests
+pnpm test:e2e              # End-to-end tests
+pnpm test:all              # All tests
+
+# Data Management
+pnpm import:csv            # Import dropzones from CSV
 ```
 
-## Development Workflow
+## Deployment
 
-1. **Initial Setup**: Run `skydrop setup --force` to configure your complete development environment
-2. **Daily Development**: Monitor with `skydrop logs --follow` for real-time feedback
-3. **Health Checks**: Use `skydrop status` to verify all services are running
-4. **Debugging**: Use `skydrop logs` to troubleshoot issues
+### Vercel (Recommended)
 
-For detailed local development instructions, see the **[Local Setup Guide](https://docs.local.skydrop.zone:47281/development/local-setup)** in the documentation.
+1. Connect your GitHub repository to Vercel
+2. Set environment variables in Vercel dashboard
+3. Deploy automatically on push to main
 
-## Database Operations
+### Other Platforms
 
-Database operations are integrated into the CLI workflow:
+SkyDrop is a standard Next.js app and works on any platform supporting Node.js:
 
-```bash
-# Database is automatically set up during 'skydrop setup'
-# Manual operations if needed:
-pnpm prisma generate           # Generate Prisma client
-pnpm prisma migrate dev        # Run migrations
-pnpm prisma db seed           # Seed database
+- Railway
+- Render
+- DigitalOcean App Platform
+- AWS Amplify
+- Netlify
+
+## Project Structure
+
 ```
-
-## Testing
-
-Comprehensive testing across all levels:
-
-```bash
-# Unit tests
-pnpm test
-
-# Integration tests  
-pnpm test:integration
-
-# End-to-end tests
-pnpm test:e2e
-
-# All tests
-pnpm test:all
+packages/web/               # Main Next.js application
+├── src/app/               # Next.js App Router pages
+├── src/components/        # React components
+├── src/lib/              # Utilities and configurations
+├── prisma/               # Database schema and migrations
+└── public/               # Static assets
 ```
-
-## Data Import
-
-Import dropzone data from CSV files:
-
-```bash
-pnpm tsx scripts/import-dropzones.ts tests/fixtures/sample-dropzones.csv
-```
-
-## Production Deployment
-
-SkyDrop is designed for Kubernetes deployment:
-
-1. **Container Images**: Automatically built and pushed to GHCR on releases
-2. **Kubernetes Manifests**: Production-ready configurations in `infrastructure/`
-3. **CI/CD**: GitHub Actions workflows for automated deployment
-
-## Configuration
-
-Environment configuration is managed through `.env` files:
-
-- Copy `.env.example` to `.env` for local development
-- Set `ADMIN_PASSWORD` for admin panel access
-- All other configuration is handled automatically by the CLI
 
 ## Features
 
-- **Interactive Map**: Explore dropzones worldwide with clustering and filtering
-- **Advanced Search**: Filter by location, pricing, AFF availability, and more
-- **Admin Panel**: Manage dropzones, users, and system settings
-- **SEO Optimized**: Automatic sitemaps, robots.txt, and country-specific pages
-- **Responsive Design**: Mobile-first design with accessibility support
-- **Real-time Data**: Weather integration and currency normalization
+- **Interactive Map**: Explore dropzones worldwide with clustering
+- **Advanced Filtering**: Location, pricing, facilities, weather
+- **User Accounts**: Magic link authentication with saved lists
+- **Admin Panel**: Manage dropzones and users
+- **SEO Optimized**: Country/region pages, sitemaps, meta tags
+- **Mobile First**: Responsive design with PWA support
+- **Real-time Data**: Weather integration and currency conversion
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch
-3. Run `skydrop setup --force` to configure your development environment
-4. Make your changes with tests
-5. Submit a pull request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes with tests
+4. Commit using conventional commits (`pnpm commit`)
+5. Push and create a Pull Request
 
-## Documentation
+## Future Architecture (v2.0)
 
-Comprehensive documentation is available at the `/docs` endpoint when running locally, or visit our documentation site for detailed guides and API references.
+This repository contains a complete Kubernetes-native infrastructure designed for scale. When we
+reach 1000+ users and validated revenue, we can activate the full infrastructure stack including:
+
+- Custom SkyDrop CLI for unified operations
+- Kubernetes deployment with k3d local development
+- Advanced monitoring and observability
+- Multi-environment CI/CD pipelines
+
+See [docs/future-architecture.md](docs/future-architecture.md) for complete details.
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.

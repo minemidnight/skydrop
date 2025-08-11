@@ -1,6 +1,5 @@
 // Main Prisma schema file
 // Multi-file schema setup - additional models are in schema/ directory
-// Prisma automatically combines all files in the schema/ directory
 
 generator client {
   provider      = "prisma-client-js"

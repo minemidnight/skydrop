@@ -12,11 +12,16 @@ fi
 
 # Run type checking
 echo "🔍 Running TypeScript type checking..."
-pnpm typecheck
+if ! pnpm typecheck; then
+  echo "❌ TypeScript type checking failed"
+  exit 1
+fi
 
 # Fix package.json consistency
 echo "📦 Fixing package.json consistency..."
-pnpm syncpack:fix
+if ! pnpm syncpack:fix; then
+  echo "⚠️  Could not fix package.json consistency, but continuing..."
+fi
 
 echo "✅ All pre-commit checks passed!"
 

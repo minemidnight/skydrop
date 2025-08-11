@@ -11,10 +11,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: [
-      '../../tests/unit/**/*.{test,spec}.{ts,tsx}',
+      '__tests__/**/*.{test,spec}.{ts,tsx}',
       'src/**/*.{test,spec}.{ts,tsx}',
     ],
-    exclude: ['node_modules', '.next', 'e2e', 'tests/e2e', '../../tests/e2e'],
+    exclude: ['node_modules', '.next', 'tests/e2e', 'tests/integration'],
     css: true,
     coverage: {
       provider: 'v8',

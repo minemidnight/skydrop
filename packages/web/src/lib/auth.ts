@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
 import { prisma } from '@/server/db';
 import { attachSessionToUser } from '@/lib/session';
+import { getCurrentUser } from '@/lib/rbac';
 
 const LOGIN_COOKIE = 'skydrop_login';
 
@@ -46,4 +47,20 @@ export async function consumeMagicLinkToken(token: string) {
 export async function signOut() {
   const jar = await cookies();
   jar.delete(LOGIN_COOKIE);
+}
+
+/**
+ * Get current authenticated user
+ * Wrapper around getCurrentUser from RBAC for consistency
+ */
+export async function getUser() {
+  const userContext = await getCurrentUser();
+  if (!userContext) {
+    return null;
+  }
+
+  // Return the user data from the database
+  return await prisma.user.findUnique({
+    where: { id: userContext.id },
+  });
 }

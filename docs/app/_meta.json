@@ -4,5 +4,8 @@
   "infrastructure": "Infrastructure",
   "development": "Development",
   "api": "API Reference",
-  "deployment": "Deployment"
+  "deployment": "Deployment",
+  "business": "Business",
+  "future-architecture": "Future Architecture",
+  "v2-migration-guide": "V2 Migration Guide"
 }

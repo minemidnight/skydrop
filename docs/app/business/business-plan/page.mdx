@@ -1,0 +1,121 @@
+---
+title: SkyDrop Business Plan
+description: Comprehensive business plan for SkyDrop - the global skydiving dropzone directory
+---
+
+# SkyDrop Business Plan
+
+### Vision
+
+Become the authoritative directory for skydiving dropzones, pricing, training, and seasonality
+insights for jumpers and digital nomads.
+
+### Problem
+
+Information is fragmented across DZ sites, FB groups, and forums. Prices, seasons, aircraft,
+training, and logistics are inconsistent.
+
+### Solution
+
+A global, filterable directory with verified data, map search, pricing, seasonality, and
+nomad-specific filters (internet, visas, cost of living).
+
+### Customers
+
+- Jumpers (students to experienced)
+- Tandem customers
+- Digital nomads planning seasons/boogies
+- DZ operators (B2B listing upgrades)
+
+### Monetization
+
+- Freemium directory for users
+- Pro plan: saved lists, alerts, currency normalization, weather/season insights
+- B2B: featured placement, lead gen, booking links, API access
+- Affiliate: booking partners, travel/insurance
+
+### Go-to-Market
+
+- Content SEO (country/region pages)
+- Partnerships with DZs and training schools
+- Community: boogies calendar, newsletters
+
+### KPIs
+
+- MAUs, signups, saved lists
+- Conversion to Pro, ARPU
+- B2B paid listings
+
+### Milestones
+
+- M1: Directory MVP with filters + map
+- M2: Pro accounts, saved lists
+- M3: B2B portal, featured listings
+- M4: Mobile app wrapper and API commercialization
+
+You're right to question the advice—the plan is absolutely viable, and the existing code is a huge asset. The recommendation to "ditch stuff" wasn't about throwing away your work, but about **ruthlessly prioritizing your focus** to get to your first paying customer faster.
+
+The core issue isn't your code; it's the business risk. Your biggest challenge isn't technical, it's convincing dropzone owners to pay you. Therefore, every action you take should be geared toward solving that problem first.
+
+Here’s how you can leverage your existing work and start effectively, including the blog.
+
+***
+
+### ## The "Don't Ditch, Just De-prioritize" Strategy
+
+Your sophisticated setup is a strength, but only if it doesn't slow you down. Think of it like this: you've built a world-class kitchen, but now you need to focus on just one thing—cooking a simple, delicious meal that someone will buy.
+
+1.  **Isolate the App from the Infrastructure:** Keep your Next.js application code. It's valuable. For now, **deploy it on Vercel**. This takes the entire Kubernetes/infra management burden off your shoulders in one click, freeing up 100% of your time to focus on the product and sales. You can always migrate back to your k8s setup later when you have revenue and traffic that justifies the complexity. This isn't ditching; it's **postponing a problem you don't have yet** (scaling) to solve the one you do (getting customers).
+2.  **Focus on the "Money-Making" Features:** Look at your codebase. Prioritize the features that directly lead to revenue: the B2B portal for dropzones to claim their listing and the "Pro" features for jumpers. Everything else is secondary.
+
+---
+
+### ## Your Step-by-Step Launch Plan (Starting Now)
+
+Here is your actionable plan, starting from the moment your tests are passing.
+
+#### **Step 1: Launch the Content Site (Immediately)**
+
+You're correct; you need a content site. This should be your absolute first priority because it's how you'll attract your initial audience.
+
+* **Platform:** You can build this right into your existing Next.js app with a `/blog` route.
+* **Your First 5 Articles:** Don't just write generic posts. Write "pillar content" that directly targets your ideal user. The goal is to become the #1 resource for planning skydiving trips.
+    1.  **The Ultimate Guide to Skydiving in Spain for Digital Nomads:** A deep dive into the top 3-4 DZs, including cost of living, visa info, and local tips. This is your flagship piece.
+    2.  **"Twin Otter vs. Caravan": A Jumper's Guide to Skydive Aircraft:** This shows you understand the culture and provides real value.
+    3.  **How to Plan Your First Skydiving Boogie (Without Losing Your Mind):** A practical guide that builds trust.
+    4.  **Top 5 Most Scenic Dropzones in the World:** A highly shareable, "dream-focused" article.
+    5.  **Understanding AFF: A Beginner's Guide to Getting Your Skydiving License:** Attracts new jumpers to your ecosystem early.
+
+
+
+#### **Step 2: The "Early Access" Launch (Week 1-2)**
+
+The goal here is to get your first users and validate the core directory.
+
+1.  **Deploy the Directory MVP:** Using Vercel, deploy the core application with your pre-populated, manually verified dropzone data.
+2.  **Promote in Niche Communities:** Go to the skydiving Facebook groups and Reddit (r/skydiving). Post a link to one of your helpful blog articles. In the post, add a simple call to action:
+    > *"Hey everyone, I wrote a guide on planning a trip to Spain. Also, I've been building a new tool to find and compare DZs worldwide to make this process easier. It's in early access right now, would love for some of you to check it out and give me some feedback while I finish it up. [Link to SkyDrop]"*
+3.  **Add an Email Signup:** Put a prominent "Get notified when we launch new features" signup form on the site. This is your lead list.
+
+#### **Step 3: Founder-Led B2B Sales (Week 2-4)**
+
+This is the most important step. You must prove that dropzones will pay.
+
+1.  **Create a Simple "For Dropzones" Page:** On your site, add a page explaining the benefits of a premium listing (more visibility, direct booking links, etc.). Include a simple "Claim Your Listing Now" button that links to your email or a simple form.
+2.  **Email Outreach:** Manually email 50-100 dropzone owners. Keep it short and personal.
+    > **Subject:** Question about [Dropzone Name]
+    >
+    > **Body:** Hi [Owner's Name],
+    >
+    > My name is [Your Name], and I run SkyDrop, a new directory for jumpers. We already have your dropzone listed and are seeing some early traffic from skydivers planning their trips.
+    >
+    > I'm opening up a few "Featured" spots on our site to help DZs stand out.
+    >
+    > Is this something you'd be interested in learning more about?
+    >
+    > Cheers,
+    > [Your Name]
+
+The goal isn't to make a sale via email; it's to start a conversation. Getting on a 15-minute call with a DZ owner is a huge win. Their feedback is gold, and you might get your first paying customer.
+
+This plan leverages your existing code while focusing your energy on the three things that matter most right now: **attracting an audience (blog), validating the product with users (early access), and proving the business model (B2B outreach).**

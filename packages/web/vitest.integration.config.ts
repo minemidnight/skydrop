@@ -10,10 +10,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['./vitest.integration.setup.ts'],
-    include: [
-      '../../tests/integration/**/*.{test,spec}.{ts,tsx}',
-    ],
-    exclude: ['node_modules', '.next', 'e2e', 'tests/e2e', '../../tests/e2e'],
+    include: ['tests/integration/**/*.{test,spec}.{ts,tsx}'],
+    exclude: ['node_modules', '.next', 'tests/e2e', '__tests__'],
     testTimeout: 30000, // Integration tests may take longer
     hookTimeout: 30000,
   },

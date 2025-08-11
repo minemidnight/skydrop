@@ -1,16 +1,16 @@
 // Audit logging models
 /// Comprehensive audit trail for system actions and changes
 model AuditLog {
-  id            String         @id @default(cuid())
-  userId        String?        // User who performed the action
-  action        AuditAction    // Type of action performed
-  resourceType  String         // e.g., "User", "Dropzone", "Review", "ApiKey"
-  resourceId    String?        // ID of the affected resource
-  details       Json?          // Additional details about the action
-  metadata      Json?          // Request metadata (IP, user agent, etc.)
-  success       Boolean        @default(true)
-  errorMessage  String?        // Error message if action failed
-  createdAt     DateTime       @default(now())
+  id           String      @id @default(cuid())
+  userId       String? // User who performed the action
+  action       AuditAction // Type of action performed
+  resourceType String // e.g., "User", "Dropzone", "Review", "ApiKey"
+  resourceId   String? // ID of the affected resource
+  details      Json? // Additional details about the action
+  metadata     Json? // Request metadata (IP, user agent, etc.)
+  success      Boolean     @default(true)
+  errorMessage String? // Error message if action failed
+  createdAt    DateTime    @default(now())
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -18,5 +18,4 @@ model AuditLog {
   @@index([action])
   @@index([resourceType])
   @@index([createdAt])
-
 }

@@ -6,14 +6,15 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
 
-  // Enable output for standalone deployment (Kubernetes optimization)
-  output: 'standalone',
+  // Output configuration (removed 'standalone' for Vercel compatibility)
+  // output: 'standalone', // Uncomment for Docker/Kubernetes deployment
 
   // Development server configuration
-  ...(process.env.NODE_ENV === 'development' && {
-    // Use custom port for development to avoid conflicts
-    // Port is set via environment variable (PORT=47200)
-  }),
+  ...(process.env.NODE_ENV === 'development' &&
+    {
+      // Use custom port for development to avoid conflicts
+      // Port is set via environment variable (PORT=47200)
+    }),
 
   // Server external packages (moved from experimental)
   // serverExternalPackages: ['@prisma/client'], // Commented out to avoid conflict with Turbopack
@@ -29,7 +30,6 @@ const nextConfig: NextConfig = {
     resolveAlias: {
       canvas: './empty-module.js',
     },
-
   },
 
   // Advanced experimental features for 2025
@@ -49,23 +49,19 @@ const nextConfig: NextConfig = {
 
     // 2025: Enable modern optimizations
     optimisticClientCache: true,
-    
+
     // Memory and performance optimizations
     memoryBasedWorkersCount: true,
     webVitalsAttribution: ['CLS', 'LCP', 'FCP', 'FID', 'TTFB', 'INP'],
-    
+
     // 2025: Advanced caching strategies
     staleTimes: {
       dynamic: 30, // 30 seconds for dynamic routes
       static: 180, // 3 minutes for static routes
     },
-    
 
-    
     // 2025: Improved tree shaking
     optimizeServerReact: true,
-    
-
   },
 
   // Image optimization for 2025

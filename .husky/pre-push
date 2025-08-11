@@ -1,15 +1,18 @@
 echo "🚀 Running pre-push checks..."
 
-# Build check (most important)
+# Build check (most important - this must pass)
 echo "🏗️  Running build check..."
-pnpm build
+if ! pnpm build; then
+  echo "❌ Build failed - cannot push"
+  exit 1
+fi
 
-# Run tests (if available)
+# Run tests (non-blocking but informative)
 echo "🧪 Running tests..."
-pnpm test || echo "⚠️  Some tests failed but continuing..."
-
-# Run E2E tests if they exist (non-blocking)
-echo "🎭 Running E2E tests..."
-pnpm test:e2e || echo "⚠️  E2E tests failed or not available"
+if pnpm test; then
+  echo "✅ All tests passed"
+else
+  echo "⚠️  Some tests failed - please review before merging"
+fi
 
 echo "✅ Pre-push checks completed!"

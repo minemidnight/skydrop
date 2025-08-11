@@ -1,18 +1,19 @@
 // User management models
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  role      UserRole @default(USER)
-  isActive  Boolean  @default(true)
+  id        String    @id @default(cuid())
+  email     String    @unique
+  role      UserRole  @default(USER)
+  isActive  Boolean   @default(true)
   lastLogin DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  sessions Session[]
-  saved    SavedDropzone[]
-  reviews  Review[]
-  auditLogs AuditLog[]
-
+  sessions         Session[]
+  saved            SavedDropzone[]
+  reviews          Review[]
+  auditLogs        AuditLog[]
+  subscription     Subscription?
+  dropzoneListings DropzoneListing[]
 }
 
 model Session {
@@ -20,16 +21,15 @@ model Session {
   createdAt DateTime @default(now())
   userId    String?
 
-  user     User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  saved    SavedDropzone[]
-
+  user  User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  saved SavedDropzone[]
 }
 
 model MagicLinkToken {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   email     String
-  token     String   @unique
-  createdAt DateTime @default(now())
+  token     String    @unique
+  createdAt DateTime  @default(now())
   expiresAt DateTime
   usedAt    DateTime?
 

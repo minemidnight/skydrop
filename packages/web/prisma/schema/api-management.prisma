@@ -1,53 +1,52 @@
 // API management and partner access models
 /// API keys issued to partners/clients to access our API
 model PartnerApiKey {
-  id              String   @id @default(cuid())
-  name            String   // Human-readable name for the key
-  keyHash         String   @unique // Hash of the actual API key
-  keyPrefix       String   // First 8 chars of the key for display
-  partnerId       String?  // Optional partner ID
-  partnerEmail    String?  // Partner contact email
+  id                 String    @id @default(cuid())
+  name               String // Human-readable name for the key
+  keyHash            String    @unique // Hash of the actual API key
+  keyPrefix          String // First 8 chars of the key for display
+  partnerId          String? // Optional partner ID
+  partnerEmail       String? // Partner contact email
   // Rate limiting and quotas
-  rateLimitPerMinute Int   @default(60)   // Requests per minute
-  rateLimitPerHour   Int   @default(1000) // Requests per hour
-  rateLimitPerDay    Int   @default(10000) // Requests per day
+  rateLimitPerMinute Int       @default(60) // Requests per minute
+  rateLimitPerHour   Int       @default(1000) // Requests per hour
+  rateLimitPerDay    Int       @default(10000) // Requests per day
   // Usage tracking
-  totalRequests   Int      @default(0)
-  lastUsedAt      DateTime?
+  totalRequests      Int       @default(0)
+  lastUsedAt         DateTime?
   // Status and permissions
-  isActive        Boolean  @default(true)
-  allowedEndpoints Json?   // Array of allowed endpoint patterns
+  isActive           Boolean   @default(true)
+  allowedEndpoints   Json? // Array of allowed endpoint patterns
   // Metadata
-  notes           String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  expiresAt       DateTime? // Optional expiration
+  notes              String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  expiresAt          DateTime? // Optional expiration
 
   // Relations
-  usageLogs ApiKeyUsageLog[]
+  usageLogs  ApiKeyUsageLog[]
   rateLimits ApiKeyRateLimit[]
 
   @@index([keyHash])
   @@index([isActive])
   @@index([partnerId])
   @@index([partnerEmail])
-
 }
 
 /// Detailed usage logs for API keys
 model ApiKeyUsageLog {
-  id            String   @id @default(cuid())
-  apiKeyId      String
-  endpoint      String   // API endpoint accessed
-  method        String   // HTTP method (GET, POST, etc.)
-  userAgent     String?  // Client user agent
-  ipAddress     String?  // Client IP address
-  responseCode  Int      // HTTP response code
-  responseTime  Int?     // Response time in milliseconds
-  requestSize   Int?     // Request size in bytes
-  responseSize  Int?     // Response size in bytes
-  errorMessage  String?  // Error message if request failed
-  createdAt     DateTime @default(now())
+  id           String   @id @default(cuid())
+  apiKeyId     String
+  endpoint     String // API endpoint accessed
+  method       String // HTTP method (GET, POST, etc.)
+  userAgent    String? // Client user agent
+  ipAddress    String? // Client IP address
+  responseCode Int // HTTP response code
+  responseTime Int? // Response time in milliseconds
+  requestSize  Int? // Request size in bytes
+  responseSize Int? // Response size in bytes
+  errorMessage String? // Error message if request failed
+  createdAt    DateTime @default(now())
 
   apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
 
@@ -55,15 +54,14 @@ model ApiKeyUsageLog {
   @@index([createdAt])
   @@index([endpoint])
   @@index([responseCode])
-
 }
 
 /// Rate limiting buckets for tracking usage per time window
 model ApiKeyRateLimit {
   id        String   @id @default(cuid())
   apiKeyId  String
-  window    String   // "minute", "hour", "day"
-  windowKey String   // e.g., "2024-01-15T10:30" for minute window
+  window    String // "minute", "hour", "day"
+  windowKey String // e.g., "2024-01-15T10:30" for minute window
   requests  Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -73,5 +71,4 @@ model ApiKeyRateLimit {
   @@unique([apiKeyId, window, windowKey])
   @@index([apiKeyId])
   @@index([windowKey])
-
 }

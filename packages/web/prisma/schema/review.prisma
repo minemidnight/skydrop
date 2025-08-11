@@ -4,7 +4,7 @@ model Review {
   id          String   @id @default(cuid())
   userId      String?
   dropzoneId  String
-  rating      Int      // 1-5 stars
+  rating      Int // 1-5 stars
   title       String?
   content     String?
   isAnonymous Boolean  @default(false)
@@ -12,12 +12,11 @@ model Review {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user     User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
-  dropzone Dropzone  @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
 
   @@unique([userId, dropzoneId])
   @@index([dropzoneId])
   @@index([isApproved])
   @@index([rating])
-
 }
