@@ -197,9 +197,9 @@ async function checkHostsFile(): Promise<StatusResult> {
   try {
     const { stdout } = await execa('cat', ['/etc/hosts'], { stdio: 'pipe' });
     const domains = [
-      'app.local.skydrop.dev',
-      'admin.local.skydrop.dev',
-      'traefik.local.skydrop.dev',
+      'app.local.skydrop.zone',
+      'admin.local.skydrop.zone',
+      'traefik.local.skydrop.zone',
     ];
 
     const missingDomains = domains.filter(domain => !stdout.includes(domain));
@@ -244,7 +244,7 @@ async function checkApplications(): Promise<StatusResult[]> {
       { stdio: 'pipe' }
     );
 
-    const lines = stdout.trim().split('\\n').slice(1);
+    const lines = stdout.trim().split('\n').slice(1);
     const apps = [
       { name: 'postgres', label: 'postgresql' },
       { name: 'skydrop-app', label: 'skydrop-app' },
@@ -302,7 +302,7 @@ async function checkIngress(): Promise<StatusResult> {
     );
 
     // Test connectivity
-    const testUrls = ['https://app.local.skydrop.dev'];
+    const testUrls = ['https://app.local.skydrop.zone'];
     let accessible = 0;
 
     for (const url of testUrls) {
@@ -428,9 +428,9 @@ function displaySummary(results: StatusResult[]): void {
   if (error === 0 && warning === 0) {
     console.log(chalk.green.bold('🎉 All systems operational!\\n'));
     console.log(chalk.cyan('🌐 Access your applications:'));
-    console.log(chalk.blue('  • App:     https://app.local.skydrop.dev'));
-    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.dev'));
-    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.dev'));
+    console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
+    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
+    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
     console.log(chalk.gray('\\n💡 Get Headlamp token: skydrop token\\n'));
   } else if (error === 0) {
     console.log(chalk.yellow.bold('⚠️  System partially operational\\n'));

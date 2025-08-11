@@ -275,7 +275,7 @@ async function setupNetworking(spinner: ReturnType<typeof ora>): Promise<void> {
 
 async function setupCluster(
   spinner: ReturnType<typeof ora>,
-  options: SetupOptions
+  _options: SetupOptions
 ): Promise<void> {
   spinner.start('Creating k3d cluster...');
 
@@ -353,6 +353,7 @@ async function deployApps(
     // Deploy in correct order
     const manifests = [
       'infrastructure/local/namespace.yaml',
+      'infrastructure/local/secrets/local-secrets.yaml',
       'infrastructure/local/postgres/postgres-secret.yaml',
       'infrastructure/local/postgres/postgres-pvc.yaml',
       'infrastructure/local/postgres/postgres-deployment.yaml',
@@ -372,7 +373,13 @@ async function deployApps(
       }
     }
 
-    // Create TLS secret
+    // Create TLS secret (delete existing first)
+    try {
+      await execa('kubectl', ['delete', 'secret', 'skydrop-tls', '-n', 'skydrop'], { stdio: 'pipe' });
+    } catch {
+      // Secret doesn't exist, continue
+    }
+    
     await execa(
       'kubectl',
       [
@@ -410,6 +417,32 @@ async function deployApps(
     }
 
     spinner.succeed('Applications deployed and ready');
+
+    // Run database migrations
+    spinner.start('Running database migrations...');
+    try {
+      await execa(
+        'kubectl',
+        [
+          'run',
+          'prisma-migrate',
+          '--image=skydrop-app:local',
+          '--rm',
+          '-i',
+          '--restart=Never',
+          '-n',
+          'skydrop',
+          '--',
+          'sh',
+          '-c',
+          'cd /app && npx prisma migrate deploy && npx prisma db seed'
+        ],
+        { stdio: 'pipe' }
+      );
+      spinner.succeed('Database migrations completed');
+    } catch (error) {
+      spinner.warn('Database migrations failed - you may need to run them manually');
+    }
   } catch (error) {
     spinner.fail('Application deployment failed');
     throw error;
@@ -420,9 +453,9 @@ function displaySuccess(): void {
   console.log(chalk.green.bold('\n🎉 Infrastructure setup completed!\n'));
 
   console.log(chalk.cyan('🌐 Your applications:'));
-  console.log(chalk.blue('  • App:      https://app.local.skydrop.dev'));
-  console.log(chalk.blue('  • Admin:    https://admin.local.skydrop.dev'));
-  console.log(chalk.blue('  • Traefik:  https://traefik.local.skydrop.dev'));
+  console.log(chalk.blue('  • App:      https://app.local.skydrop.zone:47281'));
+  console.log(chalk.blue('  • Admin:    https://admin.local.skydrop.zone:47281'));
+  console.log(chalk.blue('  • Traefik:  https://traefik.local.skydrop.zone:47281'));
 
   console.log(chalk.yellow('\n🔧 Management commands:'));
   console.log(chalk.gray('  • skydrop status    # Check system health'));

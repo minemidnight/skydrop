@@ -40,7 +40,7 @@ const nextConfig = {
 ```bash
 # Development environment
 DATABASE_URL="postgresql://user:pass@postgres.skydrop.svc.cluster.local:5432/skydrop"
-NEXTAUTH_URL="https://app.local.skydrop.dev"
+NEXTAUTH_URL="https://app.local.skydrop.zone"
 NODE_ENV="development"
 ```
 

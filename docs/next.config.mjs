@@ -10,6 +10,6 @@ export default withNextra({
   images: {
     unoptimized: true
   },
-  basePath: process.env.NODE_ENV === 'production' ? '/docs' : '',
-  assetPrefix: process.env.NODE_ENV === 'production' ? '/docs' : ''
+  basePath: '',
+  assetPrefix: ''
 })

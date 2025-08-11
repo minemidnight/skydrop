@@ -36,22 +36,22 @@ pnpm install
 ### Complete Setup
 
 ```bash
-pnpm sd setup
+skydrop setup --force
 ```
 
-This command handles everything: CLI installation, Kubernetes cluster setup, database initialization, and application deployment.
+This command handles everything: CLI installation, Kubernetes cluster setup, database initialization, and application deployment. The `--force` flag skips confirmation prompts for automated workflows.
 
 ### Start Development
 
 ```bash
-pnpm sd deploy --watch
+skydrop deploy --watch
 ```
 
 ### Access Your Environment
 
-- **Application**: https://app.local.skydrop.dev
-- **Admin Panel**: https://admin.local.skydrop.dev
-- **Traefik Dashboard**: https://traefik.local.skydrop.dev
+- **Application**: https://app.local.skydrop.zone:47281
+- **Admin Panel**: https://admin.local.skydrop.zone:47281
+- **Traefik Dashboard**: https://traefik.local.skydrop.zone:47281
 </Steps>
 
 ## Architecture Overview

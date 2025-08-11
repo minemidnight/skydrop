@@ -99,25 +99,8 @@ async function buildApplication(
         stdio: 'pipe',
       });
 
-      // Build Docker image
-      await execa(
-        'docker',
-        ['build', '-t', 'ghcr.io/minemidnight/skydrop:latest', '.'],
-        { stdio: 'pipe' }
-      );
-
-      // Import image to k3d
-      await execa(
-        'k3d',
-        [
-          'image',
-          'import',
-          'ghcr.io/minemidnight/skydrop:latest',
-          '-c',
-          'skydrop',
-        ],
-        { stdio: 'pipe' }
-      );
+      // Build and import the local app image using the build script
+      await execa('bash', ['scripts/build-local-image.sh'], { stdio: 'pipe' });
     } else {
       spinner.text = 'Application build up to date';
     }
@@ -245,7 +228,7 @@ async function verifyDeployment(
             '-s',
             '--connect-timeout',
             '3',
-            'https://app.local.skydrop.dev/api/health',
+            'https://app.local.skydrop.zone/api/health',
           ],
           { stdio: 'pipe' }
         );
@@ -279,9 +262,9 @@ function displayDeploymentSuccess(): void {
   console.log(chalk.green.bold('\n🎉 Deployment completed successfully!\n'));
 
   console.log(chalk.cyan('🌐 Your applications are available at:'));
-  console.log(chalk.blue('  • App:     https://app.local.skydrop.dev'));
-  console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.dev'));
-  console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.dev'));
+  console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
+  console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
+  console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
 
   console.log(chalk.yellow('\n🔧 Next steps:'));
   console.log(chalk.gray('  • Check status: skydrop status'));

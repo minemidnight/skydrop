@@ -30,7 +30,7 @@ sudo apt update && sudo apt install 1password-cli
 op signin
 
 # Verify authentication
-sd secrets validate
+skydrop secrets validate
 ```
 
 ### 3. Create Vault
@@ -72,37 +72,37 @@ op item create --vault=skydrop --title="admin-password-prod" \
 
 ```bash
 # Generate .env for development
-sd secrets env --environment development --output .env
+skydrop secrets env --environment development --output .env
 
 # Generate for production
-sd secrets env --environment production --output .env.production --force
+skydrop secrets env --environment production --output .env.production --force
 ```
 
 ### Get Individual Secrets
 
 ```bash
 # Get a secret by name
-sd secrets get database-url-dev
+skydrop secrets get database-url-dev
 
 # Show the actual value (use with caution)
-sd secrets get database-url-dev --show
+skydrop secrets get database-url-dev --show
 ```
 
 ### List Secrets
 
 ```bash
 # List all development secrets
-sd secrets list --tags environment=development
+skydrop secrets list --tags environment=development
 
 # List database secrets
-sd secrets list --tags type=database
+skydrop secrets list --tags type=database
 ```
 
 ### Validate Setup
 
 ```bash
 # Check 1Password CLI setup
-sd secrets validate
+skydrop secrets validate
 ```
 
 ## Kubernetes Integration
@@ -139,7 +139,7 @@ spec:
 
 ```bash
 # Generate local environment file
-sd secrets env --environment development
+skydrop secrets env --environment development
 
 # Start development
 pnpm dev
@@ -155,7 +155,7 @@ op item create --vault=skydrop --title="new-api-key" \
   password="your-api-key"
 
 # Regenerate environment file
-sd secrets env --environment development --force
+skydrop secrets env --environment development --force
 ```
 
 ### 3. Production Deployment
@@ -258,7 +258,7 @@ const dbUrl = await secretManager.getSecret('database-url');
 
 ```bash
 # Generate from 1Password
-sd secrets env --environment development
+skydrop secrets env --environment development
 
 # Remove old .env files
 rm .env.old

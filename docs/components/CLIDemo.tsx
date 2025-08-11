@@ -27,9 +27,9 @@ const commands: CLICommand[] = [
       '✅ Setup complete!',
       '',
       '🌍 Access your environment:',
-      '  • App: https://app.local.skydrop.dev',
-      '  • Admin: https://admin.local.skydrop.dev',
-      '  • Traefik: https://traefik.local.skydrop.dev'
+      '  • App: https://app.local.skydrop.zone',
+      '  • Admin: https://admin.local.skydrop.zone',
+      '  • Traefik: https://traefik.local.skydrop.zone'
     ]
   },
   {
@@ -49,8 +49,8 @@ const commands: CLICommand[] = [
       '  ✅ traefik: 1/1 ready',
       '',
       '🌐 Service Endpoints:',
-      '  ✅ https://app.local.skydrop.dev (200 OK)',
-      '  ✅ https://admin.local.skydrop.dev (200 OK)',
+      '  ✅ https://app.local.skydrop.zone (200 OK)',
+      '  ✅ https://admin.local.skydrop.zone (200 OK)',
       '  ✅ Database connection: healthy',
       '',
       '💾 Resource Usage:',

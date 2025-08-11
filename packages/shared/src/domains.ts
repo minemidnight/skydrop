@@ -4,11 +4,12 @@
  */
 
 export const SKYDROP_DOMAINS = [
-  'app.local.skydrop.dev',
-  'admin.local.skydrop.dev',
-  'docs.local.skydrop.dev',
-  'traefik.local.skydrop.dev',
-  'grafana.local.skydrop.dev',
+  'app.local.skydrop.zone',
+  'admin.local.skydrop.zone',
+  'docs.local.skydrop.zone',
+  'traefik.local.skydrop.zone',
+  'grafana.local.skydrop.zone',
+  'dev.local.skydrop.zone',
 ] as const;
 
 export type SkyDropDomain = typeof SKYDROP_DOMAINS[number];

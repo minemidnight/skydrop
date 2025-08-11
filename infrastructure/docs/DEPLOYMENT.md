@@ -13,9 +13,9 @@ pnpm install
 pnpm run setup:local
 
 # 4. Access your applications
-open https://app.local.skydrop.dev
-open https://admin.local.skydrop.dev
-open https://traefik.local.skydrop.dev
+open https://app.local.skydrop.zone:47281
+open https://admin.local.skydrop.zone:47281
+open https://traefik.local.skydrop.zone:47281
 ```
 
 ## Prerequisites
@@ -124,8 +124,8 @@ pnpm run status
 pnpm run logs
 
 # Access applications
-curl -k https://app.local.skydrop.dev
-curl -k https://traefik.local.skydrop.dev
+curl -k https://app.local.skydrop.zone:47281
+curl -k https://traefik.local.skydrop.zone:47281
 ```
 
 ### Step 3: Development Workflow
@@ -263,7 +263,7 @@ kubectl get ingress -n skydrop
 # Local development (.env.local)
 DATABASE_URL=postgresql://postgres:postgres@postgres:5432/skydrop
 NODE_ENV=development
-NEXT_PUBLIC_API_URL=https://app.local.skydrop.dev
+NEXT_PUBLIC_API_URL=https://app.local.skydrop.zone
 
 # Production (1Password secrets)
 DATABASE_URL=postgresql://user:pass@postgres:5432/skydrop
@@ -303,7 +303,7 @@ spec:
 kubectl apply -f local/monitoring/
 
 # Access Grafana
-open https://grafana.local.skydrop.dev
+open https://grafana.local.skydrop.zone:47281
 # Default credentials: admin/admin
 ```
 
@@ -340,7 +340,7 @@ pnpm run certs:clean
 pnpm run certs:generate
 
 # Check certificate in browser
-openssl s_client -connect app.local.skydrop.dev:443
+openssl s_client -connect app.local.skydrop.zone:443
 ```
 
 #### 3. Application Won't Deploy
@@ -376,7 +376,7 @@ kubectl exec -it deployment/skydrop-app -n skydrop -- psql $DATABASE_URL
 kubectl get ingress -n skydrop
 
 # Check Traefik dashboard
-open https://traefik.local.skydrop.dev
+open https://traefik.local.skydrop.zone:47281
 
 # Check hosts file
 cat /etc/hosts | grep skydrop

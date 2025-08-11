@@ -53,9 +53,9 @@ program.on('--help', () => {
   console.log(chalk.gray('  skydrop deploy    # Deploy to cluster'));
   console.log('');
   console.log(chalk.cyan('Access your app:'));
-  console.log(chalk.blue('  https://app.local.skydrop.dev'));
-  console.log(chalk.blue('  https://admin.local.skydrop.dev'));
-  console.log(chalk.blue('  https://traefik.local.skydrop.dev'));
+  console.log(chalk.blue('  https://app.local.skydrop.zone'));
+  console.log(chalk.blue('  https://admin.local.skydrop.zone'));
+  console.log(chalk.blue('  https://traefik.local.skydrop.zone'));
   console.log('');
   console.log(
     chalk.yellow('💡 Use --help on any command for detailed options')

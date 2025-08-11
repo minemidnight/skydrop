@@ -9,10 +9,16 @@ const nextConfig: NextConfig = {
   // Enable output for standalone deployment (Kubernetes optimization)
   output: 'standalone',
 
-  // Server external packages (moved from experimental)
-  serverExternalPackages: ['@prisma/client'],
+  // Development server configuration
+  ...(process.env.NODE_ENV === 'development' && {
+    // Use custom port for development to avoid conflicts
+    // Port is set via environment variable (PORT=47200)
+  }),
 
-  // Enable Turbopack for both dev and build (2025 GA)
+  // Server external packages (moved from experimental)
+  // serverExternalPackages: ['@prisma/client'], // Commented out to avoid conflict with Turbopack
+
+  // Enable Turbopack for both dev and build (2025 GA - 100% compatibility)
   turbopack: {
     rules: {
       '*.svg': {
@@ -23,27 +29,43 @@ const nextConfig: NextConfig = {
     resolveAlias: {
       canvas: './empty-module.js',
     },
+
   },
 
   // Advanced experimental features for 2025
   experimental: {
-    // Package import optimizations
+    // Package import optimizations (2025 expanded list)
     optimizePackageImports: [
       'react-leaflet',
       'leaflet',
       'react-hook-form',
       'zod',
       'zustand',
+      'axios',
+      'ioredis',
+      'supercluster',
+      '@prisma/client',
     ],
 
-    // Enable modern optimizations
+    // 2025: Enable modern optimizations
     optimisticClientCache: true,
-
-    // Memory optimizations
+    
+    // Memory and performance optimizations
     memoryBasedWorkersCount: true,
+    webVitalsAttribution: ['CLS', 'LCP', 'FCP', 'FID', 'TTFB', 'INP'],
+    
+    // 2025: Advanced caching strategies
+    staleTimes: {
+      dynamic: 30, // 30 seconds for dynamic routes
+      static: 180, // 3 minutes for static routes
+    },
+    
 
-    // Bundle analyzer for production insights
-    // bundlePagesRouterDependencies: true, // deprecated
+    
+    // 2025: Improved tree shaking
+    optimizeServerReact: true,
+    
+
   },
 
   // Image optimization for 2025

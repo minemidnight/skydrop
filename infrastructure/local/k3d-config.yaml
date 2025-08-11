@@ -12,15 +12,19 @@ kubeAPI:
 image: rancher/k3s:v1.29.1-k3s2
 ports:
   # HTTP
-  - port: 80:80
+  - port: 47280:80
     nodeFilters:
       - loadbalancer
   # HTTPS
-  - port: 443:443
+  - port: 47281:443
     nodeFilters:
       - loadbalancer
   # Traefik Dashboard
-  - port: 8080:8080
+  - port: 47282:9080
+    nodeFilters:
+      - loadbalancer
+  # Development server
+  - port: 47200:47200
     nodeFilters:
       - loadbalancer
 env:
@@ -38,9 +42,7 @@ options:
       - arg: "--disable=traefik"
         nodeFilters:
           - server:*
-      - arg: "--disable=servicelb"
-        nodeFilters:
-          - server:*
+
   kubeconfig:
     updateDefaultKubeconfig: true
     switchCurrentContext: true
@@ -48,4 +50,10 @@ registries:
   create:
     name: skydrop-registry
     host: "127.0.0.1"
-    hostPort: "5000"
+    hostPort: "5001"
+volumes:
+  # Bind mount the project directory for development
+  - volume: /home/john/skydivingapp:/workspace
+    nodeFilters:
+      - server:*
+      - agent:*

@@ -186,7 +186,7 @@ kubectl create secret tls skydrop-tls \
 
 #### Domain Not Resolving
 
-**Problem**: `app.local.skydrop.dev` doesn't resolve
+**Problem**: `app.local.skydrop.zone:47281` doesn't resolve
 
 **Solution**:
 
@@ -198,13 +198,13 @@ cat /etc/hosts | grep skydrop
 pnpm run hosts:update
 
 # Manual entry (if script fails)
-echo "127.0.0.1 app.local.skydrop.dev" | sudo tee -a /etc/hosts
-echo "127.0.0.1 admin.local.skydrop.dev" | sudo tee -a /etc/hosts
-echo "127.0.0.1 traefik.local.skydrop.dev" | sudo tee -a /etc/hosts
+echo "127.0.0.1 app.local.skydrop.zone" | sudo tee -a /etc/hosts
+echo "127.0.0.1 admin.local.skydrop.zone" | sudo tee -a /etc/hosts
+echo "127.0.0.1 traefik.local.skydrop.zone" | sudo tee -a /etc/hosts
 
 # Test resolution
-nslookup app.local.skydrop.dev
-ping app.local.skydrop.dev
+nslookup app.local.skydrop.zone
+ping app.local.skydrop.zone
 ```
 
 #### Permission Denied on Hosts Update
@@ -224,10 +224,10 @@ sudo pnpm run hosts:update
 # Or add entries manually
 sudo vi /etc/hosts
 # Add these lines:
-127.0.0.1 app.local.skydrop.dev
-127.0.0.1 admin.local.skydrop.dev
-127.0.0.1 traefik.local.skydrop.dev
-127.0.0.1 grafana.local.skydrop.dev
+127.0.0.1 app.local.skydrop.zone
+127.0.0.1 admin.local.skydrop.zone
+127.0.0.1 traefik.local.skydrop.zone
+127.0.0.1 grafana.local.skydrop.zone
 ```
 
 ### 5. Application Deployment Issues
@@ -317,7 +317,7 @@ kubectl get endpoints postgres -n skydrop
 
 #### Traefik Dashboard Not Accessible
 
-**Problem**: `https://traefik.local.skydrop.dev` returns error
+**Problem**: `https://traefik.local.skydrop.zone:47281` returns error
 
 **Solution**:
 

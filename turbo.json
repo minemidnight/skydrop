@@ -1,31 +1,78 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalDependencies": ["**/.env.*local", "tsconfig.json", "tailwind.config.*"],
-  "globalEnv": ["NODE_ENV", "VERCEL_ENV"],
+  "globalDependencies": [
+    "**/.env.*local",
+    "tsconfig.json", 
+    "tailwind.config.*",
+    "next.config.*",
+    "postcss.config.*",
+    "eslint.config.*"
+  ],
+  "globalEnv": [
+    "NODE_ENV", 
+    "VERCEL_ENV",
+    "CI",
+    "TURBO_TOKEN",
+    "TURBO_TEAM"
+  ],
+  "globalPassThroughEnv": [
+    "NODE_ENV",
+    "CI",
+    "VERCEL",
+    "VERCEL_ENV"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "env": ["NODE_ENV", "DATABASE_URL", "NEXTAUTH_SECRET", "NEXTAUTH_URL"],
-      "persistent": false
+      "outputs": [
+        "dist/**", 
+        ".next/**", 
+        "!.next/cache/**",
+        "!.next/standalone/node_modules/**"
+      ],
+      "env": [
+        "NODE_ENV", 
+        "DATABASE_URL", 
+        "NEXTAUTH_SECRET", 
+        "NEXTAUTH_URL",
+        "NEXT_PUBLIC_*"
+      ],
+      "persistent": false,
+      "cache": true
     },
     "@skydrop/web#build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"],
-      "env": ["NODE_ENV", "DATABASE_URL", "NEXTAUTH_SECRET", "NEXTAUTH_URL"],
-      "persistent": false
+      "outputs": [
+        ".next/**", 
+        "!.next/cache/**",
+        "!.next/standalone/node_modules/**"
+      ],
+      "env": [
+        "NODE_ENV", 
+        "DATABASE_URL", 
+        "NEXTAUTH_SECRET", 
+        "NEXTAUTH_URL",
+        "NEXT_PUBLIC_*"
+      ],
+      "persistent": false,
+      "cache": true
     },
     "@skydrop/docs#build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "out/**"],
-      "env": ["NODE_ENV"],
-      "persistent": false
+      "outputs": [
+        ".next/**", 
+        "!.next/cache/**", 
+        "out/**"
+      ],
+      "env": ["NODE_ENV", "NEXT_PUBLIC_*"],
+      "persistent": false,
+      "cache": true
     },
     "@skydrop/eslint-config#build": {
       "dependsOn": [],
-      "outputs": [],
-      "cache": false
+      "outputs": ["dist/**"],
+      "cache": true
     },
     "@skydrop/tsconfig#build": {
       "dependsOn": [],
@@ -35,42 +82,86 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["NODE_ENV", "DATABASE_URL", "NEXTAUTH_SECRET", "NEXTAUTH_URL"]
+      "env": [
+        "NODE_ENV", 
+        "DATABASE_URL", 
+        "NEXTAUTH_SECRET", 
+        "NEXTAUTH_URL",
+        "NEXT_PUBLIC_*"
+      ]
     },
     "lint": {
       "dependsOn": ["^build"],
-      "outputs": [],
-      "cache": true
+      "outputs": [".eslintcache"],
+      "cache": true,
+      "inputs": [
+        "src/**/*.{js,jsx,ts,tsx}",
+        "*.{js,jsx,ts,tsx}",
+        ".eslintrc.*",
+        "eslint.config.*"
+      ]
     },
     "typecheck": {
       "dependsOn": ["^build"],
-      "outputs": [],
-      "cache": true
+      "outputs": ["*.tsbuildinfo"],
+      "cache": true,
+      "inputs": [
+        "src/**/*.{ts,tsx}",
+        "*.{ts,tsx}",
+        "tsconfig.json"
+      ]
     },
     "test": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "cache": true
+      "cache": true,
+      "inputs": [
+        "src/**/*.{js,jsx,ts,tsx}",
+        "tests/**/*.{js,jsx,ts,tsx}",
+        "**/*.test.{js,jsx,ts,tsx}",
+        "**/*.spec.{js,jsx,ts,tsx}",
+        "vitest.config.*",
+        "jest.config.*"
+      ]
     },
     "test:unit": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "cache": true
+      "cache": true,
+      "inputs": [
+        "src/**/*.{js,jsx,ts,tsx}",
+        "tests/unit/**/*.{js,jsx,ts,tsx}",
+        "**/*.test.{js,jsx,ts,tsx}",
+        "vitest.config.*"
+      ]
     },
     "test:integration": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"],
-      "cache": false
+      "cache": false,
+      "inputs": [
+        "src/**/*.{js,jsx,ts,tsx}",
+        "tests/integration/**/*.{js,jsx,ts,tsx}",
+        "**/*.integration.test.{js,jsx,ts,tsx}",
+        "vitest.integration.config.*"
+      ]
     },
     "test:all": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["test:unit", "test:integration"],
       "outputs": ["coverage/**"],
       "cache": false
     },
     "test:e2e": {
       "dependsOn": ["build"],
-      "outputs": ["test-results/**", "playwright-report/**"],
-      "cache": false
+      "outputs": [
+        "test-results/**", 
+        "playwright-report/**"
+      ],
+      "cache": false,
+      "inputs": [
+        "tests/e2e/**/*.{js,ts}",
+        "playwright.config.*"
+      ]
     },
     "clean": {
       "cache": false,
@@ -78,11 +169,24 @@
     },
     "format": {
       "outputs": [],
-      "cache": false
+      "cache": false,
+      "inputs": [
+        "**/*.{js,jsx,ts,tsx,json,md,yml,yaml}",
+        ".prettierrc*",
+        "prettier.config.*"
+      ]
     },
     "format:check": {
       "outputs": [],
-      "cache": true
+      "cache": true,
+      "inputs": [
+        "**/*.{js,jsx,ts,tsx,json,md,yml,yaml}",
+        ".prettierrc*",
+        "prettier.config.*"
+      ]
     }
+  },
+  "remoteCache": {
+    "signature": true
   }
 }

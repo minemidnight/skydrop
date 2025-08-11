@@ -5,9 +5,10 @@ import CurrencyToggle from '@/components/CurrencyToggle';
 import PWAProvider from '@/components/PWAProvider';
 import PerformanceProvider from '@/components/PerformanceProvider';
 
+// 2025 Best Practice: Always set metadataBase to prevent warnings
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
   ? new URL(process.env.NEXT_PUBLIC_BASE_URL)
-  : undefined;
+  : new URL('http://localhost:47200'); // Fallback for development
 
 export const metadata: Metadata = {
   title: {

@@ -5,7 +5,7 @@ import { CLIDemo } from '../../components/CLIDemo'
 
 # CLI Reference
 
-The SkyDrop CLI (`sd` or `skydrop`) is a unified command-line interface that manages all aspects of the SkyDrop infrastructure and development workflow.
+The SkyDrop CLI (`skydrop`) is a unified command-line interface that manages all aspects of the SkyDrop infrastructure and development workflow.
 
 <Callout type="info" emoji="🚀">
   The CLI is designed with safety-first principles, including confirmation prompts for destructive operations and comprehensive validation.
@@ -19,11 +19,11 @@ Try the CLI commands below to see their output:
 
 ## Installation
 
-The CLI is automatically installed when you run `pnpm install` in the project root. It's available as both `sd` and `skydrop` commands.
+The CLI is automatically installed when you run `pnpm install` in the project root. It's available as the `skydrop` command.
 
 ```bash
 # Verify installation
-sd --version
+skydrop --version
 skydrop --help
 ```
 
@@ -33,43 +33,37 @@ skydrop --help
 
 | Command | Description | Safety Level |
 |---------|-------------|--------------|
-| `sd setup` | Complete environment setup | Safe |
-| `sd cluster start` | Start Kubernetes cluster | Safe |
-| `sd cluster stop` | Stop cluster gracefully | Safe |
-| `sd cluster reset` | Reset cluster state | ⚠️ Destructive |
+| `skydrop setup` | Complete environment setup | Safe |
+| `skydrop reset` | Reset cluster state | ⚠️ Destructive |
+| `skydrop status` | Check system health | Safe |
+| `skydrop logs` | View application logs | Safe |
 
 ### Application Operations
 
 | Command | Description | Safety Level |
 |---------|-------------|--------------|
-| `sd deploy` | Deploy application | Safe |
-| `sd deploy --watch` | Deploy with file watching | Safe |
-| `sd status` | Check system health | Safe |
-| `sd logs` | View application logs | Safe |
-| `sd logs --follow` | Follow logs in real-time | Safe |
+| `skydrop deploy` | Deploy application | Safe |
+| `skydrop token` | Generate authentication token | Safe |
+| `skydrop docs` | Open documentation | Safe |
 
 ### Utilities
 
-| Command | Description | Safety Level |
-|---------|-------------|--------------|
-| `sd token` | Generate authentication token | Safe |
-| `sd docs` | Open documentation | Safe |
-| `sd reset` | Safe reset with confirmations | ⚠️ Destructive |
+
 
 ## Detailed Command Reference
 
-### `sd setup`
+### `skydrop setup`
 
 Complete environment setup including CLI installation, cluster creation, database initialization, and application deployment.
 
 ```bash
-sd setup [options]
+skydrop setup [options]
 ```
 
 **Options:**
-- `--force` - Skip confirmation prompts
+- `--force` - Skip confirmation prompts (recommended for automated workflows)
 - `--skip-deps` - Skip dependency installation checks
-- `--verbose` - Enable detailed logging
+- `--minimal` - Minimal setup without monitoring
 
 **What it does:**
 <Steps>
@@ -91,122 +85,53 @@ Updates `/etc/hosts` for local domain access
 
 **Example:**
 ```bash
-# Standard setup
-sd setup
+# Standard setup (with confirmation prompts)
+skydrop setup
 
-# Force setup without prompts
-sd setup --force
+# Force setup without prompts (recommended)
+skydrop setup --force
 
-# Setup with verbose logging
-sd setup --verbose
+# Minimal setup
+skydrop setup --minimal
 ```
 
-### `sd cluster`
+### `skydrop reset`
 
-Manage the Kubernetes cluster lifecycle.
-
-<Tabs items={['start', 'stop', 'reset']}>
-  <Tabs.Tab>
-    **Start Cluster**
-    ```bash
-    sd cluster start [options]
-    ```
-    
-    **Options:**
-    - `--wait` - Wait for all pods to be ready
-    - `--timeout <seconds>` - Timeout for readiness check (default: 300)
-    
-    **Example:**
-    ```bash
-    # Start cluster and wait for readiness
-    sd cluster start --wait
-    ```
-  </Tabs.Tab>
-  <Tabs.Tab>
-    **Stop Cluster**
-    ```bash
-    sd cluster stop [options]
-    ```
-    
-    **Options:**
-    - `--force` - Force stop without graceful shutdown
-    - `--preserve-data` - Keep persistent volumes
-    
-    **Example:**
-    ```bash
-    # Graceful cluster stop
-    sd cluster stop
-    
-    # Force stop preserving data
-    sd cluster stop --force --preserve-data
-    ```
-  </Tabs.Tab>
-  <Tabs.Tab>
-    **Reset Cluster**
-    ```bash
-    sd cluster reset [options]
-    ```
-    
-    <Callout type="warning" emoji="⚠️">
-      This is a destructive operation that will delete all cluster data.
-    </Callout>
-    
-    **Options:**
-    - `--confirm` - Skip confirmation prompt
-    - `--keep-images` - Preserve Docker images
-    
-    **Example:**
-    ```bash
-    # Reset with confirmation
-    sd cluster reset
-    
-    # Reset without confirmation
-    sd cluster reset --confirm
-    ```
-  </Tabs.Tab>
-</Tabs>
-
-### `sd deploy`
-
-Deploy the SkyDrop application to the cluster.
+Reset the entire infrastructure safely with confirmation prompts.
 
 ```bash
-sd deploy [options]
+skydrop reset [options]
 ```
 
+<Callout type="warning" emoji="⚠️">
+  This is a destructive operation that will delete all cluster data.
+</Callout>
+
 **Options:**
-- `--watch` - Enable file watching for hot reloading
-- `--force` - Force deployment even if no changes detected
-- `--skip-build` - Skip Docker image build
-- `--env <environment>` - Target environment (default: local)
+- `--confirm` - Skip confirmation prompt
+- `--data` - Also remove persistent data
+- `--hosts` - Clean hosts file entries
+- `--certs` - Remove SSL certificates
 
 **Examples:**
 ```bash
-# Standard deployment
-sd deploy
+# Reset with confirmation prompts
+skydrop reset
 
-# Development with hot reloading
-sd deploy --watch
+# Reset without confirmation (use with caution)
+skydrop reset --confirm
 
-# Force deployment
-sd deploy --force
-
-# Deploy without rebuilding images
-sd deploy --skip-build
+# Complete reset including data
+skydrop reset --data --hosts --certs
 ```
 
-### `sd status`
+### `skydrop status`
 
 Check the health and status of all system components.
 
 ```bash
-sd status [options]
+skydrop status
 ```
-
-**Options:**
-- `--detailed` - Show detailed component information
-- `--json` - Output in JSON format
-- `--watch` - Continuously monitor status
 
 **Output includes:**
 - Cluster status and node information
@@ -217,54 +142,46 @@ sd status [options]
 
 **Example:**
 ```bash
-# Basic status check
-sd status
-
-# Detailed status with resource usage
-sd status --detailed
-
-# Continuous monitoring
-sd status --watch
+# Check system health
+skydrop status
 ```
 
-### `sd logs`
+### `skydrop logs`
 
 View and follow application logs.
 
 ```bash
-sd logs [component] [options]
+skydrop logs [options]
 ```
-
-**Components:**
-- `app` - Application logs (default)
-- `db` - Database logs
-- `traefik` - Ingress controller logs
-- `all` - All component logs
 
 **Options:**
 - `--follow` - Follow logs in real-time
 - `--tail <lines>` - Number of lines to show (default: 100)
-- `--since <duration>` - Show logs since duration (e.g., 1h, 30m)
-- `--grep <pattern>` - Filter logs by pattern
 
 **Examples:**
 ```bash
 # View recent application logs
-sd logs
+skydrop logs
 
-# Follow all logs in real-time
-sd logs all --follow
-
-# View database logs from last hour
-sd logs db --since 1h
-
-# Filter logs by error pattern
-sd logs --grep "ERROR"
+# Follow logs in real-time
+skydrop logs --follow
 ```
 
-### `sd token`
+### `skydrop token`
 
 Generate authentication tokens for API access.
+
+```bash
+skydrop token
+```
+
+**Example:**
+```bash
+# Generate API token
+skydrop token
+```
+
+
 
 ```bash
 sd token [options]
@@ -427,77 +344,74 @@ corepack enable
 pnpm install
 
 # Complete setup (this may take 5-10 minutes)
-sd setup
+skydrop setup --force
 
 # Verify everything is working
-sd status
+skydrop status
 
-# Start development with hot reloading
-sd deploy --watch
+# View logs to monitor the system
+skydrop logs --follow
 ```
 
 ### Daily Development Workflow
 
 ```bash
 # Start your day
-sd cluster start --wait
-sd status
-
-# Deploy latest changes
-sd deploy
+skydrop status
 
 # View logs while developing
-sd logs --follow
+skydrop logs --follow
 
 # Make changes to code...
-# Files are automatically rebuilt and deployed with --watch
+# Rebuild and redeploy as needed with:
+skydrop setup --force
 
-# End of day
-sd cluster stop
+# Check system health
+skydrop status
 ```
 
 ### Troubleshooting Common Issues
 
 ```bash
-# Cluster won't start
-sd cluster reset
-sd setup
+# System issues
+skydrop reset --confirm
+skydrop setup --force
 
 # Application not responding
-sd logs app --tail 50
-sd deploy --force
+skydrop logs --tail 50
+skydrop setup --force
 
 # Database connection issues
-sd logs db
-sd status --detailed
+skydrop logs
+skydrop status
 
 # Clear everything and start fresh
-sd reset --confirm
-sd setup
+skydrop reset --confirm
+skydrop setup --force
 ```
 
 ## Best Practices
 
 ### Safety Guidelines
 
-1. **Always use `sd status` before making changes** - Verify your environment is healthy
-2. **Use `--watch` for development** - Enables hot reloading and faster iteration
-3. **Check logs when things fail** - `sd logs` provides detailed error information
-4. **Don't skip confirmations** - Destructive operations require explicit confirmation for safety
-5. **Keep backups** - Use `sd reset --backup` before major changes
+1. **Always use `skydrop status` before making changes** - Verify your environment is healthy
+2. **Use `--force` for automation** - Skip confirmation prompts in scripts and CI/CD
+3. **Check logs when things fail** - `skydrop logs` provides detailed error information
+4. **Don't skip confirmations in interactive use** - Destructive operations require explicit confirmation for safety
+5. **Use high ports** - The setup uses ports 47280-47282 to avoid conflicts
 
 ### Performance Tips
 
-1. **Use `--skip-build` when appropriate** - Skip Docker builds if no code changes
-2. **Monitor resource usage** - `sd status --detailed` shows CPU and memory usage
-3. **Clean up regularly** - Remove unused Docker images and volumes
-4. **Use specific log filters** - `sd logs --grep ERROR` to focus on issues
+1. **Monitor resource usage** - `skydrop status` shows system health
+2. **Clean up regularly** - Use `skydrop reset --confirm` to clean up resources
+3. **Use log following** - `skydrop logs --follow` for real-time debugging
+4. **Check status frequently** - Quick health checks prevent issues
 
 ### Development Efficiency
 
-1. **Learn the shortcuts** - `sd` is shorter than `skydrop`
-2. **Use command aliases** - Set up shell aliases for common workflows
-3. **Leverage file watching** - `sd deploy --watch` for automatic rebuilds
+1. **Use shell aliases** - Set up aliases like `alias sd=skydrop` for shorter commands
+2. **Use `--force` in scripts** - Skip prompts for automated workflows
+3. **Follow logs during development** - `skydrop logs --follow` for real-time feedback
 4. **Check status frequently** - Quick health checks prevent issues
 
 ## Advanced Usage
@@ -561,16 +475,14 @@ sd status --json | jq '.healthy'
 
 | Command | Purpose | Safety | Time |
 |---------|---------|--------|------|
-| `sd setup` | Initial environment setup | Safe | 5-10 min |
-| `sd status` | Health check | Safe | 5 sec |
-| `sd deploy` | Deploy application | Safe | 30 sec |
-| `sd deploy --watch` | Development mode | Safe | Continuous |
-| `sd logs` | View logs | Safe | Instant |
-| `sd cluster start` | Start cluster | Safe | 30 sec |
-| `sd cluster stop` | Stop cluster | Safe | 15 sec |
-| `sd cluster reset` | Reset cluster | ⚠️ Destructive | 2 min |
-| `sd token` | Generate API token | Safe | Instant |
-| `sd reset` | Reset everything | ⚠️ Destructive | 5 min |
+| `skydrop setup` | Initial environment setup | Safe | 5-10 min |
+| `skydrop setup --force` | Setup without prompts | Safe | 5-10 min |
+| `skydrop status` | Health check | Safe | 5 sec |
+| `skydrop logs` | View logs | Safe | Instant |
+| `skydrop logs --follow` | Follow logs in real-time | Safe | Continuous |
+| `skydrop token` | Generate API token | Safe | Instant |
+| `skydrop reset` | Reset everything | ⚠️ Destructive | 5 min |
+| `skydrop reset --confirm` | Reset without prompts | ⚠️ Destructive | 5 min |
 
 ## Keyboard Shortcuts
 
@@ -590,7 +502,7 @@ Add to your `.bashrc`:
 
 ```bash
 # SkyDrop CLI completion
-eval "$(sd completion bash)"
+eval "$(skydrop completion bash)"
 ```
 
 ### Zsh Completion
@@ -599,7 +511,7 @@ Add to your `.zshrc`:
 
 ```bash
 # SkyDrop CLI completion
-eval "$(sd completion zsh)"
+eval "$(skydrop completion zsh)"
 ```
 
 ### Fish Completion
@@ -608,7 +520,7 @@ Add to your Fish config:
 
 ```fish
 # SkyDrop CLI completion
-sd completion fish | source
+skydrop completion fish | source
 ```
 
 ## Monitoring and Observability
@@ -617,23 +529,20 @@ sd completion fish | source
 
 ```bash
 # Continuous health monitoring
-watch -n 5 'sd status --json | jq ".components[] | select(.healthy == false)"'
-
-# Resource usage monitoring
-sd status --detailed --watch
+watch -n 5 'skydrop status'
 
 # Log monitoring with filtering
-sd logs --follow --grep "ERROR|WARN"
+skydrop logs --follow
 ```
 
 ### Performance Metrics
 
 ```bash
 # Application performance
-sd logs app --grep "response_time"
+skydrop logs | grep "response_time"
 
 # Database performance
-sd logs db --grep "slow_query"
+skydrop logs | grep "slow_query"
 
 # Infrastructure metrics
 kubectl top pods -n skydrop
@@ -644,12 +553,11 @@ kubectl top pods -n skydrop
 The CLI can integrate with monitoring systems:
 
 ```bash
-# Export metrics for Prometheus
-sd status --prometheus > /tmp/skydrop-metrics.prom
+# Check system health for monitoring
+skydrop status
 
-# Send alerts to Slack
-sd status --json | jq '.healthy' | xargs -I {} curl -X POST \
-  -H 'Content-type: application/json' \
-  --data '{"text":"SkyDrop health: {}"}' \
+# Send alerts to Slack (example)
+curl -X POST -H 'Content-type: application/json' \
+  --data '{"text":"SkyDrop status check"}' \
   $SLACK_WEBHOOK_URL
 ```

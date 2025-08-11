@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "echo 'No infrastructure scripts to build'",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint scripts --fix"

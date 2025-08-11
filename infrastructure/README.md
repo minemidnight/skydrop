@@ -16,8 +16,8 @@ npm run setup:local
 npm run deploy:local
 
 # Access applications
-open https://app.local.skydrop.dev
-open https://admin.local.skydrop.dev
+open https://app.local.skydrop.zone:47281
+open https://admin.local.skydrop.zone:47281
 ```
 
 ## Architecture
@@ -30,10 +30,10 @@ open https://admin.local.skydrop.dev
 
 ## Domain Mappings
 
-- `app.local.skydrop.dev` → Main application
-- `admin.local.skydrop.dev` → Admin interface
-- `traefik.local.skydrop.dev` → Traefik dashboard
-- `grafana.local.skydrop.dev` → Monitoring (optional)
+- `app.local.skydrop.zone:47281` → Main application
+- `admin.local.skydrop.zone:47281` → Admin interface
+- `traefik.local.skydrop.zone:47281` → Traefik dashboard
+- `grafana.local.skydrop.zone:47281` → Monitoring (optional)
 
 ## Scripts
 

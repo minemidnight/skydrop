@@ -10,7 +10,7 @@ spec:
     app: skydrop-docs
   ports:
   - name: http
-    port: 3000
-    targetPort: 3000
+    port: 80
+    targetPort: 47200
     protocol: TCP
   type: ClusterIP

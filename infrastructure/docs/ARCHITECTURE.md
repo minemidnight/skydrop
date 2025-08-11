@@ -94,7 +94,7 @@ focus on developer experience, security, and cost-effectiveness. It supports bot
 
 - Automatic HTTPS redirect
 - Security headers middleware
-- Dashboard at `traefik.local.skydrop.dev`
+- Dashboard at `traefik.local.skydrop.zone`
 - Prometheus metrics endpoint
 - Automatic certificate management
 
@@ -137,9 +137,9 @@ focus on developer experience, security, and cost-effectiveness. It supports bot
 
 ```
 Host: 127.0.0.1
-├── app.local.skydrop.dev:443 → Traefik → App Service → Pod:3000
-├── admin.local.skydrop.dev:443 → Traefik → App Service → Pod:3000
-├── traefik.local.skydrop.dev:443 → Traefik Dashboard
+├── app.local.skydrop.zone:443 → Traefik → App Service → Pod:3000
+├── admin.local.skydrop.zone:443 → Traefik → App Service → Pod:3000
+├── traefik.local.skydrop.zone:443 → Traefik Dashboard
 └── postgres:5432 → Internal cluster network only
 ```
 

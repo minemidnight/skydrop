@@ -20,31 +20,44 @@ infrastructure/
 │   │   ├── postgres-pvc.yaml
 │   │   └── postgres-secret.yaml
 │   ├── traefik/
+│   │   ├── traefik-crds.yaml          # Traefik Custom Resource Definitions
 │   │   ├── traefik-deployment.yaml
 │   │   ├── traefik-service.yaml
 │   │   └── traefik-config.yaml
+│   ├── secrets/
+│   │   ├── local-secrets.yaml         # Local development secrets
+│   │   ├── app-secrets.yaml           # OnePassword integration
+│   │   ├── onepassword-operator.yaml
+│   │   └── onepassword-token.yaml
+│   ├── docs/
+│   │   ├── docs-deployment.yaml
+│   │   └── docs-service.yaml
+│   ├── certs/
+│   │   ├── tls.crt                    # Generated SSL certificates
+│   │   └── tls.key
 │   ├── namespace.yaml
 │   ├── ingress.yaml
 │   └── k3d-config.yaml
-├── production/
-│   ├── base/
-│   │   └── kustomization.yaml
-│   └── overlays/
-│       ├── staging.yaml
-│       └── production.yaml
-└── scripts/
-    ├── setup.ts
-    ├── cluster.ts
-    ├── certs.ts
-    ├── hosts.ts
-    └── status.ts
+└── packages/cli/
+    └── src/commands/
+        ├── setup.ts
+        ├── reset.ts
+        ├── status.ts
+        ├── logs.ts
+        ├── deploy.ts
+        └── token.ts
 ```
 
 ## Components
 
 ### k3d Cluster
 
-k3d provides a lightweight Kubernetes distribution perfect for local development with single-node cluster configuration, custom network isolation, port forwarding for HTTP/HTTPS, and Traefik disabled (we use our own).
+k3d provides a lightweight Kubernetes distribution perfect for local development with:
+- 1 server node + 2 agent nodes for realistic multi-node testing
+- Custom network isolation to avoid conflicts
+- Port forwarding: HTTP (47280), HTTPS (47281), Traefik Dashboard (47282)
+- Built-in registry for local image storage
+- Traefik disabled (we deploy our own for consistency)
 
 ### Traefik Ingress Controller
 

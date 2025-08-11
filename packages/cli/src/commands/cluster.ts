@@ -192,9 +192,9 @@ async function showClusterInfo(): Promise<void> {
 
     // Show access URLs
     console.log(chalk.cyan('\\n🌐 Access URLs:'));
-    console.log(chalk.blue('  • App:     https://app.local.skydrop.dev'));
-    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.dev'));
-    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.dev'));
+    console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
+    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
+    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
 
     console.log(chalk.yellow('\\n💡 Management:'));
     console.log(chalk.gray('  • Status:  skydrop status'));

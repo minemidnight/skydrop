@@ -130,7 +130,7 @@ export const mockLocalStorage = () => {
 /**
  * Mock window.location for testing
  */
-export const mockLocation = (url = 'http://localhost:3000') => {
+export const mockLocation = (url = 'http://localhost:47200') => {
   const locationMock = new URL(url);
   Object.defineProperty(window, 'location', {
     value: locationMock,

@@ -14,7 +14,7 @@ export default defineConfig({
   use: {
     baseURL:
       process.env.E2E_BASE_URL ||
-      `http://localhost:${process.env.PORT || 3000}`,
+      `http://localhost:${process.env.PORT || 47200}`,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -23,7 +23,7 @@ export default defineConfig({
   },
   webServer: {
     command: process.env.CI ? 'pnpm start' : 'pnpm dev',
-    port: Number(process.env.PORT || 3000),
+    port: Number(process.env.PORT || 47200),
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

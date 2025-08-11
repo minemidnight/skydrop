@@ -29,56 +29,55 @@ SkyDrop uses a unified CLI for all development and infrastructure operations. Ge
 pnpm install
 
 # Complete setup (installs CLI, sets up cluster, database, and application)
-pnpm sd setup
+skydrop setup --force
 
-# Start development
-pnpm sd deploy --watch
+# View logs and monitor system
+skydrop logs --follow
 ```
 
 Access your local environment:
 
-- **Application**: <https://app.local.skydrop.dev>
-- **Admin Panel**: <https://admin.local.skydrop.dev>
-- **Documentation**: <https://docs.local.skydrop.dev>
-- **Traefik Dashboard**: <https://traefik.local.skydrop.dev>
+- **Application**: <https://app.local.skydrop.zone:47281>
+- **Admin Panel**: <https://admin.local.skydrop.zone:47281>
+- **Documentation**: <https://docs.local.skydrop.zone:47281>
+- **Traefik Dashboard**: <https://traefik.local.skydrop.zone:47281>
 
 ## CLI Commands
 
-The SkyDrop CLI (`sd` or `skydrop`) provides all necessary operations:
+The SkyDrop CLI (`skydrop`) provides all necessary operations:
 
 ```bash
 # Infrastructure Management
-sd setup              # Complete environment setup
-sd cluster start      # Start Kubernetes cluster
-sd cluster stop       # Stop cluster
-sd cluster reset      # Reset cluster state
+skydrop setup          # Complete environment setup
+skydrop setup --force  # Setup without confirmation prompts
+skydrop reset          # Safe reset with confirmations
+skydrop reset --confirm # Reset without prompts
 
-# Application Operations  
-sd deploy              # Deploy application
-sd deploy --watch      # Deploy with file watching
-sd status              # Check system health
-sd logs                # View application logs
-sd logs --follow       # Follow logs in real-time
+# Monitoring & Debugging
+skydrop status         # Check system health
+skydrop logs           # View application logs
+skydrop logs --follow  # Follow logs in real-time
 
 # Utilities
-sd token               # Generate authentication token
-sd reset               # Safe reset with confirmations
-sd docs                # Open documentation
+skydrop token          # Generate authentication token
+skydrop docs           # Open documentation
 ```
 
 ## Development Workflow
 
-1. **Initial Setup**: Run `sd setup` to configure your complete development environment
-2. **Daily Development**: Use `sd deploy --watch` for hot-reloading development
-3. **Health Checks**: Use `sd status` to verify all services are running
-4. **Debugging**: Use `sd logs` to troubleshoot issues
+1. **Initial Setup**: Run `skydrop setup --force` to configure your complete development environment
+2. **Daily Development**: Monitor with `skydrop logs --follow` for real-time feedback
+3. **Health Checks**: Use `skydrop status` to verify all services are running
+4. **Debugging**: Use `skydrop logs` to troubleshoot issues
+
+For detailed local development instructions, see the **[Local Setup Guide](https://docs.local.skydrop.zone:47281/development/local-setup)** in the documentation.
 
 ## Database Operations
 
 Database operations are integrated into the CLI workflow:
 
 ```bash
-# Database is automatically set up during 'sd setup'
+# Database is automatically set up during 'skydrop setup'
 # Manual operations if needed:
 pnpm prisma generate           # Generate Prisma client
 pnpm prisma migrate dev        # Run migrations
@@ -140,7 +139,7 @@ Environment configuration is managed through `.env` files:
 
 1. Fork the repository
 2. Create a feature branch
-3. Run `sd setup` to configure your development environment
+3. Run `skydrop setup --force` to configure your development environment
 4. Make your changes with tests
 5. Submit a pull request
 

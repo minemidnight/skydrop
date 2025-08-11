@@ -16,7 +16,7 @@ interface ApiResponse {
 }
 
 const API_URL: string =
-  process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+  process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:47200';
 const CRON_SECRET: string | undefined = process.env.CRON_SECRET;
 
 function makeRequest(

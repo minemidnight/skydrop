@@ -4,7 +4,7 @@
 import https from 'https';
 import http from 'http';
 
-const API_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+const API_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:47200';
 const CRON_SECRET = process.env.CRON_SECRET;
 
 interface ApiResponse {

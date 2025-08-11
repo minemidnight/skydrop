@@ -14,13 +14,13 @@ SkyDrop provides a comprehensive REST API for accessing dropzone data, managing 
 ## Base URL
 
 ```
-https://api.skydrop.dev/v1
+https://api.skydrop.zone/v1
 ```
 
 For local development:
 
 ```
-https://app.local.skydrop.dev/api
+https://app.local.skydrop.zone/api
 ```
 
 ## Authentication
@@ -36,7 +36,7 @@ SkyDrop uses token-based authentication for API access:
     sd token --scope api --ttl 30d
     
     # Via API
-    curl -X POST https://api.skydrop.dev/v1/auth/token \
+    curl -X POST https://api.skydrop.zone/v1/auth/token \
       -H "Content-Type: application/json" \
       -d '{
         "email": "user@example.com",
@@ -62,7 +62,7 @@ SkyDrop uses token-based authentication for API access:
     
     ```bash
     curl -H "Authorization: Bearer sk_live_..." \
-         https://api.skydrop.dev/v1/dropzones
+         https://api.skydrop.zone/v1/dropzones
     ```
     
     **Headers:**
@@ -113,7 +113,7 @@ GET /dropzones
 **Example Request:**
 
 ```bash
-curl "https://api.skydrop.dev/v1/dropzones?country=US&aff=true&limit=10" \
+curl "https://api.skydrop.zone/v1/dropzones?country=US&aff=true&limit=10" \
   -H "Authorization: Bearer sk_live_..."
 ```
 
@@ -189,7 +189,7 @@ GET /dropzones/{id}
 **Example Request:**
 
 ```bash
-curl "https://api.skydrop.dev/v1/dropzones/dz_123" \
+curl "https://api.skydrop.zone/v1/dropzones/dz_123" \
   -H "Authorization: Bearer sk_live_..."
 ```
 
@@ -252,7 +252,7 @@ GET /search
 **Example Request:**
 
 ```bash
-curl "https://api.skydrop.dev/v1/search?q=tandem&location=California&radius=100" \
+curl "https://api.skydrop.zone/v1/search?q=tandem&location=California&radius=100" \
   -H "Authorization: Bearer sk_live_..."
 ```
 
@@ -553,7 +553,7 @@ Official SDKs are available for popular programming languages:
     
     const client = new SkyDropAPI({
       apiKey: 'sk_live_...',
-      baseURL: 'https://api.skydrop.dev/v1'
+      baseURL: 'https://api.skydrop.zone/v1'
     })
     
     // List dropzones
@@ -585,7 +585,7 @@ Official SDKs are available for popular programming languages:
     
     client = SkyDropAPI(
         api_key='sk_live_...',
-        base_url='https://api.skydrop.dev/v1'
+        base_url='https://api.skydrop.zone/v1'
     )
     
     # List dropzones
@@ -617,7 +617,7 @@ Official SDKs are available for popular programming languages:
     
     $client = new ApiClient([
         'api_key' => 'sk_live_...',
-        'base_url' => 'https://api.skydrop.dev/v1'
+        'base_url' => 'https://api.skydrop.zone/v1'
     ]);
     
     // List dropzones
@@ -682,7 +682,7 @@ Use the test environment for development and testing:
 **Test Base URL:**
 
 ```
-https://api-test.skydrop.dev/v1
+https://api-test.skydrop.zone/v1
 ```
 
 **Test API Keys:**
@@ -695,6 +695,6 @@ https://api-test.skydrop.dev/v1
 **Example:**
 
 ```bash
-curl "https://api-test.skydrop.dev/v1/dropzones" \
+curl "https://api-test.skydrop.zone/v1/dropzones" \
   -H "Authorization: Bearer sk_test_..."
 ```
