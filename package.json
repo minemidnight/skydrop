@@ -18,7 +18,6 @@
     "format:check": "prettier --check .",
     "commit": "git-cz",
     "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
-    "prepare": "husky install",
     "syncpack:check": "syncpack list-mismatches",
     "syncpack:fix": "syncpack fix-mismatches",
     "setup": "skydrop setup --force",

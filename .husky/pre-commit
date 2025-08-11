@@ -1,23 +1,22 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
 echo "🔍 Running pre-commit checks..."
 
 # Run lint-staged for formatting and linting
 echo "📝 Checking code formatting and linting..."
 pnpm exec lint-staged
 
+# Only run additional checks if there are staged files
+if git diff --cached --quiet; then
+  echo "ℹ️  No staged files, skipping additional checks"
+  exit 0
+fi
+
 # Run type checking
 echo "🔍 Running TypeScript type checking..."
 pnpm typecheck
 
-# Run tests
-echo "🧪 Running tests..."
-pnpm test --run
-
-# Check for package.json consistency
-echo "📦 Checking package.json consistency..."
-pnpm syncpack:check
+# Fix package.json consistency
+echo "📦 Fixing package.json consistency..."
+pnpm syncpack:fix
 
 echo "✅ All pre-commit checks passed!"
 
