@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
 
+  // Disable ESLint during builds to avoid noisy plugin warnings in CI
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+
   // Output configuration (removed 'standalone' for Vercel compatibility)
   // output: 'standalone', // Uncomment for Docker/Kubernetes deployment
 

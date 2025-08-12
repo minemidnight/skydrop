@@ -1,7 +1,10 @@
 import React from 'react';
 
 interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    'onChange' | 'size'
+  > {
   value: string;
   onChange: (value: string) => void;
   size?: 'sm' | 'md' | 'lg';
