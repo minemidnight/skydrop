@@ -60,11 +60,13 @@ export default function DropzoneCard(props: DropzoneCardProps) {
   };
 
   return (
-    <article className="rounded-md border p-4 shadow-sm bg-white dark:bg-zinc-900">
-      <div className="flex items-center justify-between gap-4">
+    <article className="group rounded-xl border border-zinc-200/80 p-4 shadow-sm bg-white dark:bg-zinc-900 transition hover:shadow-md hover:border-zinc-300">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold">{props.name}</h3>
-          <p className="text-sm text-zinc-500">{location}</p>
+          <h3 className="text-base md:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            {props.name}
+          </h3>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{location}</p>
           <StarRating
             rating={props.rating ?? null}
             reviewCount={props.reviewCount}
@@ -75,7 +77,7 @@ export default function DropzoneCard(props: DropzoneCardProps) {
             href={props.website}
             target="_blank"
             rel="noreferrer"
-            className="text-sm text-blue-600 underline"
+            className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-white px-2 py-1 text-xs font-medium text-blue-700 shadow-sm transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
           >
             Website
           </a>
@@ -83,18 +85,22 @@ export default function DropzoneCard(props: DropzoneCardProps) {
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <div>
-          <span className="font-medium">Tandem:</span>{' '}
+          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+            Tandem:
+          </span>{' '}
           {formatCurrency(props.priceTandem, props.currency ?? 'USD')}
         </div>
         <div>
-          <span className="font-medium">AFF:</span>{' '}
+          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+            AFF:
+          </span>{' '}
           {formatCurrency(props.priceAff, props.currency ?? 'USD')}
         </div>
       </div>
       <div className="mt-3 flex justify-between items-center">
         <Link
           href={`/dropzone/${props.id}`}
-          className="text-sm text-blue-600 hover:text-blue-700 underline font-medium"
+          className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
         >
           View Details & Reviews
         </Link>

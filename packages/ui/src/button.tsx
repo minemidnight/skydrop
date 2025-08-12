@@ -1,27 +1,40 @@
 import React from 'react';
 
-interface ButtonProps {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
-  onClick?: () => void;
-  variant?: 'primary' | 'secondary';
-  disabled?: boolean;
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
 }
 
 export const Button: React.FC<ButtonProps> = ({
   children,
-  onClick,
   variant = 'primary',
-  disabled = false,
+  size = 'md',
+  className = '',
+  disabled,
+  ...props
 }) => {
+  const base =
+    'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  const sizes = {
+    sm: 'px-2.5 py-1.5 text-xs',
+    md: 'px-3 py-2 text-sm',
+    lg: 'px-4 py-2.5 text-base',
+  }[size];
+
+  const variants = {
+    primary: 'bg-blue-600 text-white hover:bg-blue-700',
+    secondary: 'bg-zinc-200 text-zinc-900 hover:bg-zinc-300',
+    outline:
+      'border border-blue-200 bg-white text-blue-700 hover:bg-blue-50 shadow-sm',
+    ghost: 'bg-transparent text-zinc-700 hover:bg-zinc-100',
+  }[variant];
+
   return (
     <button
-      onClick={onClick}
+      className={`${base} ${sizes} ${variants} ${className}`}
       disabled={disabled}
-      className={`px-4 py-2 rounded ${
-        variant === 'primary'
-          ? 'bg-blue-500 text-white hover:bg-blue-600'
-          : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-      } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+      {...props}
     >
       {children}
     </button>

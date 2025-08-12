@@ -119,20 +119,62 @@ export default function RootLayout({
             <CurrencyProvider>
               <header
                 role="banner"
-                className="border-b bg-white/60 backdrop-blur dark:bg-zinc-900/60"
+                className="sticky top-0 z-40 border-b bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:bg-zinc-900/70"
                 aria-label="Site header"
               >
-                <div className="mx-auto max-w-6xl px-4 py-3 text-sm flex justify-between items-center">
-                  <div>
-                    <span
-                      className="font-semibold"
+                <div className="mx-auto max-w-6xl px-4 py-3">
+                  <nav
+                    className="flex items-center justify-between gap-4"
+                    aria-label="Primary navigation"
+                  >
+                    <a
+                      href="/"
+                      className="inline-flex items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
                       aria-label="SkyDrop - Global dropzone directory"
                     >
-                      SkyDrop
-                    </span>{' '}
-                    — Global dropzone directory
-                  </div>
-                  <CurrencyToggle />
+                      <span
+                        className="inline-block h-6 w-6 rounded bg-blue-600"
+                        aria-hidden="true"
+                      />
+                      <span>SkyDrop</span>
+                    </a>
+                    <div
+                      className="hidden md:flex items-center gap-6 text-sm text-zinc-600 dark:text-zinc-300"
+                      role="menubar"
+                    >
+                      <a
+                        role="menuitem"
+                        href="/for-dropzones"
+                        className="hover:text-zinc-900 dark:hover:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1 py-0.5"
+                      >
+                        For Dropzones
+                      </a>
+                      <a
+                        role="menuitem"
+                        href="/subscribe"
+                        className="hover:text-zinc-900 dark:hover:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1 py-0.5"
+                      >
+                        Pricing
+                      </a>
+                      <a
+                        role="menuitem"
+                        href="/submit"
+                        className="hover:text-zinc-900 dark:hover:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded px-1 py-0.5"
+                      >
+                        Submit DZ
+                      </a>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <CurrencyToggle />
+                      <a
+                        href="/subscribe"
+                        className="hidden sm:inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                        aria-label="Upgrade to premium features"
+                      >
+                        Get Premium
+                      </a>
+                    </div>
+                  </nav>
                 </div>
               </header>
               <div

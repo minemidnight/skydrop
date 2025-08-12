@@ -77,18 +77,38 @@ export default async function Home({
       />
 
       <div className="container mx-auto max-w-6xl px-4 py-6">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold" id="page-title">
-            {process.env.NEXT_PUBLIC_SITE_NAME ?? 'SkyDrop Directory'}
-          </h1>
-          <a
-            href="/submit"
-            className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-            aria-label="Submit a new dropzone to the directory"
-          >
-            Submit Dropzone
-          </a>
-        </div>
+        <section className="relative isolate overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 p-6 ring-1 ring-inset ring-blue-100 mb-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-1">
+              <h1
+                className="text-2xl font-bold tracking-tight text-zinc-900"
+                id="page-title"
+              >
+                {process.env.NEXT_PUBLIC_SITE_NAME ?? 'SkyDrop Directory'}
+              </h1>
+              <p className="text-sm text-zinc-600">
+                Find and compare dropzones worldwide. Filter by price,
+                facilities, weather and more.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <a
+                href="/subscribe"
+                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                aria-label="Unlock premium features"
+              >
+                Unlock Premium
+              </a>
+              <a
+                href="/submit"
+                className="inline-flex items-center justify-center rounded-md border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                aria-label="Submit a new dropzone to the directory"
+              >
+                Submit Dropzone
+              </a>
+            </div>
+          </div>
+        </section>
         <div
           className="mb-2 text-xs text-zinc-500"
           role="region"

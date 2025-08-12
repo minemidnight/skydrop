@@ -155,17 +155,17 @@ export default async function DropzonePage({ params }: Props) {
           <nav className="flex items-center gap-2 mb-4" aria-label="Breadcrumb">
             <Link
               href="/"
-              className="text-blue-600 hover:text-blue-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
               aria-label="Return to dropzone directory"
             >
-              ← Back to Directory
+              <span aria-hidden>←</span> Back to Directory
             </Link>
           </nav>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1 tracking-tight">
             {dropzone.name}
           </h1>
           <p
-            className="text-lg text-gray-600 dark:text-gray-300 mb-4"
+            className="text-sm text-zinc-600 dark:text-gray-300 mb-5"
             role="region"
             aria-label="Location"
           >
@@ -214,7 +214,7 @@ export default async function DropzonePage({ params }: Props) {
           <div className="space-y-6">
             {/* Basic Info */}
             <section
-              className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
               aria-labelledby="basic-info-heading"
             >
               <h2
@@ -257,7 +257,7 @@ export default async function DropzonePage({ params }: Props) {
 
             {/* Contact Info */}
             <section
-              className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
               aria-labelledby="contact-info-heading"
             >
               <h2
@@ -324,7 +324,7 @@ export default async function DropzonePage({ params }: Props) {
           <div className="space-y-6">
             {/* Pricing */}
             <section
-              className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
               aria-labelledby="pricing-heading"
             >
               <h2
@@ -363,7 +363,7 @@ export default async function DropzonePage({ params }: Props) {
 
             {/* Features */}
             <section
-              className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
               aria-labelledby="features-heading"
             >
               <h2
@@ -427,7 +427,7 @@ export default async function DropzonePage({ params }: Props) {
         {/* Description */}
         {dropzone.description && (
           <section
-            className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700 mb-8"
+            className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm mb-8"
             aria-labelledby="description-heading"
           >
             <h2
@@ -445,7 +445,7 @@ export default async function DropzonePage({ params }: Props) {
         {/* Reviews Section */}
         <div className="space-y-8">
           <section
-            className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700"
+            className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
             aria-labelledby="review-form-heading"
           >
             <h2
@@ -458,7 +458,7 @@ export default async function DropzonePage({ params }: Props) {
           </section>
 
           <section
-            className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700"
+            className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"
             aria-labelledby="reviews-heading"
           >
             <h2
