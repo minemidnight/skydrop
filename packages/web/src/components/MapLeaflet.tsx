@@ -128,6 +128,9 @@ export default function MapLeaflet({
 
   // Get clusters for current zoom and bounds
   const clustersAndPoints = useMemo(() => {
+    if (!supercluster || markers.length === 0) {
+      return [];
+    }
     if (!supercluster || markers.length === 0) return [];
 
     try {
@@ -191,6 +194,10 @@ export default function MapLeaflet({
         />
 
         {clustersAndPoints.map(cluster => {
+          if (!cluster?.geometry?.coordinates || !cluster?.properties) {
+            return null;
+          }
+
           const [longitude, latitude] = cluster.geometry.coordinates;
           const isCluster = cluster.properties.cluster;
 
