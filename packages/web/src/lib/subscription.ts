@@ -30,8 +30,20 @@ export class SubscriptionService {
    * Check if user has an active subscription
    */
   static async hasActiveSubscription(userId: string): Promise<boolean> {
-    // Temporarily disabled for build
-    return false;
+    const subscription = await prisma.subscription.findUnique({
+      where: { userId },
+    });
+
+    if (!subscription) return false;
+    if (subscription.status !== 'ACTIVE') return false;
+
+    const periodEnd: Date | null | undefined = subscription.currentPeriodEnd as
+      | Date
+      | null
+      | undefined;
+    if (periodEnd && periodEnd < new Date()) return false;
+
+    return true;
   }
 
   /**
@@ -40,8 +52,11 @@ export class SubscriptionService {
   static async getUserSubscription(
     userId: string
   ): Promise<Subscription | null> {
-    // Temporarily disabled for build
-    return null;
+    const subscription = (await prisma.subscription.findUnique({
+      where: { userId },
+    })) as unknown as Subscription | null;
+
+    return subscription;
   }
 
   /**

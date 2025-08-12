@@ -2,27 +2,26 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from '../webhooks/stripe/route';
 
-// Mock dependencies
-const mockStripe = {
-  webhooks: {
-    constructEvent: vi.fn(),
-  },
-};
+// Use hoisted mocks to avoid referencing top-level variables inside vi.mock factories
+const { mockStripe, mockSubscriptionService } = vi.hoisted(() => {
+  const mockStripe = {
+    webhooks: {
+      constructEvent: vi.fn(),
+    },
+  };
+  const mockSubscriptionService = {
+    handleWebhookEvent: vi.fn(),
+  };
+  return { mockStripe, mockSubscriptionService };
+});
 
 vi.mock('@/lib/stripe', () => ({
   stripe: mockStripe,
 }));
 
 vi.mock('@/lib/subscription', () => ({
-  SubscriptionService: {
-    handleWebhookEvent: vi.fn(),
-  },
+  SubscriptionService: mockSubscriptionService,
 }));
-
-// mockStripe is already defined above
-const mockSubscriptionService = vi.mocked(
-  (await import('@/lib/subscription')).SubscriptionService
-);
 
 describe('/api/webhooks/stripe', () => {
   beforeEach(() => {

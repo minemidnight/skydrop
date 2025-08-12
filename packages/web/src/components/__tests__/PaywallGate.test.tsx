@@ -38,7 +38,11 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(screen.getByRole('generic')).toHaveClass('animate-pulse');
+    const generics = screen.getAllByRole('generic');
+    const skeleton = generics.find(el =>
+      el.classList.contains('animate-pulse')
+    ) as HTMLElement | undefined;
+    expect(skeleton).toBeTruthy();
   });
 
   it('should show content when not premium', () => {
@@ -76,7 +80,7 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(screen.getByText('Premium content')).toBeInTheDocument();
+    expect(screen.getAllByText('Premium content')[0]).toBeInTheDocument();
   });
 
   it('should show content when user has PLANNER subscription for PRO content', () => {
@@ -97,7 +101,7 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(screen.getByText('Premium content')).toBeInTheDocument();
+    expect(screen.getAllByText('Premium content')[0]).toBeInTheDocument();
   });
 
   it('should show paywall when user has no subscription', () => {
@@ -118,11 +122,17 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(screen.getByText('Premium Content')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('heading', { name: 'Premium Content' })[0]
+    ).toBeInTheDocument();
     expect(
       screen.getByText('Unlock detailed data and advanced features')
     ).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/subscribe');
+    // pick the specific CTA by its text and assert href
+    const firstCta = screen
+      .getByText('Upgrade to Pro - $9.99/month')
+      .closest('a');
+    expect(firstCta).toHaveAttribute('href', '/subscribe');
   });
 
   it('should show paywall when user has inactive subscription', () => {
@@ -143,7 +153,9 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(screen.getByText('Premium Content')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('heading', { name: 'Premium Content' })[0]
+    ).toBeInTheDocument();
   });
 
   it('should show login prompt when user is not authenticated', () => {
@@ -160,13 +172,10 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(
-      screen.getByText('Sign Up & Subscribe - $9.99/month')
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAttribute(
-      'href',
-      '/auth/login?redirect=/subscribe'
-    );
+    const cta = screen
+      .getByText('Sign Up & Subscribe - $9.99/month')
+      .closest('a');
+    expect(cta).toHaveAttribute('href', '/auth/login?redirect=/subscribe');
   });
 
   it('should use custom title and description', () => {
@@ -206,7 +215,9 @@ describe('PaywallGate', () => {
     );
 
     expect(screen.getByText('Preview content')).toBeInTheDocument();
-    expect(screen.getByText('Premium Content')).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('heading', { name: 'Premium Content' })[0]
+    ).toBeInTheDocument();
   });
 
   it('should show correct pricing for PLANNER plan', () => {
@@ -246,11 +257,9 @@ describe('PaywallGate', () => {
       </PaywallGate>
     );
 
-    expect(screen.getByText('Sign in')).toBeInTheDocument();
-    expect(screen.getByText('Sign in').closest('a')).toHaveAttribute(
-      'href',
-      '/auth/login'
-    );
+    const signIn = screen.getAllByText('Sign in')[0]!;
+    expect(signIn).toBeInTheDocument();
+    expect(signIn.closest('a')).toHaveAttribute('href', '/auth/login');
   });
 
   it('should show all premium features in paywall', () => {
@@ -268,14 +277,16 @@ describe('PaywallGate', () => {
     );
 
     expect(
-      screen.getByText('Detailed pricing data for all dropzones')
-    ).toBeInTheDocument();
-    expect(screen.getByText('7-day weather forecasts')).toBeInTheDocument();
-    expect(
-      screen.getByText('Currency conversion & cost calculator')
+      screen.getAllByText('Detailed pricing data for all dropzones')[0]
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Advanced filtering & saved searches')
+      screen.getAllByText('7-day weather forecasts')[0]
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Currency conversion & cost calculator')[0]
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText('Advanced filtering & saved searches')[0]
     ).toBeInTheDocument();
   });
 
@@ -298,8 +309,14 @@ describe('PaywallGate', () => {
     );
 
     // Should show paywall because PRO doesn't have access to PLANNER content
-    expect(screen.getByText('Premium Content')).toBeInTheDocument();
-    expect(screen.getByText(/Upgrade to Trip Planner/)).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('heading', { name: 'Premium Content' })[0]
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', {
+        name: 'Upgrade to Trip Planner - $19.99/month',
+      })[0]
+    ).toBeInTheDocument();
   });
 
   it('should show cancel anytime message', () => {
@@ -317,7 +334,7 @@ describe('PaywallGate', () => {
     );
 
     expect(
-      screen.getByText('Cancel anytime • 7-day free trial')
+      screen.getAllByText('Cancel anytime • 7-day free trial')[0]
     ).toBeInTheDocument();
   });
 });

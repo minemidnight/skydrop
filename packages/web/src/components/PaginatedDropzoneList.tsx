@@ -60,7 +60,7 @@ export default function PaginatedDropzoneList() {
   // Fetch on mount and when search params change
   useEffect(() => {
     fetchDropzones(1);
-  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && pagination && newPage <= pagination.totalPages) {

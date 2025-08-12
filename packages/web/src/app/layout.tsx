@@ -3,6 +3,8 @@ import './globals.css';
 import CurrencyProvider from '@/components/CurrencyProvider';
 import CurrencyToggle from '@/components/CurrencyToggle';
 import PWAProvider from '@/components/PWAProvider';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import PerformanceProvider from '@/components/PerformanceProvider';
 
 // 2025 Best Practice: Always set metadataBase to prevent warnings
@@ -165,6 +167,8 @@ export default function RootLayout({
             Terms
           </a>
         </footer>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

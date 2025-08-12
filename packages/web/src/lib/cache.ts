@@ -6,7 +6,7 @@
 // Conditional import for Redis to avoid build errors when not installed
 let Redis: unknown = null;
 try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // Using require here to conditionally load in server-only contexts
   Redis = require('ioredis').Redis;
 } catch {
   console.log('[Cache] Redis not available, using memory cache only');
@@ -33,7 +33,6 @@ let redisClient: unknown = null;
 export function initializeCache(): void {
   if (process.env.REDIS_URL && Redis) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       redisClient = new (Redis as any)(process.env.REDIS_URL, {
         retryDelayOnFailover: 100,
         enableReadyCheck: false,
@@ -41,12 +40,10 @@ export function initializeCache(): void {
         lazyConnect: true,
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (redisClient as any).on('connect', () => {
         console.log('[Cache] Redis connected successfully');
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (redisClient as any).on('error', (error: Error) => {
         console.error('[Cache] Redis connection error:', error);
         redisClient = null; // Fallback to memory cache
@@ -81,7 +78,6 @@ export async function getCache<T>(key: string): Promise<T | null> {
   // Try Redis cache
   if (redisClient) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const cached = await (redisClient as any).get(key);
       if (cached) {
         const data = JSON.parse(cached) as T;
@@ -117,7 +113,6 @@ export async function setCache<T>(
   // Store in Redis cache
   if (redisClient) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (redisClient as any).setex(key, ttl, JSON.stringify(data));
     } catch (error) {
       console.error('[Cache] Redis set error:', error);
@@ -135,7 +130,6 @@ export async function deleteCache(key: string): Promise<void> {
   // Remove from Redis cache
   if (redisClient) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (redisClient as any).del(key);
     } catch (error) {
       console.error('[Cache] Redis delete error:', error);
@@ -331,9 +325,7 @@ export function getCacheStats() {
       entries: Array.from(memoryCache.keys()),
     },
     redis: {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       connected: (redisClient as any)?.status === 'ready',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       status: (redisClient as any)?.status || 'disconnected',
     },
   };

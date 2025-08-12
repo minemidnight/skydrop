@@ -95,14 +95,16 @@ export async function approveSubmission(submissionId: string) {
     // Update existing dropzone
     await prisma.dropzone.update({
       where: { id: submission.dropzoneId },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      data: submission.payload as any,
+      data: submission.payload as unknown as Parameters<
+        typeof prisma.dropzone.update
+      >[0]['data'],
     });
   } else {
     // Create new dropzone
     await prisma.dropzone.create({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      data: submission.payload as any,
+      data: submission.payload as unknown as Parameters<
+        typeof prisma.dropzone.create
+      >[0]['data'],
     });
   }
 

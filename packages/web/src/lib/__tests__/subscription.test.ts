@@ -1,60 +1,25 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { SubscriptionService } from '../subscription';
 
-// Mock Prisma
-const mockPrisma = {
-  subscription: {
-    findUnique: vi.fn(),
-    create: vi.fn(),
-    update: vi.fn(),
-    upsert: vi.fn(),
-    findFirst: vi.fn(),
-  },
-  user: {
-    findUnique: vi.fn(),
-  },
-  payment: {
-    create: vi.fn(),
-  },
-};
-
-vi.mock('@/server/db', () => ({
-  prisma: mockPrisma,
-}));
-
-// Mock Stripe
-const mockStripe = {
-  customers: {
-    create: vi.fn(),
-    retrieve: vi.fn(),
-    update: vi.fn(),
-  },
-  subscriptions: {
-    create: vi.fn(),
-    update: vi.fn(),
-    cancel: vi.fn(),
-    retrieve: vi.fn(),
-  },
-  checkout: {
-    sessions: {
+// Use hoisted mocks to avoid referencing top-level variables inside vi.mock factories
+const { mockPrisma, mockStripe, SUBSCRIPTION_PLANS } = vi.hoisted(() => {
+  const mockPrisma = {
+    subscription: {
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      upsert: vi.fn(),
+      findFirst: vi.fn(),
+    },
+    user: {
+      findUnique: vi.fn(),
+    },
+    payment: {
       create: vi.fn(),
     },
-  },
-  billingPortal: {
-    sessions: {
-      create: vi.fn(),
-    },
-  },
-  paymentMethods: {
-    attach: vi.fn(),
-  },
-  webhooks: {
-    constructEvent: vi.fn(),
-  },
-};
+  };
 
-vi.mock('../stripe', () => {
-  const mockStripeInstance = {
+  const mockStripe = {
     customers: {
       create: vi.fn(),
       retrieve: vi.fn(),
@@ -84,22 +49,24 @@ vi.mock('../stripe', () => {
     },
   };
 
-  return {
-    stripe: mockStripeInstance,
-    SUBSCRIPTION_PLANS: {
-      PRO: {
-        priceId: 'price_pro_test',
-        name: 'SkyDrop Pro',
-        price: 999,
-      },
-      PLANNER: {
-        priceId: 'price_planner_test',
-        name: 'Trip Planner',
-        price: 1999,
-      },
+  const SUBSCRIPTION_PLANS = {
+    PRO: { priceId: 'price_pro_test', name: 'SkyDrop Pro', price: 999 },
+    PLANNER: {
+      priceId: 'price_planner_test',
+      name: 'Trip Planner',
+      price: 1999,
     },
-  };
+  } as const;
+
+  return { mockPrisma, mockStripe, SUBSCRIPTION_PLANS };
 });
+
+vi.mock('@/server/db', () => ({ prisma: mockPrisma }));
+
+vi.mock('../stripe', () => ({
+  stripe: mockStripe,
+  SUBSCRIPTION_PLANS,
+}));
 
 describe('SubscriptionService', () => {
   beforeEach(() => {

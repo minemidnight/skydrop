@@ -6,7 +6,7 @@
 // Conditional import for Sharp to avoid build errors when not installed
 let sharp: unknown = null;
 try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // Using require to conditionally load sharp only on server
   sharp = require('sharp');
 } catch {
   console.log(
@@ -95,7 +95,6 @@ export class ImageProcessor {
 
     try {
       // Get image metadata
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const image = (sharp as any)(inputPath);
       const metadata = await image.metadata();
 
@@ -111,7 +110,6 @@ export class ImageProcessor {
           const outputFilename = `${name}-${sizeName}.${format}`;
           const outputPath = path.join(this.outputDir, outputFilename);
 
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           let pipeline = (sharp as any)(inputPath).resize(
             size.width,
             size.height,

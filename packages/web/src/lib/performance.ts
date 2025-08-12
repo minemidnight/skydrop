@@ -223,7 +223,9 @@ export function initWebVitals(): void {
   let clsValue = 0;
   let clsEntries: PerformanceEntry[] = [];
   // clsEntries used to track cumulative layout shift entries
-  console.debug('[WebVitals] CLS entries initialized:', clsEntries.length);
+  if (process.env.NODE_ENV === 'development') {
+    console.debug('[WebVitals] CLS entries initialized:', clsEntries.length);
+  }
   let sessionValue = 0;
   let sessionEntries: PerformanceEntry[] = [];
 
@@ -231,7 +233,6 @@ export function initWebVitals(): void {
     try {
       const entryHandler = (list: PerformanceObserverEntryList) => {
         for (const entry of list.getEntries() as PerformanceEntry[]) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           if (!(entry as any).hadRecentInput) {
             const firstSessionEntry = sessionEntries[0];
             const lastSessionEntry = sessionEntries[sessionEntries.length - 1];
@@ -243,11 +244,9 @@ export function initWebVitals(): void {
               entry.startTime - lastSessionEntry.startTime < 1000 &&
               entry.startTime - firstSessionEntry.startTime < 5000
             ) {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               sessionValue += (entry as any).value;
               sessionEntries.push(entry);
             } else {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               sessionValue = (entry as any).value;
               sessionEntries = [entry];
             }
@@ -315,7 +314,7 @@ export function initWebVitals(): void {
       const observer = new PerformanceObserver(list => {
         const entries = list.getEntries();
         const lastEntry = entries[entries.length - 1];
-        
+
         if (!lastEntry) return;
 
         const rating =

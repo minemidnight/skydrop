@@ -11,15 +11,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     region: string | null;
   }> = [];
 
-  try {
-    // Get all dropzones for individual dropzone pages
-    dropzones = await prisma.dropzone.findMany({
-      select: { id: true, updatedAt: true, country: true, region: true },
-    });
-  } catch (error) {
-    console.warn(
-      'Database not available during sitemap generation, using static sitemap'
-    );
+  const shouldQueryDb = process.env.GENERATE_DYNAMIC_SITEMAP === 'true';
+
+  if (shouldQueryDb) {
+    try {
+      // Get all dropzones for individual dropzone pages
+      dropzones = await prisma.dropzone.findMany({
+        select: { id: true, updatedAt: true, country: true, region: true },
+      });
+    } catch (error) {
+      console.warn(
+        'Database not available during sitemap generation, using static sitemap'
+      );
+    }
   }
 
   // Get unique countries and regions for location-based pages

@@ -31,7 +31,6 @@ export default function SearchFilters() {
     setLat(params.get('lat') ?? '');
     setLon(params.get('lon') ?? '');
     setRadiusKm(params.get('radiusKm') ?? '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.toString()]);
 
   function applyFilters(e: React.FormEvent) {
