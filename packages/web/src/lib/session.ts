@@ -3,51 +3,44 @@ import { prisma } from '@/server/db';
 
 const SESSION_COOKIE = 'skydrop_session';
 
-export async function getOrCreateSessionId(): Promise<string> {
+export async function getOrCreateSessionId(): Promise<{
+  sessionId: string;
+  shouldSetCookie?: boolean;
+}> {
   const jar = await cookies();
   const existing = jar.get(SESSION_COOKIE)?.value;
-  if (existing) return existing;
+  if (existing) return { sessionId: existing };
+
   const session = await prisma.session.create({ data: {} });
-  jar.set(SESSION_COOKIE, session.id, {
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 365,
-  });
-  return session.id;
+  return { sessionId: session.id, shouldSetCookie: true };
 }
 
-export async function getSession() {
+export async function getSession(): Promise<{
+  session: any;
+  shouldSetCookie?: boolean;
+}> {
   const jar = await cookies();
   const existing = jar.get(SESSION_COOKIE)?.value;
   if (!existing) {
     const session = await prisma.session.create({ data: {} });
-    jar.set(SESSION_COOKIE, session.id, {
-      httpOnly: true,
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365,
-    });
-    return session;
+    return { session, shouldSetCookie: true };
   }
   const session = await prisma.session.findUnique({ where: { id: existing } });
-  if (session) return session;
+  if (session) return { session };
+
   // If cookie references a non-existent session, recreate
   const recreated = await prisma.session.create({ data: {} });
-  jar.set(SESSION_COOKIE, recreated.id, {
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 365,
-  });
-  return recreated;
+  return { session: recreated, shouldSetCookie: true };
 }
 
 export async function getCurrentUser() {
-  const session = await getSession();
+  const { session } = await getSession();
   if (!session.userId) return null;
   return prisma.user.findUnique({ where: { id: session.userId } });
 }
 
 export async function attachSessionToUser(userId: string) {
-  const session = await getSession();
+  const { session } = await getSession();
   if (session.userId === userId) return session;
   const updated = await prisma.session.update({
     where: { id: session.id },
@@ -71,3 +64,13 @@ export async function attachSessionToUser(userId: string) {
   }
   return updated;
 }
+
+// Helper function to get session cookie configuration
+export const SESSION_COOKIE_CONFIG = {
+  name: SESSION_COOKIE,
+  options: {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    maxAge: 60 * 60 * 24 * 365,
+  },
+};

@@ -1,5 +1,9 @@
 import { prisma } from '@/server/db';
-import { getCurrentUser, getOrCreateSessionId } from '@/lib/session';
+import {
+  getCurrentUser,
+  getOrCreateSessionId,
+  SESSION_COOKIE_CONFIG,
+} from '@/lib/session';
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -10,10 +14,24 @@ export async function GET() {
     });
     return Response.json({ saved });
   }
-  const sessionId = await getOrCreateSessionId();
+
+  const result = await getOrCreateSessionId();
+  const sessionId = result.sessionId;
+  const shouldSetCookie = result.shouldSetCookie || false;
   const saved = await prisma.savedDropzone.findMany({
     where: { sessionId },
     include: { dropzone: true },
   });
-  return Response.json({ saved });
+
+  const response = Response.json({ saved });
+
+  // Set session cookie if needed
+  if (shouldSetCookie) {
+    response.headers.set(
+      'Set-Cookie',
+      `${SESSION_COOKIE_CONFIG.name}=${sessionId}; HttpOnly; SameSite=Lax; Max-Age=${SESSION_COOKIE_CONFIG.options.maxAge}; Path=/`
+    );
+  }
+
+  return response;
 }

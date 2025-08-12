@@ -5,7 +5,8 @@ import { getCurrentUser, getOrCreateSessionId } from '@/lib/session';
 export async function POST() {
   const user = await getCurrentUser();
   if (!user) return Response.json({ error: 'not signed in' }, { status: 401 });
-  const sessionId = await getOrCreateSessionId();
+  const result = await getOrCreateSessionId();
+  const sessionId = result.sessionId;
 
   const sessionSaved = await prisma.savedDropzone.findMany({
     where: { sessionId },
