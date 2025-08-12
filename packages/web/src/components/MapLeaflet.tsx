@@ -1,8 +1,8 @@
 // @ts-nocheck
 'use client';
 
+import React, { useEffect, useState, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import { useEffect, useState, useMemo } from 'react';
 import SuperCluster from 'supercluster';
 import { divIcon } from 'leaflet';
 import * as L from 'leaflet';

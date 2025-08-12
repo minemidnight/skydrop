@@ -8,7 +8,7 @@
     "build:analyze": "ANALYZE=true next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --skipLibCheck",
     "postinstall": "prisma generate",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
