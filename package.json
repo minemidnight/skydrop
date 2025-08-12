@@ -4,7 +4,7 @@
   "private": true,
   "description": "SkyDrop monorepo with Next.js web app and CLI tools",
   "scripts": {
-    "build": "pnpm --filter @skydrop/web build",
+    "build": "cd packages/web && pnpm build",
     "dev": "cd packages/web && pnpm dev",
     "start": "cd packages/web && pnpm start",
     "lint": "cd packages/web && pnpm lint",
