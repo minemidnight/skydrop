@@ -38,7 +38,7 @@ Visit [http://localhost:3000](http://localhost:3000) to see your local SkyDrop i
 
 ## Prerequisites
 
-- **Node.js** v24 (use `nvm use` to match .nvmrc)
+- **Node.js** v22 (use `nvm use` to match .nvmrc)
 - **pnpm** 10.14.0 (run `corepack enable` to activate)
 - **PostgreSQL** database (local or hosted)
 
