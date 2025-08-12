@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import crypto from 'crypto';
+import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
 
 const nextConfig: NextConfig = {
   // Performance optimizations
@@ -82,6 +83,9 @@ const nextConfig: NextConfig = {
 
   // Webpack fallback configuration (only used when Turbopack falls back to webpack)
   webpack: (config, { dev, isServer: _isServer }) => {
+    // Prisma monorepo workaround - ensures engine files are included
+    config.plugins = [...config.plugins, new PrismaPlugin()];
+
     // Production optimizations
     if (!dev) {
       config.optimization.splitChunks = {

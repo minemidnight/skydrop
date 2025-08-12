@@ -1,13 +1,13 @@
 packages:
-  - "packages/*"
-  - "infrastructure"
-  - "docs"
+  - packages/*
+  - infrastructure
+  - docs
 
 onlyBuiltDependencies:
   - "@prisma/client"
   - "@prisma/engines"
+  - "@vercel/speed-insights"
   - esbuild
   - prisma
   - sharp
   - swc
-

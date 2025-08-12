@@ -22,10 +22,13 @@
     "seed": "prisma db seed",
     "import:csv": "tsx scripts/import-dropzones.ts",
     "currency:update": "tsx scripts/update-currency-rates.ts",
-    "weather:update": "tsx scripts/update-weather-data.ts"
+    "weather:update": "tsx scripts/update-weather-data.ts",
+    "env:generate": "tsx ../../scripts/env-manager.ts generate",
+    "env:copy": "tsx ../../scripts/env-manager.ts copy"
   },
   "dependencies": {
     "@prisma/client": "^6.13.0",
+    "@prisma/nextjs-monorepo-workaround-plugin": "^6.13.0",
     "@skydrop/types": "workspace:*",
     "@skydrop/ui": "workspace:*",
     "@skydrop/utils": "workspace:*",
