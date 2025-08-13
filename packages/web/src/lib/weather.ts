@@ -36,7 +36,7 @@ export async function fetchCurrentWeather(
   try {
     const response = await fetch(
       `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`,
-      { next: { revalidate: 3600 } } // Cache for 1 hour
+      { next: { revalidate: 900 } } // Cache current weather for 15 minutes
     );
 
     if (!response.ok) {

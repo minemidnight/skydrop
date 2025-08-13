@@ -1,337 +1,270 @@
 import { submitDropzone } from './actions';
 import CancelButton from './CancelButton';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Building2, UserPlus, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 
-export default function SubmitPage() {
+export default async function SubmitPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ type?: string }>;
+}) {
+  const resolvedSearchParams = (await searchParams) ?? {};
+  const isClaim = resolvedSearchParams.type === 'claim';
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          Submit a Dropzone
-        </h1>
-        <p className="text-gray-600 dark:text-gray-300">
-          Help us keep the directory up-to-date by submitting information about
-          a dropzone. All submissions are reviewed by our team before being
-          published.
-        </p>
-      </div>
+      {!isClaim ? (
+        // Choice between submit new or claim existing
+        <div>
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              Add Your Dropzone
+            </h1>
+            <p className="text-gray-600 dark:text-gray-300">
+              Are you submitting a new dropzone or claiming an existing listing?
+            </p>
+          </div>
 
-      <form action={submitDropzone} className="space-y-6">
-        {/* Submitter Information */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-            Your Contact Information (Optional)
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="submitterName"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Your Name
-              </label>
-              <input
-                type="text"
-                id="submitterName"
-                name="submitterName"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="John Doe"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="submitterEmail"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Your Email
-              </label>
-              <input
-                type="email"
-                id="submitterEmail"
-                name="submitterEmail"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="john@example.com"
-              />
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer">
+              <Link href="/submit?type=new">
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-2">
+                    <UserPlus className="h-8 w-8 text-blue-600" />
+                    <span className="text-xs text-gray-500">
+                      For new listings
+                    </span>
+                  </div>
+                  <CardTitle>Submit New Dropzone</CardTitle>
+                  <CardDescription>
+                    Add a dropzone that's not yet in our directory
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• Add completely new dropzone</li>
+                    <li>• Provide all information</li>
+                    <li>• Reviewed within 48 hours</li>
+                  </ul>
+                </CardContent>
+              </Link>
+            </Card>
+
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200">
+              <Link href="/submit?type=claim">
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-2">
+                    <Building2 className="h-8 w-8 text-blue-600" />
+                    <Badge className="bg-blue-100 text-blue-700">
+                      Recommended
+                    </Badge>
+                  </div>
+                  <CardTitle>Claim Existing Listing</CardTitle>
+                  <CardDescription>
+                    Take ownership of your dropzone's listing
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• Manage your information</li>
+                    <li>• Access analytics dashboard</li>
+                    <li>• Upgrade for premium features</li>
+                  </ul>
+                </CardContent>
+              </Link>
+            </Card>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+            <div className="flex items-start">
+              <AlertCircle className="h-5 w-5 text-amber-600 mr-2 mt-0.5" />
+              <div className="text-sm text-amber-800">
+                <p className="font-medium">Are you a dropzone owner?</p>
+                <p>
+                  Claim your listing to manage it directly and access our
+                  business tools.
+                </p>
+              </div>
             </div>
           </div>
         </div>
+      ) : (
+        // Claim existing dropzone form
+        <div>
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              Claim Your Dropzone
+            </h1>
+            <p className="text-gray-600 dark:text-gray-300">
+              Take ownership of your dropzone listing to manage information and
+              access analytics.
+            </p>
+          </div>
 
-        {/* Dropzone Basic Information */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-            Dropzone Information *
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="name"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Dropzone Name *
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                required
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="Sky High Adventures"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="country"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Country *
-              </label>
-              <input
-                type="text"
-                id="country"
-                name="country"
-                required
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="United States"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="region"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                State/Region
-              </label>
-              <input
-                type="text"
-                id="region"
-                name="region"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="California"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="city"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                City
-              </label>
-              <input
-                type="text"
-                id="city"
-                name="city"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="Los Angeles"
-              />
-            </div>
-          </div>
-        </div>
+          <form action={submitDropzone} className="space-y-6">
+            <input type="hidden" name="isClaim" value="true" />
 
-        {/* Location Coordinates */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-            Location Coordinates *
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="latitude"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Latitude *
-              </label>
-              <input
-                type="number"
-                step="any"
-                id="latitude"
-                name="latitude"
-                required
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="34.0522"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="longitude"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Longitude *
-              </label>
-              <input
-                type="number"
-                step="any"
-                id="longitude"
-                name="longitude"
-                required
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="-118.2437"
-              />
-            </div>
-          </div>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-            You can find coordinates using Google Maps or similar services.
-          </p>
-        </div>
+            {/* Verification Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Verification Information</CardTitle>
+                <CardDescription>
+                  We'll verify your ownership before granting access
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="dropzoneName"
+                    className="block text-sm font-medium mb-1"
+                  >
+                    Dropzone Name *
+                  </label>
+                  <input
+                    type="text"
+                    id="dropzoneName"
+                    name="dropzoneName"
+                    required
+                    className="w-full px-3 py-2 border rounded-md"
+                    placeholder="Enter your dropzone name exactly as listed"
+                  />
+                </div>
 
-        {/* Contact & Pricing Information */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-            Contact & Pricing Information
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label
-                htmlFor="website"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Website
-              </label>
-              <input
-                type="url"
-                id="website"
-                name="website"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="https://www.example.com"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="phone"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Phone
-              </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="+1 555-123-4567"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Dropzone Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="info@dropzone.com"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="currency"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Currency
-              </label>
-              <select
-                id="currency"
-                name="currency"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-              >
-                <option value="">Select Currency</option>
-                <option value="USD">USD - US Dollar</option>
-                <option value="EUR">EUR - Euro</option>
-                <option value="GBP">GBP - British Pound</option>
-                <option value="CAD">CAD - Canadian Dollar</option>
-                <option value="AUD">AUD - Australian Dollar</option>
-                <option value="JPY">JPY - Japanese Yen</option>
-                <option value="CHF">CHF - Swiss Franc</option>
-                <option value="SEK">SEK - Swedish Krona</option>
-                <option value="NOK">NOK - Norwegian Krone</option>
-                <option value="DKK">DKK - Danish Krone</option>
-              </select>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="priceTandem"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                Tandem Jump Price
-              </label>
-              <input
-                type="number"
-                step="1"
-                id="priceTandem"
-                name="priceTandem"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="200"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="priceAff"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-              >
-                AFF Jump Price
-              </label>
-              <input
-                type="number"
-                step="1"
-                id="priceAff"
-                name="priceAff"
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                placeholder="300"
-              />
-            </div>
-          </div>
-        </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="ownerName"
+                      className="block text-sm font-medium mb-1"
+                    >
+                      Your Name *
+                    </label>
+                    <input
+                      type="text"
+                      id="ownerName"
+                      name="ownerName"
+                      required
+                      className="w-full px-3 py-2 border rounded-md"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="ownerRole"
+                      className="block text-sm font-medium mb-1"
+                    >
+                      Your Role *
+                    </label>
+                    <select
+                      id="ownerRole"
+                      name="ownerRole"
+                      required
+                      className="w-full px-3 py-2 border rounded-md"
+                    >
+                      <option value="">Select your role</option>
+                      <option value="owner">Owner</option>
+                      <option value="manager">Manager</option>
+                      <option value="marketing">Marketing Director</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
 
-        {/* Description & Additional Info */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-            Additional Information
-          </h2>
-          <div className="mb-4">
-            <label
-              htmlFor="description"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-            >
-              Description
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-              placeholder="Tell us about this dropzone..."
-            ></textarea>
-          </div>
-          <div>
-            <label
-              htmlFor="message"
-              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-            >
-              Message to Moderators
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-              placeholder="Any additional notes for our review team..."
-            ></textarea>
-          </div>
-        </div>
+                <div>
+                  <label
+                    htmlFor="businessEmail"
+                    className="block text-sm font-medium mb-1"
+                  >
+                    Business Email *
+                  </label>
+                  <input
+                    type="email"
+                    id="businessEmail"
+                    name="businessEmail"
+                    required
+                    className="w-full px-3 py-2 border rounded-md"
+                    placeholder="Use an email @yourdropzone.com"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    We'll send verification to this email address
+                  </p>
+                </div>
 
-        <div className="flex justify-end space-x-4">
-          <CancelButton />
-          <button
-            type="submit"
-            className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            Submit for Review
-          </button>
+                <div>
+                  <label
+                    htmlFor="businessPhone"
+                    className="block text-sm font-medium mb-1"
+                  >
+                    Business Phone *
+                  </label>
+                  <input
+                    type="tel"
+                    id="businessPhone"
+                    name="businessPhone"
+                    required
+                    className="w-full px-3 py-2 border rounded-md"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="verificationMessage"
+                    className="block text-sm font-medium mb-1"
+                  >
+                    Additional Information
+                  </label>
+                  <textarea
+                    id="verificationMessage"
+                    name="verificationMessage"
+                    rows={3}
+                    className="w-full px-3 py-2 border rounded-md"
+                    placeholder="Any additional information to help verify your ownership..."
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h3 className="font-medium text-blue-900 mb-2">
+                What happens next?
+              </h3>
+              <ol className="text-sm text-blue-800 space-y-1">
+                <li>1. We'll review your claim within 24-48 hours</li>
+                <li>2. You'll receive a verification email</li>
+                <li>3. Once verified, you'll get access to your dashboard</li>
+                <li>4. Start managing your listing and viewing analytics</li>
+              </ol>
+            </div>
+
+            <div className="flex justify-end space-x-4">
+              <CancelButton />
+              <Button type="submit">Submit Claim</Button>
+            </div>
+          </form>
         </div>
-      </form>
+      )}
     </div>
+  );
+}
+
+function Badge({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}
+    >
+      {children}
+    </span>
   );
 }

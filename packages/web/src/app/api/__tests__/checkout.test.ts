@@ -39,12 +39,12 @@ describe('/api/checkout', () => {
         'https://checkout.stripe.com/pay/cs_123'
       );
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'PRO',
-          successUrl: 'http://localhost:3000/success',
-          cancelUrl: 'http://localhost:3000/cancel',
+          successUrl: 'http://localhost:47200/success',
+          cancelUrl: 'http://localhost:47200/cancel',
         }),
       });
 
@@ -61,20 +61,20 @@ describe('/api/checkout', () => {
       ).toHaveBeenCalledWith(
         'user_123',
         'PRO',
-        'http://localhost:3000/success',
-        'http://localhost:3000/cancel'
+        'http://localhost:47200/success',
+        'http://localhost:47200/cancel'
       );
     });
 
     it('should return 401 when user not authenticated', async () => {
       mockGetUser.mockResolvedValue(null);
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'PRO',
-          successUrl: 'http://localhost:3000/success',
-          cancelUrl: 'http://localhost:3000/cancel',
+          successUrl: 'http://localhost:47200/success',
+          cancelUrl: 'http://localhost:47200/cancel',
         }),
       });
 
@@ -97,12 +97,12 @@ describe('/api/checkout', () => {
       };
       mockGetUser.mockResolvedValue(mockUser);
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'INVALID_PLAN',
           successUrl: 'invalid-url',
-          cancelUrl: 'http://localhost:3000/cancel',
+          cancelUrl: 'http://localhost:47200/cancel',
         }),
       });
 
@@ -129,12 +129,12 @@ describe('/api/checkout', () => {
         new Error('Stripe API error')
       );
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'PRO',
-          successUrl: 'http://localhost:3000/success',
-          cancelUrl: 'http://localhost:3000/cancel',
+          successUrl: 'http://localhost:47200/success',
+          cancelUrl: 'http://localhost:47200/cancel',
         }),
       });
 
@@ -157,7 +157,7 @@ describe('/api/checkout', () => {
       };
       mockGetUser.mockResolvedValue(mockUser);
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: 'invalid json',
       });
@@ -181,7 +181,7 @@ describe('/api/checkout', () => {
       };
       mockGetUser.mockResolvedValue(mockUser);
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'PRO',
@@ -209,12 +209,12 @@ describe('/api/checkout', () => {
       };
       mockGetUser.mockResolvedValue(mockUser);
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'ENTERPRISE', // Not a valid plan
-          successUrl: 'http://localhost:3000/success',
-          cancelUrl: 'http://localhost:3000/cancel',
+          successUrl: 'http://localhost:47200/success',
+          cancelUrl: 'http://localhost:47200/cancel',
         }),
       });
 
@@ -237,7 +237,7 @@ describe('/api/checkout', () => {
       };
       mockGetUser.mockResolvedValue(mockUser);
 
-      const request = new NextRequest('http://localhost:3000/api/checkout', {
+      const request = new NextRequest('http://localhost:47200/api/checkout', {
         method: 'POST',
         body: JSON.stringify({
           plan: 'PRO',

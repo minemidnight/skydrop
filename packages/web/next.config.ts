@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
 
   // Advanced experimental features for 2025
   experimental: {
+    // React Compiler for automatic optimization
+    reactCompiler: true,
+
     // Package import optimizations (2025 expanded list)
     optimizePackageImports: [
       'react-leaflet',

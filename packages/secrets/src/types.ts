@@ -17,12 +17,16 @@ export const SecretValueSchema = z.object({
 
 export const SecretConfigSchema = z.object({
   vault: z.string().default('skydrop'),
-  environment: z.enum(['development', 'staging', 'production']).default('development'),
-  tags: z.record(z.string()).optional(),
-  cache: z.object({
-    enabled: z.boolean().default(true),
-    ttl: z.number().default(300), // 5 minutes
-  }).optional(),
+  environment: z
+    .enum(['development', 'staging', 'production'])
+    .default('development'),
+  tags: z.record(z.string(), z.string()).optional(),
+  cache: z
+    .object({
+      enabled: z.boolean().default(true),
+      ttl: z.number().default(300), // 5 minutes
+    })
+    .optional(),
 });
 
 export type SecretTag = z.infer<typeof SecretTagSchema>;

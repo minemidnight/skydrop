@@ -1,6 +1,4 @@
-'use client';
-
-import React from 'react';
+import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -13,53 +11,15 @@ import { Badge } from '@/components/ui/badge';
 import {
   Check,
   Star,
-  Zap,
   Globe,
   Calculator,
   Calendar,
   MapPin,
   Cloud,
 } from 'lucide-react';
-
-const plans = [
-  {
-    name: 'Pro',
-    price: 9.99,
-    priceId: 'price_pro',
-    description: 'Perfect for active skydivers',
-    popular: true,
-    features: [
-      'Detailed pricing data for all dropzones',
-      '7-day weather forecasts',
-      'Currency conversion & cost calculator',
-      'Saved searches & favorites',
-      'Email alerts for weather & events',
-      'Advanced filtering options',
-      'Mobile app access',
-      'Priority customer support',
-    ],
-    icon: Star,
-  },
-  {
-    name: 'Trip Planner',
-    price: 19.99,
-    priceId: 'price_planner',
-    description: 'For digital nomads & trip planners',
-    popular: false,
-    features: [
-      'Everything in Pro',
-      'Visa requirements by country',
-      'Accommodation finder near dropzones',
-      'Trip cost calculator with flights',
-      'Internet speed data for nomads',
-      'Local cost of living data',
-      'Boogie & event calendar',
-      'Downloadable trip guides',
-      'Custom itinerary builder',
-    ],
-    icon: Globe,
-  },
-];
+import { PricingTable } from '@/components/paywall/PricingTable';
+import { getCurrentUser } from '@/lib/session';
+import { SubscriptionService } from '@/lib/subscription';
 
 const testimonials = [
   {
@@ -85,27 +45,11 @@ const testimonials = [
   },
 ];
 
-export default function SubscribePage() {
-  const handleSubscribe = async (priceId: string) => {
-    try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          plan: priceId === 'price_pro' ? 'PRO' : 'PLANNER',
-          successUrl: `${window.location.origin}/dashboard?success=true`,
-          cancelUrl: `${window.location.origin}/subscribe?canceled=true`,
-        }),
-      });
-
-      const { url } = await response.json();
-      window.location.href = url;
-    } catch (error) {
-      console.error('Error creating checkout session:', error);
-    }
-  };
+export default async function SubscribePage() {
+  const user = await getCurrentUser();
+  const subscription = user
+    ? await SubscriptionService.getUserSubscription(user.id)
+    : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -137,62 +81,11 @@ export default function SubscribePage() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-16">
-          {plans.map(plan => {
-            const Icon = plan.icon;
-            return (
-              <Card
-                key={plan.name}
-                className={`relative ${plan.popular ? 'border-2 border-blue-500 shadow-xl' : 'border border-gray-200'}`}
-              >
-                {plan.popular && (
-                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-4 py-1">
-                    Most Popular
-                  </Badge>
-                )}
-                <CardHeader className="text-center pb-4">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
-                    <Icon className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <CardTitle className="text-2xl font-bold">
-                    {plan.name}
-                  </CardTitle>
-                  <CardDescription className="text-gray-600">
-                    {plan.description}
-                  </CardDescription>
-                  <div className="mt-4">
-                    <span className="text-4xl font-bold text-gray-900">
-                      ${plan.price}
-                    </span>
-                    <span className="text-gray-500">/month</span>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <ul className="space-y-3">
-                    {plan.features.map((feature, index) => (
-                      <li key={index} className="flex items-start gap-3">
-                        <Check className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                        <span className="text-gray-700">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button
-                    onClick={() => handleSubscribe(plan.priceId)}
-                    className={`w-full py-3 text-lg ${
-                      plan.popular
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                        : 'bg-gray-900 hover:bg-gray-800 text-white'
-                    }`}
-                  >
-                    Start Free Trial
-                  </Button>
-                  <p className="text-xs text-center text-gray-500">
-                    7-day free trial • Cancel anytime
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
+        <div className="mb-16">
+          <PricingTable
+            type="user"
+            currentPlan={subscription?.plan || undefined}
+          />
         </div>
 
         {/* Feature Highlights */}

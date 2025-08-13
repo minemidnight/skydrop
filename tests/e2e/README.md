@@ -30,6 +30,7 @@ pnpm test:e2e --debug
 ## Prerequisites
 
 E2E tests require:
+
 - Application running on test server
 - Test database with seed data
 - Proper environment configuration
@@ -37,12 +38,14 @@ E2E tests require:
 ## Test Environment
 
 E2E tests run against a real application instance:
-- Development: `http://localhost:3000`
+
+- Development: `http://localhost:47200`
 - CI: Production-like environment
 
 ## Writing E2E Tests
 
 E2E tests should:
+
 - Test complete user workflows
 - Use realistic user interactions
 - Test across different browsers (in CI)
@@ -52,6 +55,7 @@ E2E tests should:
 ## Test Utilities
 
 Use the `TestHelpers` class from `utils/test-helpers.ts` for common operations:
+
 - Map interactions
 - Form submissions
 - Navigation helpers

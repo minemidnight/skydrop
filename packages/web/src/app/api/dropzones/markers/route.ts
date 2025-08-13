@@ -12,6 +12,8 @@ export async function GET(request: NextRequest) {
 
   const bounds =
     north && south && east && west ? { north, south, east, west } : undefined;
+  const wantTunnels = searchParams.get('tunnels') === '1';
+  const wantAff = searchParams.get('aff') === '1';
 
   try {
     const { withPerformanceMonitoring } = await import('@/lib/performance');
@@ -23,7 +25,23 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    return NextResponse.json(markers, {
+    // Enrich markers with optional flags like indoorTunnel when available
+    let enriched = Array.isArray(markers)
+      ? markers.map((m: any) => ({
+          ...m,
+          indoorTunnel: Boolean(m?.indoorTunnel),
+          hasAff: Boolean(m?.hasAff),
+        }))
+      : [];
+
+    if (wantTunnels) {
+      enriched = enriched.filter((m: any) => m?.indoorTunnel);
+    }
+    if (wantAff) {
+      enriched = enriched.filter((m: any) => m?.hasAff);
+    }
+
+    return NextResponse.json(enriched, {
       headers: {
         'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800',
         'X-Performance': 'optimized',

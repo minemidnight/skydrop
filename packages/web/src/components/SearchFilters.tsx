@@ -11,6 +11,7 @@ export default function SearchFilters() {
   const [country, setCountry] = useState(params.get('country') ?? '');
   const [maxPrice, setMaxPrice] = useState(params.get('maxPrice') ?? '');
   const [hasAff, setHasAff] = useState(params.get('hasAff') === 'true');
+  const [hasTandem, setHasTandem] = useState(params.get('tandem') === 'true');
   const [indoorTunnel, setIndoorTunnel] = useState(
     params.get('indoorTunnel') === 'true'
   );
@@ -20,12 +21,33 @@ export default function SearchFilters() {
   const [lat, setLat] = useState(params.get('lat') ?? '');
   const [lon, setLon] = useState(params.get('lon') ?? '');
   const [radiusKm, setRadiusKm] = useState(params.get('radiusKm') ?? '');
+  const [countrySuggestions, setCountrySuggestions] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/dropzones/countries');
+        if (!active || !res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data?.countries)) {
+          setCountrySuggestions(data.countries);
+        }
+      } catch {
+        // ignore
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setQ(params.get('q') ?? '');
     setCountry(params.get('country') ?? '');
     setMaxPrice(params.get('maxPrice') ?? '');
     setHasAff(params.get('hasAff') === 'true');
+    setHasTandem(params.get('tandem') === 'true');
     setIndoorTunnel(params.get('indoorTunnel') === 'true');
     setIsYearRound(params.get('isYearRound') === 'true');
     setLat(params.get('lat') ?? '');
@@ -40,6 +62,7 @@ export default function SearchFilters() {
     if (country) s.set('country', country);
     if (maxPrice) s.set('maxPrice', maxPrice);
     if (hasAff) s.set('hasAff', 'true');
+    if (hasTandem) s.set('tandem', 'true');
     if (indoorTunnel) s.set('indoorTunnel', 'true');
     if (isYearRound) s.set('isYearRound', 'true');
     if (lat) s.set('lat', lat);
@@ -54,6 +77,7 @@ export default function SearchFilters() {
     setCountry('');
     setMaxPrice('');
     setHasAff(false);
+    setHasTandem(false);
     setIndoorTunnel(false);
     setIsYearRound(false);
     setLat('');
@@ -69,9 +93,25 @@ export default function SearchFilters() {
     }
     navigator.geolocation.getCurrentPosition(
       pos => {
-        setLat(String(pos.coords.latitude));
-        setLon(String(pos.coords.longitude));
-        if (!radiusKm) setRadiusKm('100');
+        const newLat = String(pos.coords.latitude);
+        const newLon = String(pos.coords.longitude);
+        const newRadius = radiusKm || '100';
+        setLat(newLat);
+        setLon(newLon);
+        setRadiusKm(newRadius);
+        // Auto-apply filters after geolocation for faster UX
+        const s = new URLSearchParams();
+        if (q) s.set('q', q);
+        if (country) s.set('country', country);
+        if (maxPrice) s.set('maxPrice', maxPrice);
+        if (hasAff) s.set('hasAff', 'true');
+        if (hasTandem) s.set('tandem', 'true');
+        if (indoorTunnel) s.set('indoorTunnel', 'true');
+        if (isYearRound) s.set('isYearRound', 'true');
+        s.set('lat', newLat);
+        s.set('lon', newLon);
+        s.set('radiusKm', newRadius);
+        router.push(`/?${s.toString()}`);
       },
       error => {
         alert(
@@ -117,7 +157,13 @@ export default function SearchFilters() {
           className="input focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           placeholder="USA, Spain..."
           aria-describedby="country-help"
+          list="country-list"
         />
+        <datalist id="country-list">
+          {countrySuggestions.map(c => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
         <div id="country-help" className="sr-only">
           Filter by country name
         </div>
@@ -148,6 +194,23 @@ export default function SearchFilters() {
         <legend id="features-legend" className="sr-only">
           Dropzone features
         </legend>
+
+        <div className="flex items-center gap-2">
+          <input
+            id="tandem"
+            checked={hasTandem}
+            onChange={e => setHasTandem(e.target.checked)}
+            type="checkbox"
+            className="focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            aria-describedby="tandem-help"
+          />
+          <label htmlFor="tandem" className="text-sm cursor-pointer">
+            Tandem Jumps
+          </label>
+          <div id="tandem-help" className="sr-only">
+            Filter for dropzones offering tandem jumps
+          </div>
+        </div>
 
         <div className="flex items-center gap-2">
           <input
@@ -269,7 +332,7 @@ export default function SearchFilters() {
         <button
           type="button"
           onClick={geolocate}
-          className="rounded-md border px-3 py-2 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
           aria-describedby="geolocation-help"
         >
           Use My Location
@@ -283,14 +346,14 @@ export default function SearchFilters() {
         <button
           type="button"
           onClick={clearFilters}
-          className="rounded-md border px-3 py-2 text-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="inline-flex items-center justify-center rounded-md border px-3 py-2 text-sm shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
           aria-label="Clear all filters and reset search"
         >
           Clear Filters
         </button>
         <button
           type="submit"
-          className="rounded-md bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+          className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
           aria-label="Apply current filters to search results"
         >
           Apply Filters

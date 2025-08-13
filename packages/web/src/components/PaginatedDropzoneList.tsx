@@ -16,6 +16,7 @@ interface Dropzone {
   currency?: string | null;
   rating?: number | null;
   reviewCount?: number;
+  verified?: boolean;
 }
 
 interface PaginationInfo {
@@ -173,7 +174,7 @@ export default function PaginatedDropzoneList() {
 
       <div className="space-y-3 relative">
         {loading && dropzones.length > 0 && (
-          <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-10">
+          <div className="absolute inset-0 bg-white/75 dark:bg-zinc-900/50 flex items-center justify-center z-10 rounded-lg">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
         )}
@@ -192,6 +193,7 @@ export default function PaginatedDropzoneList() {
             currency={dz.currency}
             rating={dz.rating}
             reviewCount={dz.reviewCount}
+            verified={dz.verified}
           />
         ))}
       </div>

@@ -65,7 +65,9 @@ export async function GET(request: NextRequest, { params }: Props) {
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=3600', // Cache for 30 minutes
+          // Current weather changes often (15m); seasonal is stable (1 week)
+          'Cache-Control':
+            'public, s-maxage=900, stale-while-revalidate=604800',
         },
       }
     );

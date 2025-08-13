@@ -7,27 +7,25 @@ on:
     branches: [main]
   schedule:
     # Run security audit daily at 2 AM UTC
-    - cron: '0 2 * * *'
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 jobs:
   security-audit:
     runs-on: ubuntu-latest
     name: Security Audit
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10.14.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: "pnpm"
 
       - name: Install dependencies
@@ -55,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     name: Dependency Review
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -79,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript', 'typescript']
+        language: ["javascript", "typescript"]
 
     steps:
       - name: Checkout code
@@ -93,13 +91,11 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10.14.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: "pnpm"
 
       - name: Install dependencies
@@ -116,7 +112,7 @@ jobs:
   secret-scanning:
     runs-on: ubuntu-latest
     name: Secret Scanning
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v5

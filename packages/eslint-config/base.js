@@ -5,7 +5,7 @@ module.exports = {
     '@typescript-eslint/recommended-requiring-type-checking',
   ],
   parser: '@typescript-eslint/parser',
-  plugins: ['@typescript-eslint', 'import'],
+  plugins: ['@typescript-eslint', 'import', 'react-compiler'],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
@@ -79,6 +79,9 @@ module.exports = {
     'no-unused-expressions': 'error',
     'no-use-before-define': 'off', // TypeScript handles this better
     '@typescript-eslint/no-use-before-define': 'error',
+
+    // React Compiler rules
+    'react-compiler/react-compiler': 'error',
 
     // Naming conventions
     '@typescript-eslint/naming-convention': [

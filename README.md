@@ -11,20 +11,17 @@ Get SkyDrop running locally in under 2 minutes:
 # Install dependencies
 pnpm install
 
-# Set up environment
-cp .env.example .env
-# Edit .env with your database URL and admin password
+# Generate environment from 1Password (recommended)
+pnpm env:generate dev
 
 # Set up database
-pnpm prisma:generate
-pnpm prisma:migrate
-pnpm prisma:seed
+cd packages/web && pnpm prisma db push && pnpm seed
 
 # Start development server
 pnpm dev
 ```
 
-Visit [http://localhost:3000](http://localhost:3000) to see your local SkyDrop instance.
+Visit [http://localhost:47200](http://localhost:47200) to see your local SkyDrop instance.
 
 ## Tech Stack
 
@@ -44,10 +41,38 @@ Visit [http://localhost:3000](http://localhost:3000) to see your local SkyDrop i
 
 ## Environment Setup
 
-1. Copy `.env.example` to `.env`
+### 🔐 1Password Integration (Recommended)
+
+SkyDrop uses 1Password for secure environment management:
+
+1. **Install 1Password CLI**: `brew install 1password-cli` (or
+   [other methods](https://developer.1password.com/docs/cli/get-started/))
+2. **Sign in**: `op signin` and authenticate
+3. **Set up vault structure** in your 1Password vault named `skydrop`:
+
+```
+Tags to create in 1Password:
+- database/dev, database/prod, database/staging
+- app/dev, app/prod, app/staging
+- security/dev, security/prod, security/staging
+- stripe/dev, stripe/prod, stripe/staging
+- weather/dev, weather/prod, weather/staging
+- maps/dev, maps/prod, maps/staging
+- redis/dev, redis/prod, redis/staging
+- seo/prod (production only)
+```
+
+4. **Generate environment**: `pnpm env:generate dev`
+5. **Configure vault**: Edit `scripts/env-config.json` if needed
+
+### Manual Setup (Alternative)
+
+If you prefer manual setup:
+
+1. Create `.env` at project root
 2. Set your `DATABASE_URL` (PostgreSQL connection string)
 3. Set `ADMIN_PASSWORD` for admin panel access
-4. Optional: Configure email provider for magic links
+4. Optional: Configure other services (Stripe, weather, etc.)
 
 ## Development Commands
 
@@ -56,6 +81,12 @@ Visit [http://localhost:3000](http://localhost:3000) to see your local SkyDrop i
 pnpm dev                    # Start dev server
 pnpm build                  # Build for production
 pnpm start                  # Start production server
+
+# Environment Management
+# Uses unified @skydrop/secrets package for 1Password integration
+pnpm env:generate dev       # Generate .env from 1Password
+pnpm env:generate prod      # Generate production env vars
+pnpm env:copy prod          # Copy prod vars to clipboard (for Vercel)
 
 # Database
 pnpm prisma:generate        # Generate Prisma client
@@ -77,8 +108,9 @@ pnpm import:csv            # Import dropzones from CSV
 ### Vercel (Recommended)
 
 1. Connect your GitHub repository to Vercel
-2. Set environment variables in Vercel dashboard
-3. Deploy automatically on push to main
+2. **Copy environment variables**: `pnpm env:copy prod`
+3. Paste into Vercel dashboard environment variables
+4. Deploy automatically on push to main
 
 ### Other Platforms
 

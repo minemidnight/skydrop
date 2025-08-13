@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+
 interface Review {
   id: string;
   rating: number;
@@ -15,6 +19,20 @@ interface ReviewsListProps {
 }
 
 export default function ReviewsList({ reviews }: ReviewsListProps) {
+  const [helpfulCounts, setHelpfulCounts] = useState<Record<string, number>>(
+    {}
+  );
+
+  const onHelpful = async (id: string) => {
+    setHelpfulCounts(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+    try {
+      await fetch('/api/reviews/helpful', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewId: id }),
+      });
+    } catch {}
+  };
   if (reviews.length === 0) {
     return (
       <div className="text-center py-8">
@@ -88,6 +106,30 @@ export default function ReviewsList({ reviews }: ReviewsListProps) {
             ) : (
               <span>Anonymous review</span>
             )}
+          </div>
+
+          {/* Review actions */}
+          <div className="mt-2 flex items-center gap-3 text-xs text-zinc-500">
+            <button
+              onClick={() => onHelpful(review.id)}
+              className="rounded border px-2 py-1 hover:bg-zinc-50"
+            >
+              Helpful ({helpfulCounts[review.id] || 0})
+            </button>
+            <button
+              onClick={async () => {
+                try {
+                  await fetch('/api/reviews/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reviewId: review.id }),
+                  });
+                } catch {}
+              }}
+              className="rounded border px-2 py-1 hover:bg-zinc-50"
+            >
+              Report
+            </button>
           </div>
         </div>
       ))}

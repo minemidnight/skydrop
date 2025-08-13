@@ -47,7 +47,7 @@ describe('/api/webhooks/stripe', () => {
       mockSubscriptionService.handleWebhookEvent.mockResolvedValue(undefined);
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -79,7 +79,7 @@ describe('/api/webhooks/stripe', () => {
       });
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -109,7 +109,7 @@ describe('/api/webhooks/stripe', () => {
       );
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -128,7 +128,7 @@ describe('/api/webhooks/stripe', () => {
 
     it('should handle missing stripe-signature header', async () => {
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -160,7 +160,7 @@ describe('/api/webhooks/stripe', () => {
       mockSubscriptionService.handleWebhookEvent.mockResolvedValue(undefined);
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -193,7 +193,7 @@ describe('/api/webhooks/stripe', () => {
       mockSubscriptionService.handleWebhookEvent.mockResolvedValue(undefined);
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -228,7 +228,7 @@ describe('/api/webhooks/stripe', () => {
       mockSubscriptionService.handleWebhookEvent.mockResolvedValue(undefined);
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -263,7 +263,7 @@ describe('/api/webhooks/stripe', () => {
       mockSubscriptionService.handleWebhookEvent.mockResolvedValue(undefined);
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -291,7 +291,7 @@ describe('/api/webhooks/stripe', () => {
       mockSubscriptionService.handleWebhookEvent.mockResolvedValue(undefined);
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: 'webhook_body',
@@ -314,7 +314,7 @@ describe('/api/webhooks/stripe', () => {
       });
 
       const request = new NextRequest(
-        'http://localhost:3000/api/webhooks/stripe',
+        'http://localhost:47200/api/webhooks/stripe',
         {
           method: 'POST',
           body: '',

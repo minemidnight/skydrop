@@ -2,16 +2,18 @@ import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'default' | 'outline' | 'secondary' | 'destructive' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
+  asChild?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
   children,
-  variant = 'primary',
+  variant = 'default',
   size = 'md',
   className = '',
   disabled,
+  asChild,
   ...props
 }) => {
   const base =
@@ -23,12 +25,21 @@ export const Button: React.FC<ButtonProps> = ({
   }[size];
 
   const variants = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700',
+    default: 'bg-blue-600 text-white hover:bg-blue-700',
     secondary: 'bg-zinc-200 text-zinc-900 hover:bg-zinc-300',
     outline:
       'border border-blue-200 bg-white text-blue-700 hover:bg-blue-50 shadow-sm',
+    destructive: 'bg-red-600 text-white hover:bg-red-700',
     ghost: 'bg-transparent text-zinc-700 hover:bg-zinc-100',
   }[variant];
+
+  if (asChild) {
+    return (
+      <span className={`${base} ${sizes} ${variants} ${className}`}>
+        {children}
+      </span>
+    );
+  }
 
   return (
     <button

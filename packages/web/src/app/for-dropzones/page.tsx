@@ -1,10 +1,12 @@
+import { Button } from '@/components/ui/button';
+
 export default function ForDropzonesPage() {
   return (
     <div className="container mx-auto max-w-6xl px-4 py-10">
       <section className="relative isolate overflow-hidden rounded-xl bg-gradient-to-br from-amber-50 to-orange-100 p-6 ring-1 ring-inset ring-amber-100 mb-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900">
+            <h1 className="h1 md:text-3xl tracking-tight text-zinc-900">
               Grow your dropzone with SkyDrop
             </h1>
             <p className="text-sm text-zinc-700 max-w-2xl">
@@ -13,20 +15,23 @@ export default function ForDropzonesPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href="/submit"
-              className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-              aria-label="Submit or claim your dropzone"
+            <Button asChild>
+              <a href="/submit" aria-label="Submit or claim your dropzone">
+                Submit or Claim Listing
+              </a>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="border-blue-200 text-blue-700 hover:bg-blue-50"
             >
-              Submit or Claim Listing
-            </a>
-            <a
-              href="mailto:hello@skydrop.directory?subject=Partner%20with%20SkyDrop"
-              className="inline-flex items-center justify-center rounded-md border border-blue-200 bg-white px-4 py-2 text-sm font-medium text-blue-700 shadow-sm transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-              aria-label="Contact the SkyDrop team to partner"
-            >
-              Partner with Us
-            </a>
+              <a
+                href="mailto:hello@skydrop.directory?subject=Partner%20with%20SkyDrop"
+                aria-label="Contact the SkyDrop team to partner"
+              >
+                Partner with Us
+              </a>
+            </Button>
           </div>
         </div>
       </section>

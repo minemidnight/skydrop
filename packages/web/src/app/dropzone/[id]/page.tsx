@@ -12,8 +12,9 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
+  const [pureId] = id.split('-');
   const dropzone = await prisma.dropzone.findUnique({
-    where: { id },
+    where: { id: pureId },
     include: {
       reviews: {
         where: { isApproved: true },
@@ -71,14 +72,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     keywords: keywords.join(', '),
     alternates: {
-      canonical: `/dropzone/${id}`,
+      canonical: `/dropzone/${pureId}`,
     },
     openGraph: {
       title,
       description,
       type: 'website',
       locale: 'en_US',
-      url: `/dropzone/${id}`,
+      url: `/dropzone/${pureId}`,
       siteName: 'SkyDrop Directory',
       images: [
         {
@@ -106,8 +107,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DropzonePage({ params }: Props) {
   const { id } = await params;
+  const [pureId] = id.split('-');
   const dropzone = await prisma.dropzone.findUnique({
-    where: { id },
+    where: { id: pureId },
     include: {
       reviews: {
         where: { isApproved: true },
@@ -160,8 +162,26 @@ export default async function DropzonePage({ params }: Props) {
             >
               <span aria-hidden>←</span> Back to Directory
             </Link>
+            <span className="text-xs text-zinc-400">/</span>
+            <Link
+              href={`/country/${encodeURIComponent(dropzone.country)}`}
+              className="text-sm text-zinc-600 hover:text-zinc-800"
+            >
+              {dropzone.country}
+            </Link>
+            {dropzone.region && (
+              <>
+                <span className="text-xs text-zinc-400">/</span>
+                <Link
+                  href={`/country/${encodeURIComponent(dropzone.country)}/${encodeURIComponent(dropzone.region)}`}
+                  className="text-sm text-zinc-600 hover:text-zinc-800"
+                >
+                  {dropzone.region}
+                </Link>
+              </>
+            )}
           </nav>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1 tracking-tight">
+          <h1 className="h1 text-gray-900 dark:text-white mb-1 tracking-tight">
             {dropzone.name}
           </h1>
           <p

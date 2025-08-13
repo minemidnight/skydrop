@@ -1,33 +1,28 @@
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/server/db';
 import { reviewSchema } from '@/lib/validation';
+import { getCurrentUser } from '@/lib/session';
 
 // GET /api/reviews - List approved reviews for a dropzone
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const url = new URL(request.url);
     const dropzoneId = url.searchParams.get('dropzoneId');
 
     if (!dropzoneId) {
-      return Response.json(
+      return NextResponse.json(
         { error: 'dropzoneId parameter is required' },
         { status: 400 }
       );
     }
 
     const reviews = await prisma.review.findMany({
-      where: {
-        dropzoneId,
-        isApproved: true,
-      },
-      include: {
-        user: {
-          select: { email: true },
-        },
-      },
+      where: { dropzoneId, isApproved: true },
+      include: { user: { select: { email: true } } },
       orderBy: { createdAt: 'desc' },
     });
 
-    return Response.json(
+    return NextResponse.json(
       { reviews },
       {
         headers: {
@@ -37,43 +32,50 @@ export async function GET(request: Request) {
     );
   } catch (error) {
     console.error('Error fetching reviews:', error);
-    return Response.json({ error: 'Failed to fetch reviews' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch reviews' },
+      { status: 500 }
+    );
   }
 }
 
-// POST /api/reviews - Create a new review
-export async function POST(request: Request) {
+// POST /api/reviews - Create a new review (supports form-data or JSON)
+export async function POST(req: NextRequest) {
   try {
-    const body = await request.json();
-    const parsed = reviewSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return Response.json(
-        {
-          error: 'Invalid review data',
-          details: parsed.error.issues,
-        },
-        { status: 400 }
-      );
+    const contentType = req.headers.get('content-type') || '';
+    let payload: any = {};
+    if (contentType.includes('form-data')) {
+      const formData = await req.formData();
+      payload = Object.fromEntries(formData.entries());
+    } else {
+      payload = await req.json();
     }
 
-    // TODO: Get userId from session/auth
-    // For now, creating reviews without userId for anonymous reviews
-    const review = await prisma.review.create({
+    const parsed = reviewSchema.safeParse(payload);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid review' }, { status: 400 });
+    }
+
+    const user = await getCurrentUser();
+
+    await prisma.review.create({
       data: {
         dropzoneId: parsed.data.dropzoneId,
         rating: parsed.data.rating,
-        title: parsed.data.title || null,
-        content: parsed.data.content || null,
-        isAnonymous: parsed.data.isAnonymous || false,
-        isApproved: false, // Reviews need approval by default
-        // userId: currentUserId, // TODO: Add when auth is implemented
+        title: (payload.title as string) || null,
+        content: (payload.content as string) || null,
+        isAnonymous: Boolean(parsed.data.isAnonymous),
+        isApproved: false,
+        userId: user?.id || null,
       },
     });
 
-    return Response.json({ id: review.id }, { status: 201 });
+    return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {
-    console.error('Error creating review:', error);
-    return Response.json({ error: 'Failed to create review' }, { status: 500 });
+    console.error('Failed to submit review:', error);
+    return NextResponse.json(
+      { error: 'Failed to submit review' },
+      { status: 500 }
+    );
   }
 }

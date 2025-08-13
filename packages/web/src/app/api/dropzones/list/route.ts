@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
             ...dz,
             rating: avgRating,
             reviewCount: ratings.length,
+            verified: Boolean((dz as any).listing),
             reviews: undefined, // Remove reviews from response
           };
         }),

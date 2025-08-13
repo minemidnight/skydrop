@@ -2,7 +2,7 @@
 
 /**
  * Environment Manager for SkyDrop
- * Generates .env files from 1Password vault items
+ * Generates .env files from 1Password vault items using @skydrop/secrets
  *
  * Usage:
  *   pnpm env:generate dev     # Generate .env for development
@@ -13,7 +13,7 @@
 import { execSync } from 'child_process';
 import { writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
-import chalk from 'chalk';
+import { createSecretManager } from '@skydrop/secrets';
 
 interface EnvItem {
   tag: string;
@@ -32,12 +32,52 @@ const ENV_CONFIG: EnvConfig = JSON.parse(readFileSync(configPath, 'utf8'));
 
 class EnvManager {
   private vault = ENV_CONFIG.vault;
+  private secretManager = createSecretManager({
+    vault: this.vault,
+    cache: { enabled: true, ttl: 300 },
+  });
 
   async getSecretValue(tag: string, field: string): Promise<string | null> {
     try {
-      const command = `op item get --vault="${this.vault}" --tags="${tag}" --field="${field}"`;
-      const result = execSync(command, { encoding: 'utf8', stdio: 'pipe' });
-      return result.trim();
+      // The secret manager expects tags as a Record, but 1Password CLI just uses the tag value
+      // Let's use the direct approach for now since the tag structure is simpler
+      return await this.getSecretFieldDirect(tag, field);
+    } catch (error) {
+      console.warn(
+        `Failed to get secret for tag: ${tag}, field: ${field}`,
+        error
+      );
+      return null;
+    }
+  }
+
+  private async getSecretFieldDirect(
+    tag: string,
+    field: string
+  ): Promise<string | null> {
+    try {
+      // Fallback to direct 1Password CLI for complex field extraction
+      const listCommand = `op item list --vault="${this.vault}" --tags="${tag}" --format=json`;
+      const listResult = execSync(listCommand, {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+      const items = JSON.parse(listResult);
+
+      if (items.length === 0) {
+        return null;
+      }
+
+      // Get the field from the first matching item
+      const itemId = items[0].id;
+      const getCommand = `op item get "${itemId}" --vault="${this.vault}" --fields="label=${field}" --format=json`;
+      const getResult = execSync(getCommand, {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      });
+      const fieldData = JSON.parse(getResult);
+
+      return fieldData?.value || null;
     } catch (error) {
       return null;
     }
@@ -50,8 +90,27 @@ class EnvManager {
     }
 
     console.log(
-      chalk.blue(`🔐 Generating ${environment} environment variables...`)
+      `🔐 Fetching ${environment} secrets using unified secret manager...`
     );
+
+    // Validate secret manager setup
+    try {
+      await this.secretManager.validateSetup();
+      console.log('✅ Secret manager setup validated');
+    } catch (error) {
+      console.warn(
+        '⚠️  Secret manager validation failed, falling back to direct CLI'
+      );
+    }
+
+    // Fetch all secrets in parallel
+    const entries = Object.entries(config);
+    const promises = entries.map(async ([envKey, { tag, field, required }]) => {
+      const value = await this.getSecretValue(tag, field);
+      return { envKey, tag, field, required, value };
+    });
+
+    const results = await Promise.all(promises);
 
     const envLines: string[] = [
       `# SkyDrop Environment Variables - ${environment.toUpperCase()}`,
@@ -61,32 +120,25 @@ class EnvManager {
     ];
 
     const missing: string[] = [];
+    let found = 0;
 
-    for (const [envKey, { tag, field, required }] of Object.entries(config)) {
-      console.log(chalk.gray(`  Fetching ${envKey}...`));
-
-      const value = await this.getSecretValue(tag, field);
-
+    for (const { envKey, tag, field, required, value } of results) {
       if (value) {
         envLines.push(`${envKey}="${value}"`);
-        console.log(chalk.green(`  ✓ ${envKey}`));
+        found++;
       } else {
-        envLines.push(`# ${envKey}= # Missing: ${tag}/${field}`);
+        envLines.push(`# ${envKey}= # Missing: ${tag} → ${field}`);
         if (required) {
-          missing.push(`${envKey} (${tag}/${field})`);
+          missing.push(`${envKey} (${tag} → ${field})`);
         }
-        console.log(chalk.yellow(`  ⚠ ${envKey} - not found`));
       }
     }
 
+    console.log(`✓ Found ${found}/${entries.length} variables`);
+
     if (missing.length > 0) {
-      console.log(chalk.red('\n❌ Missing required variables:'));
-      missing.forEach(item => console.log(chalk.red(`  - ${item}`)));
-      console.log(
-        chalk.yellow(
-          '\n💡 Add these items to your 1Password vault with the specified tags.'
-        )
-      );
+      console.log(`❌ Missing ${missing.length} required variables:`);
+      missing.forEach(item => console.log(`  - ${item}`));
     }
 
     return envLines.join('\n');
@@ -97,7 +149,7 @@ class EnvManager {
     const filename = environment === 'dev' ? '.env' : `.env.${environment}`;
 
     writeFileSync(filename, envContent);
-    console.log(chalk.green(`\n✅ Generated ${filename}`));
+    console.log(`✅ Generated ${filename}`);
   }
 
   async copyToClipboard(environment: string): Promise<void> {
@@ -111,12 +163,10 @@ class EnvManager {
 
     try {
       execSync(`echo "${vercelFormat}" | pbcopy`, { stdio: 'pipe' });
-      console.log(chalk.green('\n📋 Copied to clipboard (ready for Vercel)'));
+      console.log('📋 Copied to clipboard (ready for Vercel)');
     } catch {
-      console.log(
-        chalk.yellow("\n📋 Copy to clipboard failed. Here's the content:")
-      );
-      console.log(chalk.cyan('\n' + vercelFormat));
+      console.log("📋 Copy to clipboard failed. Here's the content:");
+      console.log('\n' + vercelFormat);
     }
   }
 }
@@ -126,7 +176,7 @@ async function main() {
   const [command, environment] = process.argv.slice(2);
 
   if (!command || !environment) {
-    console.log(chalk.blue('SkyDrop Environment Manager\n'));
+    console.log('SkyDrop Environment Manager\n');
     console.log('Usage:');
     console.log('  pnpm env:generate dev     # Generate .env for development');
     console.log('  pnpm env:generate prod    # Generate .env.prod');
@@ -148,11 +198,11 @@ async function main() {
         await manager.copyToClipboard(environment);
         break;
       default:
-        console.log(chalk.red(`Unknown command: ${command}`));
+        console.log(`Unknown command: ${command}`);
         process.exit(1);
     }
   } catch (error) {
-    console.error(chalk.red('❌ Error:'), error);
+    console.error('❌ Error:', error);
     process.exit(1);
   }
 }

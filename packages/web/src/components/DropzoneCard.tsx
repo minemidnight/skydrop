@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { slugify } from '@/lib/slug';
 import { formatCurrency } from '@/lib/currency';
 
 export type DropzoneCardProps = {
@@ -13,6 +15,9 @@ export type DropzoneCardProps = {
   currency?: string | null;
   rating?: number | null;
   reviewCount?: number;
+  verified?: boolean;
+  hasGroupDiscount?: boolean;
+  isYearRound?: boolean;
 };
 
 export default function DropzoneCard(props: DropzoneCardProps) {
@@ -66,6 +71,40 @@ export default function DropzoneCard(props: DropzoneCardProps) {
           <h3 className="text-base md:text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {props.name}
           </h3>
+          <div className="flex items-center gap-2 mt-1">
+            {props.verified && (
+              <span
+                className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700"
+                title="Verified dropzone"
+              >
+                ✓ Verified
+              </span>
+            )}
+            {props.priceTandem && (
+              <span
+                className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700"
+                title="Tandem jumps available"
+              >
+                Tandem
+              </span>
+            )}
+            {props.hasGroupDiscount && (
+              <span
+                className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-purple-100 text-purple-700"
+                title="Group discounts available"
+              >
+                Group Discount
+              </span>
+            )}
+            {props.isYearRound && (
+              <span
+                className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700"
+                title="Open year-round"
+              >
+                Year-round
+              </span>
+            )}
+          </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{location}</p>
           <StarRating
             rating={props.rating ?? null}
@@ -98,18 +137,12 @@ export default function DropzoneCard(props: DropzoneCardProps) {
         </div>
       </div>
       <div className="mt-3 flex justify-between items-center">
-        <Link
-          href={`/dropzone/${props.id}`}
-          className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-        >
-          View Details & Reviews
-        </Link>
-        <Link
-          href={`/api/dropzones/${props.id}`}
-          className="text-xs text-zinc-500 underline"
-        >
-          JSON
-        </Link>
+        <Button asChild size="sm">
+          <Link href={`/dropzone/${props.id}-${slugify(props.name)}`}>
+            View Details & Reviews
+          </Link>
+        </Button>
+        {/* Developer-only JSON link removed from UI */}
       </div>
     </article>
   );

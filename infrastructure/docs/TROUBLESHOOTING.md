@@ -352,7 +352,7 @@ kubectl logs deployment/traefik -n skydrop | grep -i ingress
 
 # Test service directly
 kubectl port-forward svc/skydrop-app 3000:80 -n skydrop
-# Access http://localhost:3000
+# Access http://localhost:47200
 ```
 
 #### SSL/TLS Issues with Traefik

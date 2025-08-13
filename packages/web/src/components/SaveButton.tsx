@@ -46,7 +46,11 @@ export default function SaveButton({ dropzoneId }: Props) {
     <button
       onClick={toggle}
       disabled={loading}
-      className={`rounded-md border px-2 py-1 text-xs ${isSaved ? 'bg-green-600 text-white' : ''}`}
+      className={`inline-flex items-center justify-center rounded-md border px-2 py-1 text-xs shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+        isSaved
+          ? 'bg-emerald-600 text-white border-emerald-600'
+          : 'bg-white hover:bg-zinc-50'
+      }`}
       aria-label={isSaved ? 'Remove from saved dropzones' : 'Save dropzone'}
       aria-pressed={isSaved}
       data-testid="save-button"

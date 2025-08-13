@@ -7,19 +7,39 @@ const subscribeSchema = z.object({
   source: z.string().optional(),
   magnet: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  list: z.enum(['general', 'operators', 'customers']).optional(),
+  address: z
+    .object({
+      name: z.string().optional(),
+      line1: z.string().optional(),
+      line2: z.string().optional(),
+      city: z.string().optional(),
+      region: z.string().optional(),
+      postal: z.string().optional(),
+      country: z.string().optional(),
+    })
+    .optional(),
 });
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, source, magnet, tags } = subscribeSchema.parse(body);
+    const { email, source, magnet, tags, list, address } =
+      subscribeSchema.parse(body);
 
     // Temporarily disabled for build - will be implemented later
-    console.log('Email subscription request:', { email, source, magnet, tags });
+    console.log('Email subscription request:', {
+      email,
+      source,
+      magnet,
+      tags,
+      list,
+      address,
+    });
 
     // TODO: Implement email subscription logic
-    // - Add to database
-    // - Add to external email service (Mailchimp, ConvertKit, etc.)
+    // - Add to database (store list and address for operator/customer segmentation)
+    // - Add to external email service (Mailchimp, ConvertKit, etc.) with list mapping
     // - Record lead magnet conversion if applicable
 
     return NextResponse.json({ success: true });

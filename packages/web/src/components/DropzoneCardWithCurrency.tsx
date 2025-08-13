@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { slugify } from '@/lib/slug';
 import {
   formatCurrency,
   formatCurrencyWithConversion,
@@ -22,6 +23,7 @@ export type DropzoneCardProps = {
   currency?: string | null;
   rating?: number | null;
   reviewCount?: number;
+  verified?: boolean;
 };
 
 export default function DropzoneCardWithCurrency(props: DropzoneCardProps) {
@@ -121,7 +123,17 @@ export default function DropzoneCardWithCurrency(props: DropzoneCardProps) {
     <div className="rounded-md border p-4 shadow-sm bg-white dark:bg-zinc-900">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-semibold">{props.name}</h3>
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            {props.name}
+            {props.verified && (
+              <span
+                className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700"
+                title="Verified dropzone"
+              >
+                Verified
+              </span>
+            )}
+          </h3>
           <p className="text-sm text-zinc-500">{location}</p>
           <StarRating
             rating={props.rating ?? null}
@@ -152,16 +164,26 @@ export default function DropzoneCardWithCurrency(props: DropzoneCardProps) {
             </div>
           )}
         </div>
-        {props.website && (
-          <a
-            href={props.website}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm text-blue-600 underline"
-          >
-            Website
-          </a>
-        )}
+        <div className="flex items-center gap-2">
+          {props.website && (
+            <a
+              href={props.website}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm text-blue-600 underline"
+            >
+              Website
+            </a>
+          )}
+          {props.priceTandem && (
+            <span
+              className="text-[10px] inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700"
+              title="Tandem available"
+            >
+              Tandem
+            </span>
+          )}
+        </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         <div>
@@ -205,17 +227,12 @@ export default function DropzoneCardWithCurrency(props: DropzoneCardProps) {
 
       <div className="mt-3 flex justify-between items-center">
         <Link
-          href={`/dropzone/${props.id}`}
+          href={`/dropzone/${props.id}-${slugify(props.name)}`}
           className="text-sm text-blue-600 hover:text-blue-700 underline font-medium"
         >
           View Details & Reviews
         </Link>
-        <Link
-          href={`/api/dropzones/${props.id}`}
-          className="text-xs text-zinc-500 underline"
-        >
-          JSON
-        </Link>
+        {/* Developer-only JSON link removed from UI */}
       </div>
     </div>
   );

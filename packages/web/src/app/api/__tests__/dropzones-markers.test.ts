@@ -38,6 +38,8 @@ describe('/api/dropzones/markers', () => {
           city: 'San Francisco',
           priceTandem: 250,
           currency: 'USD',
+          hasAff: false,
+          indoorTunnel: false,
         },
         {
           id: '2',
@@ -48,6 +50,8 @@ describe('/api/dropzones/markers', () => {
           city: 'New York',
           priceTandem: 300,
           currency: 'USD',
+          hasAff: false,
+          indoorTunnel: false,
         },
       ];
 
@@ -82,6 +86,8 @@ describe('/api/dropzones/markers', () => {
           city: 'San Francisco',
           priceTandem: 250,
           currency: 'USD',
+          hasAff: false,
+          indoorTunnel: false,
         },
       ];
 
@@ -184,13 +190,21 @@ describe('/api/dropzones/markers', () => {
           city: 'San Francisco',
           priceTandem: 250,
           currency: 'USD',
+          hasAff: false,
+          indoorTunnel: false,
         },
         {
           // Missing required fields
           id: '2',
           name: 'Invalid Dropzone',
+          hasAff: false,
+          indoorTunnel: false,
         },
-        null, // Null entry
+        {
+          // Null entry becomes empty object with defaults
+          hasAff: false,
+          indoorTunnel: false,
+        },
         {
           id: '3',
           name: 'Another Valid Dropzone',
@@ -200,6 +214,8 @@ describe('/api/dropzones/markers', () => {
           city: 'New York',
           priceTandem: 300,
           currency: 'USD',
+          hasAff: false,
+          indoorTunnel: false,
         },
       ];
 

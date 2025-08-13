@@ -1,11 +1,6 @@
-// @ts-nocheck
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import SuperCluster from 'supercluster';
-import { divIcon } from 'leaflet';
-import * as L from 'leaflet';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 
 type DropzoneMarker = {
   id: string;
@@ -19,7 +14,6 @@ type DropzoneMarker = {
 };
 
 type MapProps = {
-  // For backward compatibility, accept the simplified format
   dropzones?: Array<{
     id: string;
     name: string;
@@ -27,111 +21,164 @@ type MapProps = {
     longitude: number;
     country: string;
   }>;
-  // But prefer to load markers dynamically
   loadMarkersFromApi?: boolean;
 };
 
-// Custom marker icons
-const createMarkerIcon = (count?: number) => {
-  if (count && count > 1) {
-    // Cluster icon
-    return divIcon({
-      html: `<div class="bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold shadow-lg">${count}</div>`,
-      className: 'custom-cluster-icon',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
-    });
-  } else {
-    // Single dropzone icon
-    return divIcon({
-      html: `<div class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md">
-        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
-        </svg>
-      </div>`,
-      className: 'custom-marker-icon',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
-  }
-};
-
 export default function MapLeaflet({
-  dropzones,
+  dropzones = [],
   loadMarkersFromApi = true,
 }: MapProps) {
-  const [markers, setMarkers] = useState<DropzoneMarker[]>([]);
+  // Initialize state with guaranteed arrays
+  const [markersState, setMarkersState] = useState<{
+    data: DropzoneMarker[];
+    loading: boolean;
+  }>({
+    data: [],
+    loading: false,
+  });
+
   const [zoom, setZoom] = useState(2);
   const [bounds, setBounds] = useState<[[number, number], [number, number]]>([
     [-90, -180],
     [90, 180],
   ]);
-  const [loading, setLoading] = useState(false);
+
   const center: [number, number] = [20, 0];
 
   // Load markers from API or use provided dropzones
   useEffect(() => {
+    let isMounted = true;
+
     if (loadMarkersFromApi) {
       const fetchMarkers = async () => {
-        setLoading(true);
+        if (!isMounted) return;
+
+        setMarkersState(prev => ({ ...prev, loading: true }));
+
         try {
           const response = await fetch('/api/dropzones/markers');
+          if (!isMounted) return;
+
           if (response.ok) {
             const data = await response.json();
-            setMarkers(data.markers);
+            // Normalize different possible API shapes
+            // - Array of markers
+            // - { markers: Marker[] }
+            // - { data: Marker[] }
+            const normalizedMarkers: DropzoneMarker[] = Array.isArray(data)
+              ? data
+              : Array.isArray((data as any)?.markers)
+                ? (data as any).markers
+                : Array.isArray((data as any)?.data)
+                  ? (data as any).data
+                  : [];
+
+            if (isMounted) {
+              setMarkersState({
+                data: normalizedMarkers,
+                loading: false,
+              });
+            }
+          } else if (isMounted) {
+            setMarkersState({
+              data: [],
+              loading: false,
+            });
           }
         } catch (error) {
           console.error('Failed to fetch markers:', error);
-        } finally {
-          setLoading(false);
+          if (isMounted) {
+            setMarkersState({
+              data: [],
+              loading: false,
+            });
+          }
         }
       };
       fetchMarkers();
-    } else if (dropzones) {
-      // Convert provided dropzones to marker format
-      setMarkers(
-        dropzones.map(dz => ({
-          ...dz,
-          city: null,
-          priceTandem: null,
-          currency: null,
-        }))
-      );
+    } else if (Array.isArray(dropzones) && dropzones.length > 0) {
+      const convertedMarkers = dropzones.map(dz => ({
+        ...dz,
+        city: null,
+        priceTandem: null,
+        currency: null,
+      }));
+      setMarkersState({
+        data: convertedMarkers,
+        loading: false,
+      });
+    } else {
+      setMarkersState({
+        data: [],
+        loading: false,
+      });
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [dropzones, loadMarkersFromApi]);
 
-  // Create supercluster instance
+  // Extract markers from state for easier access
+  const markers = markersState.data;
+  const loading = markersState.loading;
+
+  // Create supercluster instance with stable reference
   const supercluster = useMemo(() => {
-    const cluster = new SuperCluster<DropzoneMarker>({
-      radius: 60, // Cluster radius in pixels
-      maxZoom: 14, // Maximum zoom level at which clusters are created
-      minZoom: 0,
-      minPoints: 2, // Minimum number of points to form a cluster
-    });
+    // Always ensure markers is an array
+    const safeMarkers = Array.isArray(markers) ? markers : [];
 
-    if (markers.length > 0) {
-      // Convert markers to GeoJSON format
-      const points = markers.map(marker => ({
-        type: 'Feature' as const,
-        geometry: {
-          type: 'Point' as const,
-          coordinates: [marker.longitude, marker.latitude] as [number, number],
-        },
-        properties: marker,
-      }));
-
-      cluster.load(points);
+    if (safeMarkers.length === 0) {
+      return null;
     }
 
-    return cluster;
-  }, [markers]);
+    try {
+      const SuperCluster = require('supercluster').default;
+      const cluster = new SuperCluster({
+        radius: 60,
+        maxZoom: 14,
+        minZoom: 0,
+        minPoints: 2,
+      });
+
+      const points = safeMarkers
+        .filter(
+          marker =>
+            marker &&
+            typeof marker === 'object' &&
+            typeof marker.latitude === 'number' &&
+            typeof marker.longitude === 'number' &&
+            !isNaN(marker.latitude) &&
+            !isNaN(marker.longitude)
+        )
+        .map(marker => ({
+          type: 'Feature' as const,
+          geometry: {
+            type: 'Point' as const,
+            coordinates: [marker.longitude, marker.latitude] as [
+              number,
+              number,
+            ],
+          },
+          properties: marker,
+        }));
+
+      if (points.length > 0) {
+        cluster.load(points);
+      }
+
+      return cluster;
+    } catch (error) {
+      console.error('Error creating supercluster:', error);
+      return null;
+    }
+  }, [markers]); // Only depend on markers, not the entire state object
 
   // Get clusters for current zoom and bounds
   const clustersAndPoints = useMemo(() => {
-    if (!supercluster || markers.length === 0) {
+    if (!supercluster) {
       return [];
     }
-    if (!supercluster || markers.length === 0) return [];
 
     try {
       const clusters = supercluster.getClusters(
@@ -139,31 +186,52 @@ export default function MapLeaflet({
         Math.floor(zoom)
       );
 
-      return clusters;
+      return Array.isArray(clusters) ? clusters : [];
     } catch (error) {
       console.error('Error getting clusters:', error);
       return [];
     }
-  }, [supercluster, zoom, bounds, markers]);
+  }, [supercluster, zoom, bounds]);
 
-  const handleMapMove = (mapInstance: L.Map) => {
-    const zoom = mapInstance.getZoom();
-    const bounds = mapInstance.getBounds();
+  const handleMapMove = useCallback((mapInstance: any) => {
+    const newZoom = mapInstance.getZoom();
+    const newBounds = mapInstance.getBounds();
 
-    setZoom(zoom);
+    setZoom(newZoom);
     setBounds([
-      [bounds.getSouth(), bounds.getWest()],
-      [bounds.getNorth(), bounds.getEast()],
+      [newBounds.getSouth(), newBounds.getWest()],
+      [newBounds.getNorth(), newBounds.getEast()],
     ]);
-  };
+  }, []);
 
-  if (typeof window === 'undefined') {
-    return (
-      <div className="h-[480px] w-full overflow-hidden rounded-md border bg-gray-100 flex items-center justify-center">
-        Loading map...
-      </div>
-    );
-  }
+  const createMarkerIcon = useCallback((count?: number) => {
+    const { divIcon } = require('leaflet');
+
+    if (count && count > 1) {
+      // Cluster icon
+      return divIcon({
+        html: `<div class="bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold shadow-lg">${count}</div>`,
+        className: 'custom-cluster-icon',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+      });
+    } else {
+      // Single dropzone icon
+      return divIcon({
+        html: `<div class="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center shadow-md">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+          </svg>
+        </div>`,
+        className: 'custom-marker-icon',
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      });
+    }
+  }, []);
+
+  // Dynamic imports for React Leaflet components
+  const { MapContainer, TileLayer, Marker, Popup } = require('react-leaflet');
 
   return (
     <div className="h-[480px] w-full overflow-hidden rounded-md border">
@@ -177,7 +245,8 @@ export default function MapLeaflet({
         zoom={2}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
-        whenCreated={mapInstance => {
+        data-testid="map-container"
+        whenCreated={(mapInstance: any) => {
           // Set up event listeners
           mapInstance.on('moveend zoomend', () => handleMapMove(mapInstance));
         }}
@@ -191,72 +260,78 @@ export default function MapLeaflet({
             process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ||
             '&copy; OpenStreetMap contributors'
           }
+          data-testid="tile-layer"
         />
 
-        {clustersAndPoints.map(cluster => {
-          if (!cluster?.geometry?.coordinates || !cluster?.properties) {
-            return null;
-          }
+        <div data-testid="marker-cluster-group">
+          {clustersAndPoints.map(cluster => {
+            if (!cluster?.geometry?.coordinates || !cluster?.properties) {
+              return null;
+            }
 
-          const [longitude, latitude] = cluster.geometry.coordinates;
-          const isCluster = cluster.properties.cluster;
+            const [longitude, latitude] = cluster.geometry.coordinates;
+            const isCluster = cluster.properties.cluster;
 
-          if (isCluster) {
-            // Render cluster marker
-            const pointCount = cluster.properties.point_count;
+            if (isCluster) {
+              // Render cluster marker
+              const pointCount = cluster.properties.point_count;
 
-            return (
-              <Marker
-                key={`cluster-${cluster.id}`}
-                position={[latitude, longitude]}
-                icon={createMarkerIcon(pointCount)}
-              >
-                <Popup>
-                  <div className="text-sm">
-                    <div className="font-medium">{pointCount} Dropzones</div>
-                    <div className="text-xs text-gray-500">
-                      Zoom in to see individual dropzones
-                    </div>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          } else {
-            // Render individual marker
-            const marker = cluster.properties as DropzoneMarker;
-
-            return (
-              <Marker
-                key={`marker-${marker.id}`}
-                position={[latitude, longitude]}
-                icon={createMarkerIcon()}
-              >
-                <Popup>
-                  <div className="text-sm">
-                    <div className="font-medium">{marker.name}</div>
-                    <div className="text-xs text-gray-500">
-                      {[marker.city, marker.country].filter(Boolean).join(', ')}
-                    </div>
-                    {marker.priceTandem && (
-                      <div className="text-xs mt-1">
-                        Tandem: {marker.priceTandem} {marker.currency || 'USD'}
+              return (
+                <Marker
+                  key={`cluster-${cluster.id}`}
+                  position={[latitude, longitude]}
+                  icon={createMarkerIcon(pointCount)}
+                >
+                  <Popup>
+                    <div className="text-sm">
+                      <div className="font-medium">{pointCount} Dropzones</div>
+                      <div className="text-xs text-gray-500">
+                        Zoom in to see individual dropzones
                       </div>
-                    )}
-                    <div className="mt-2">
-                      <a
-                        href={`/dropzone/${marker.id}`}
-                        className="text-blue-600 hover:text-blue-700 underline text-xs"
-                        onClick={e => e.stopPropagation()}
-                      >
-                        View Details
-                      </a>
                     </div>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          }
-        })}
+                  </Popup>
+                </Marker>
+              );
+            } else {
+              // Render individual marker
+              const marker = cluster.properties as DropzoneMarker;
+
+              return (
+                <Marker
+                  key={`marker-${marker.id}`}
+                  position={[latitude, longitude]}
+                  icon={createMarkerIcon()}
+                >
+                  <Popup>
+                    <div className="text-sm">
+                      <div className="font-medium">{marker.name}</div>
+                      <div className="text-xs text-gray-500">
+                        {[marker.city, marker.country]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </div>
+                      {marker.priceTandem && (
+                        <div className="text-xs mt-1">
+                          Tandem: {marker.priceTandem}{' '}
+                          {marker.currency || 'USD'}
+                        </div>
+                      )}
+                      <div className="mt-2">
+                        <a
+                          href={`/dropzone/${marker.id}`}
+                          className="text-blue-600 hover:text-blue-700 underline text-xs"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          View Details
+                        </a>
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            }
+          })}
+        </div>
       </MapContainer>
     </div>
   );
