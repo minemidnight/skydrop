@@ -37,7 +37,7 @@
     "lint-staged": "^16.1.5",
     "prettier": "^3.4.2",
     "syncpack": "^13.0.4",
-    "tsx": "^4.20.3",
+    "tsx": "^4.20.4",
     "turbo": "2.5.5",
     "typescript": "5.9.2"
   },
