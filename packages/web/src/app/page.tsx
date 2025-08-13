@@ -1,4 +1,4 @@
-import MapLeaflet from '@/components/MapLeaflet';
+import MapLeaflet from '@/components/MapLeafletDynamic';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/session';
 
@@ -76,35 +76,47 @@ export default async function Home({
       />
 
       <div className="container mx-auto max-w-6xl px-4 py-6">
-        <section className="relative isolate overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 p-6 ring-1 ring-inset ring-blue-100 mb-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-1">
-              <h1 className="h1" id="page-title">
-                {process.env.NEXT_PUBLIC_SITE_NAME ?? 'SkyDrop Directory'}
-              </h1>
-              <p className="text-sm text-zinc-600">
-                Find and compare dropzones worldwide. Filter by price,
-                facilities, weather and more.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button asChild>
-                <a href="/subscribe" aria-label="Unlock premium features">
-                  Unlock Premium
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="border-blue-200 text-blue-700 hover:bg-blue-50"
+        <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-8 md:p-10 text-white mb-8">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-20"
+            aria-hidden="true"
+          />
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl">
+              <h1
+                className="text-3xl md:text-5xl font-extrabold tracking-tight"
+                id="page-title"
               >
-                <a
-                  href="/submit"
-                  aria-label="Submit a new dropzone to the directory"
+                Discover the best skydiving dropzones worldwide
+              </h1>
+              <p className="mt-3 text-sm md:text-base text-indigo-100">
+                Compare prices, facilities, training programs, weather, reviews
+                and more. Plan your next jump with confidence.
+              </p>
+              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                <Button asChild>
+                  <a
+                    href="/directory"
+                    aria-label="Browse the global dropzone directory"
+                  >
+                    Open Directory
+                  </a>
+                </Button>
+                <Button asChild variant="secondary">
+                  <a href="/trip-planner" aria-label="Plan a skydiving trip">
+                    Plan a Trip
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-white/40 text-white hover:bg-white/10"
                 >
-                  Submit Dropzone
-                </a>
-              </Button>
+                  <a href="/submit" aria-label="Submit or claim your dropzone">
+                    Submit Dropzone
+                  </a>
+                </Button>
+              </div>
             </div>
           </div>
         </section>

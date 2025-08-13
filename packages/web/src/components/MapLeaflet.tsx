@@ -25,7 +25,7 @@ type MapProps = {
 };
 
 export default function MapLeaflet({
-  dropzones = [],
+  dropzones,
   loadMarkersFromApi = true,
 }: MapProps) {
   // Initialize state with guaranteed arrays
@@ -44,6 +44,9 @@ export default function MapLeaflet({
   ]);
 
   const center: [number, number] = [20, 0];
+
+  // Cache the dropzones length so the effect doesn't retrigger due to array identity
+  const dropzonesLength = Array.isArray(dropzones) ? dropzones.length : 0;
 
   // Load markers from API or use provided dropzones
   useEffect(() => {
@@ -117,7 +120,7 @@ export default function MapLeaflet({
     return () => {
       isMounted = false;
     };
-  }, [dropzones, loadMarkersFromApi]);
+  }, [dropzonesLength, loadMarkersFromApi]);
 
   // Extract markers from state for easier access
   const markers = markersState.data;

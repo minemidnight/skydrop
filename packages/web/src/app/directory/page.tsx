@@ -1,5 +1,6 @@
 import SearchFilters from '@/components/SearchFilters';
 import PaginatedDropzoneList from '@/components/PaginatedDropzoneList';
+import { Suspense } from 'react';
 
 export default function DirectoryPage() {
   return (
@@ -12,11 +13,15 @@ export default function DirectoryPage() {
       </header>
 
       <section className="mb-6">
-        <SearchFilters />
+        <Suspense fallback={<div>Loading filters...</div>}>
+          <SearchFilters />
+        </Suspense>
       </section>
 
       <section>
-        <PaginatedDropzoneList />
+        <Suspense fallback={<div>Loading dropzones...</div>}>
+          <PaginatedDropzoneList />
+        </Suspense>
       </section>
     </div>
   );
