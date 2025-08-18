@@ -33,7 +33,7 @@
     "@skydrop/tsconfig": "workspace:*",
     "@types/fs-extra": "^11.0.4",
     "@types/inquirer": "^9.0.7",
-    "@types/node": "24.2.1",
+    "@types/node": "24.3.0",
     "tsx": "^4.20.3",
     "typescript": "5.9.2",
     "eslint": "^9.33.0"
