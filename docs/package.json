@@ -25,7 +25,7 @@
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
-    "@types/node": "24.2.1",
+    "@types/node": "24.3.0",
     "@types/react": "^19.1.9",
     "@types/react-dom": "^19.1.7",
     "typescript": "5.9.2",
