@@ -1,0 +1,28 @@
+node_modules
+
+/.cache
+/build
+/public/build
+.env
+
+# Testing
+/playwright-report/
+/test-results/
+/coverage/
+/.pa11y-screenshots/
+/.lighthouseci/
+/artillery-*.html
+/artillery-*.json
+
+# TypeScript
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

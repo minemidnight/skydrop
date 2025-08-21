@@ -86,7 +86,7 @@ const COUNTRY_CURRENCY_MAP: Record<string, string> = {
 };
 
 function getCurrencyForCountry(country: string): string {
-  return COUNTRY_CURRENCY_MAP[country] || 'USD';
+  return COUNTRY_CURRENCY_MAP[country] ?? 'USD';
 }
 
 function parseCoordinate(coord: string | null): number | null {
@@ -100,7 +100,7 @@ function cleanPhoneNumber(phone: string | null): string | null {
   if (!phone) return null;
 
   // Remove common formatting and keep only digits, +, -, (, ), and spaces
-  return phone.replace(/[^\d+\-() ]/g, '').trim() || null;
+  return phone.replace(/[^\d+\-() ]/g, '').trim() ?? null;
 }
 
 function generateRegionFromState(
@@ -125,7 +125,7 @@ function convertUSPAToDropzone(
   const longitude = parseCoordinate(uspaDropzone.location.longitude);
 
   // Skip dropzones without valid coordinates
-  if (latitude === null || longitude === null) {
+  if (latitude === null ?? longitude === null) {
     console.warn(`Skipping ${uspaDropzone.name} - missing coordinates`);
     return null;
   }
@@ -136,20 +136,20 @@ function convertUSPAToDropzone(
     return null;
   }
 
-  const country = uspaDropzone.location.country || 'Unknown';
+  const country = uspaDropzone.location.country ?? 'Unknown';
   const currency = getCurrencyForCountry(country);
 
   return {
     name: uspaDropzone.name,
     country: country,
     region: generateRegionFromState(uspaDropzone.location.state, country),
-    city: uspaDropzone.location.city || undefined,
+    city: uspaDropzone.location.city ?? undefined,
     latitude: latitude,
     longitude: longitude,
     currency: currency,
-    website: uspaDropzone.website || undefined,
-    phone: cleanPhoneNumber(uspaDropzone.phone) || undefined,
-    email: uspaDropzone.email || undefined,
+    website: uspaDropzone.website ?? undefined,
+    phone: cleanPhoneNumber(uspaDropzone.phone) ?? undefined,
+    email: uspaDropzone.email ?? undefined,
     description: uspaDropzone.airport.name
       ? `Located at ${uspaDropzone.airport.name}`
       : undefined,
@@ -259,7 +259,7 @@ main()
   // Show country breakdown
   const countryBreakdown: Record<string, number> = {};
   prismaDropzones.forEach(dz => {
-    countryBreakdown[dz.country] = (countryBreakdown[dz.country] || 0) + 1;
+    countryBreakdown[dz.country] = (countryBreakdown[dz.country] ?? 0) + 1;
   });
 
   console.log('\n🌍 Country breakdown:');

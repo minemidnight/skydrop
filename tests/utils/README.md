@@ -10,6 +10,7 @@ This directory contains shared utilities and helpers used across different test 
 ## E2E Test Helpers (`test-helpers.ts`)
 
 Provides the `TestHelpers` class with methods for:
+
 - Map interactions and waiting for map loads
 - Form submissions and user interactions
 - Navigation and URL handling
@@ -17,6 +18,7 @@ Provides the `TestHelpers` class with methods for:
 - Mobile/desktop viewport switching
 
 Usage:
+
 ```typescript
 import { createTestHelpers } from '../utils/test-helpers';
 
@@ -30,6 +32,7 @@ test('example test', async ({ page }) => {
 ## Unit Test Helpers (`unit-test-helpers.ts`)
 
 Provides utilities for:
+
 - Mocking fetch requests and APIs
 - Creating mock data objects
 - Mocking browser APIs (localStorage, location)
@@ -37,6 +40,7 @@ Provides utilities for:
 - Mock management and cleanup
 
 Usage:
+
 ```typescript
 import { mockFetch, createMockDropzone } from '../utils/unit-test-helpers';
 
@@ -50,6 +54,7 @@ test('example unit test', () => {
 ## Adding New Utilities
 
 When adding new test utilities:
+
 1. Choose the appropriate file based on test type
 2. Make utilities reusable and well-documented
 3. Include TypeScript types for better IDE support

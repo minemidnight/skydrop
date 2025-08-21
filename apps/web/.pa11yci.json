@@ -1,0 +1,48 @@
+{
+  "defaults": {
+    "timeout": 30000,
+    "wait": 2000,
+    "chromeLaunchConfig": {
+      "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+      "ignoreHTTPSErrors": true
+    },
+    "standard": "WCAG2AA",
+    "level": "error",
+    "threshold": 0,
+    "includeNotices": false,
+    "includeWarnings": true,
+    "ignore": [
+      "WCAG2AA.Principle1.Guideline1_4.1_4_3.G18.Fail",
+      "WCAG2AA.Principle4.Guideline4_1.4_1_2.H91.A.EmptyNoId"
+    ],
+    "hideElements": [".advertisement", "#cookie-banner", "[data-test-ignore-a11y]"],
+    "rules": [
+      "Principle1.Guideline1_1.1_1_1.H37",
+      "Principle1.Guideline1_3.1_3_1.F68",
+      "Principle2.Guideline2_1.2_1_1.G90",
+      "Principle2.Guideline2_4.2_4_1.H64.1",
+      "Principle2.Guideline2_4.2_4_2.H25.1.NoTitleEl",
+      "Principle3.Guideline3_1.3_1_1.H57.2",
+      "Principle4.Guideline4_1.4_1_2.H91.A.NoContent"
+    ]
+  },
+  "urls": [
+    {
+      "url": "http://localhost:47200/",
+      "screenCapture": "./.pa11y-screenshots/homepage.png"
+    },
+    {
+      "url": "http://localhost:47200/dropzone/1",
+      "screenCapture": "./.pa11y-screenshots/dropzone-details.png"
+    },
+    {
+      "url": "http://localhost:47200/?search=skydive",
+      "screenCapture": "./.pa11y-screenshots/search-results.png"
+    },
+    {
+      "url": "http://localhost:47200/submit",
+      "screenCapture": "./.pa11y-screenshots/submit-form.png",
+      "actions": ["wait for element [data-testid=\"dropzone-form\"] to be visible"]
+    }
+  ]
+}

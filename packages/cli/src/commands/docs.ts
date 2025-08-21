@@ -1,5 +1,5 @@
-import { Command } from 'commander';
 import chalk from 'chalk';
+import { Command } from 'commander';
 import { execa } from 'execa';
 
 export function docsCommand(program: Command) {
@@ -60,7 +60,6 @@ async function openWebDocs(): Promise<void> {
     'https://kubernetes.io/docs/',
     'https://k3d.io/',
     'https://traefik.io/docs/',
-    'https://nextjs.org/docs',
   ];
 
   console.log(chalk.cyan('🌐 Opening web documentation...\n'));
@@ -101,7 +100,6 @@ function displayDocumentationMenu(): void {
   console.log(chalk.gray('  • Kubernetes: https://kubernetes.io/docs/'));
   console.log(chalk.gray('  • k3d: https://k3d.io/'));
   console.log(chalk.gray('  • Traefik: https://traefik.io/docs/'));
-  console.log(chalk.gray('  • Next.js: https://nextjs.org/docs'));
 
   console.log(chalk.yellow('\n💡 Quick Actions:'));
   console.log(chalk.gray('  • skydrop docs --local      - Show local docs'));

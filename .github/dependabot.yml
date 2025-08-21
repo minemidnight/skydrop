@@ -15,7 +15,7 @@ updates:
     labels:
       - "dependencies"
       - "security"
-    
+
   # Web package dependencies
   - package-ecosystem: "npm"
     directory: "/packages/web"
@@ -29,7 +29,7 @@ updates:
     labels:
       - "dependencies"
       - "web"
-    
+
   # CLI package dependencies
   - package-ecosystem: "npm"
     directory: "/packages/cli"
@@ -43,7 +43,7 @@ updates:
     labels:
       - "dependencies"
       - "cli"
-    
+
   # Infrastructure dependencies
   - package-ecosystem: "npm"
     directory: "/infrastructure"
@@ -57,7 +57,7 @@ updates:
     labels:
       - "dependencies"
       - "infrastructure"
-    
+
   # Documentation dependencies
   - package-ecosystem: "npm"
     directory: "/docs"
@@ -71,7 +71,7 @@ updates:
     labels:
       - "dependencies"
       - "docs"
-    
+
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"

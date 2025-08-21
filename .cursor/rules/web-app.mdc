@@ -1,0 +1,11 @@
+---
+globs: apps/web/**/*
+---
+# Web App (React Router + Vite)
+
+- Build via `react-router build`; dev via Vite on 47200.
+- PWA via `vite-plugin-pwa`; verify manifest and SW in `build/client`.
+- Use route `meta()` exports for SEO; avoid server-only code in web package.
+- Keep framework-agnostic components in `packages/ui`.
+- Fix import order to reduce lint warnings; avoid `any` unless necessary.
+- Prefer typed DOM props; where needed, rely on flat config overrides already present.

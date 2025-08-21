@@ -1,34 +1,7 @@
-import { Command } from 'commander';
 import chalk from 'chalk';
-import ora from 'ora';
+import { Command } from 'commander';
 import { execa } from 'execa';
-// import inquirer from 'inquirer'; // TODO: Remove if not needed
-
-export function clusterCommand(program: Command) {
-  const cluster = program
-    .command('cluster')
-    .description('🏗️  Cluster management commands');
-
-  cluster
-    .command('start')
-    .description('Start the k3d cluster')
-    .action(startCluster);
-
-  cluster
-    .command('stop')
-    .description('Stop the k3d cluster')
-    .action(stopCluster);
-
-  cluster
-    .command('restart')
-    .description('Restart the k3d cluster')
-    .action(restartCluster);
-
-  cluster
-    .command('info')
-    .description('Show cluster information')
-    .action(clusterInfo);
-}
+import ora from 'ora';
 
 async function startCluster(): Promise<void> {
   const spinner = ora();
@@ -109,6 +82,60 @@ async function restartCluster(): Promise<void> {
   await startCluster();
 }
 
+async function showClusterInfo(): Promise<void> {
+  try {
+    // Cluster basic info
+    const { stdout: clusterList } = await execa(
+      'k3d',
+      ['cluster', 'list', 'skydrop'],
+      { stdio: 'pipe' }
+    );
+
+    console.log(chalk.cyan('🏗️  Cluster Overview:'));
+    console.log(clusterList);
+
+    // Node status
+    const { stdout: nodes } = await execa(
+      'kubectl',
+      ['get', 'nodes', '-o', 'wide'],
+      { stdio: 'pipe' }
+    );
+
+    console.log(chalk.cyan('\n🖥️  Node Status:'));
+    console.log(nodes);
+
+    // Namespace info
+    try {
+      const { stdout: namespaces } = await execa(
+        'kubectl',
+        ['get', 'namespaces'],
+        { stdio: 'pipe' }
+      );
+
+      console.log(chalk.cyan('\n📦 Namespaces:'));
+      console.log(namespaces);
+    } catch {
+      // Non-critical
+    }
+
+    // Show access URLs
+    console.log(chalk.cyan('\n🌐 Access URLs:'));
+    console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
+    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
+    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
+
+    console.log(chalk.yellow('\n💡 Management:'));
+    console.log(chalk.gray('  • Status:  skydrop status'));
+    console.log(chalk.gray('  • Logs:    skydrop logs'));
+    console.log(chalk.gray('  • Token:   skydrop token'));
+    console.log();
+  } catch (error) {
+    throw new Error(
+      `Could not get cluster information: ${(error as Error).message}`
+    );
+  }
+}
+
 async function clusterInfo(): Promise<void> {
   try {
     console.log(chalk.blue.bold('\n📊 Cluster Information\n'));
@@ -137,7 +164,7 @@ async function waitForClusterReady(): Promise<void> {
         { stdio: 'pipe' }
       );
 
-      const nodes = stdout.trim().split('\\n');
+      const nodes = stdout.trim().split('\n');
       const readyNodes = nodes.filter(node => node.includes(' Ready '));
 
       if (readyNodes.length === nodes.length && nodes.length > 0) {
@@ -154,56 +181,28 @@ async function waitForClusterReady(): Promise<void> {
   throw new Error('Cluster failed to become ready within timeout');
 }
 
-async function showClusterInfo(): Promise<void> {
-  try {
-    // Cluster basic info
-    const { stdout: clusterList } = await execa(
-      'k3d',
-      ['cluster', 'list', 'skydrop'],
-      { stdio: 'pipe' }
-    );
+export function clusterCommand(program: Command) {
+  const cluster = program
+    .command('cluster')
+    .description('🏗️  Cluster management commands');
 
-    console.log(chalk.cyan('🏗️  Cluster Overview:'));
-    console.log(clusterList);
+  cluster
+    .command('start')
+    .description('Start the k3d cluster')
+    .action(startCluster);
 
-    // Node status
-    const { stdout: nodes } = await execa(
-      'kubectl',
-      ['get', 'nodes', '-o', 'wide'],
-      { stdio: 'pipe' }
-    );
+  cluster
+    .command('stop')
+    .description('Stop the k3d cluster')
+    .action(stopCluster);
 
-    console.log(chalk.cyan('\\n🖥️  Node Status:'));
-    console.log(nodes);
+  cluster
+    .command('restart')
+    .description('Restart the k3d cluster')
+    .action(restartCluster);
 
-    // Namespace info
-    try {
-      const { stdout: namespaces } = await execa(
-        'kubectl',
-        ['get', 'namespaces'],
-        { stdio: 'pipe' }
-      );
-
-      console.log(chalk.cyan('\\n📦 Namespaces:'));
-      console.log(namespaces);
-    } catch {
-      // Non-critical
-    }
-
-    // Show access URLs
-    console.log(chalk.cyan('\\n🌐 Access URLs:'));
-    console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
-    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
-    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
-
-    console.log(chalk.yellow('\\n💡 Management:'));
-    console.log(chalk.gray('  • Status:  skydrop status'));
-    console.log(chalk.gray('  • Logs:    skydrop logs'));
-    console.log(chalk.gray('  • Token:   skydrop token'));
-    console.log();
-  } catch (error) {
-    throw new Error(
-      `Could not get cluster information: ${(error as Error).message}`
-    );
-  }
+  cluster
+    .command('info')
+    .description('Show cluster information')
+    .action(clusterInfo);
 }

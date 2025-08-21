@@ -16,8 +16,8 @@ spec:
   tls:
     - hosts:
         - app.local.skydrop.zone
+        - api.local.skydrop.zone
         - admin.local.skydrop.zone
-        - docs.local.skydrop.zone
       secretName: skydrop-tls
   rules:
     # Main application
@@ -28,7 +28,19 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: skydrop-app
+                name: skydrop-web
+                port:
+                  name: http
+
+    # API service
+    - host: api.local.skydrop.zone
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: skydrop-api
                 port:
                   name: http
 
@@ -40,24 +52,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: skydrop-app
+                name: skydrop-web
                 port:
                   name: http
-
-    # Documentation site
-    - host: docs.local.skydrop.zone
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: skydrop-docs
-                port:
-                  name: http
-
-
-
 ---
 # Traefik Dashboard Ingress
 apiVersion: networking.k8s.io/v1

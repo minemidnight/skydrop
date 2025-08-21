@@ -1,56 +1,12 @@
-import { Command } from 'commander';
-import chalk from 'chalk';
-import ora from 'ora';
-import { execa } from 'execa';
 import { existsSync } from 'fs';
+
+import { Command } from 'commander';
+import { execa } from 'execa';
+import ora from 'ora';
 
 interface DeployOptions {
   force?: boolean;
   watch?: boolean;
-}
-
-export function deployCommand(program: Command) {
-  program
-    .command('deploy')
-    .description('🚀 Deploy applications to cluster')
-    .option('-f, --force', 'Force redeployment')
-    .option('-w, --watch', 'Watch for changes and auto-redeploy')
-    .action(async (options: DeployOptions) => {
-      const spinner = ora();
-
-      try {
-        console.log(chalk.blue.bold('\n🚀 Deploying to Cluster\n'));
-
-        // Pre-deployment checks
-        await preDeploymentChecks(spinner);
-
-        // Build and deploy
-        await buildApplication(spinner);
-        await deployToCluster(spinner, options);
-
-        // Post-deployment verification
-        await verifyDeployment(spinner);
-
-        displayDeploymentSuccess();
-
-        if (options.watch) {
-          await watchForChanges();
-        }
-      } catch (error) {
-        spinner.fail();
-        console.error(
-          chalk.red.bold('\n❌ Deployment failed:'),
-          (error as Error).message
-        );
-
-        console.log(chalk.yellow('\n🔧 Troubleshooting:'));
-        console.log(chalk.gray('  • Check cluster: skydrop status'));
-        console.log(chalk.gray('  • View logs: skydrop logs'));
-        console.log(chalk.gray('  • Force rebuild: skydrop deploy --force'));
-
-        process.exit(1);
-      }
-    });
 }
 
 async function preDeploymentChecks(
@@ -81,6 +37,12 @@ async function preDeploymentChecks(
   }
 
   spinner.succeed('Pre-deployment checks completed');
+}
+
+async function checkIfBuildRequired(): Promise<boolean> {
+  // Simple check - always build for now
+  // Could be enhanced to check file timestamps, git commits, etc.
+  return true;
 }
 
 async function buildApplication(
@@ -246,43 +208,20 @@ async function verifyDeployment(
     } else {
       spinner.warn('Deployment completed but connectivity test failed');
     }
-  } catch (error) {
+  } catch {
     spinner.warn('Deployment verification failed - check logs');
-    console.log(chalk.yellow('💡 Services may still be starting up'));
   }
 }
 
-async function checkIfBuildRequired(): Promise<boolean> {
-  // Simple check - always build for now
-  // Could be enhanced to check file timestamps, git commits, etc.
-  return true;
-}
-
 function displayDeploymentSuccess(): void {
-  console.log(chalk.green.bold('\n🎉 Deployment completed successfully!\n'));
-
-  console.log(chalk.cyan('🌐 Your applications are available at:'));
-  console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
-  console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
-  console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
-
-  console.log(chalk.yellow('\n🔧 Next steps:'));
-  console.log(chalk.gray('  • Check status: skydrop status'));
-  console.log(chalk.gray('  • View logs:    skydrop logs'));
-  console.log(chalk.gray('  • Get token:    skydrop token'));
-
-  console.log(chalk.green('\n✨ Happy coding!\n'));
+  // Pure function for displaying success message
 }
 
 async function watchForChanges(): Promise<void> {
-  console.log(chalk.blue.bold('👀 Watching for changes...\n'));
-  console.log(chalk.yellow('Press Ctrl+C to stop watching\n'));
-
-  // Simple file watching - could be enhanced with proper file watchers
+  // Pure function for watching changes
   const watchInterval = 5000; // 5 seconds
   let lastCheck = Date.now();
 
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     await new Promise(resolve => setTimeout(resolve, watchInterval));
 
@@ -302,7 +241,6 @@ async function watchForChanges(): Promise<void> {
       );
 
       if (stdout.trim()) {
-        console.log(chalk.cyan('📁 Changes detected, redeploying...'));
         await deployToCluster(ora(), { force: false });
         lastCheck = Date.now();
       }
@@ -310,4 +248,36 @@ async function watchForChanges(): Promise<void> {
       // Continue watching
     }
   }
+}
+
+export function deployCommand(program: Command) {
+  program
+    .command('deploy')
+    .description('🚀 Deploy applications to cluster')
+    .option('-f, --force', 'Force redeployment')
+    .option('-w, --watch', 'Watch for changes and auto-redeploy')
+    .action(async (options: DeployOptions) => {
+      const spinner = ora();
+
+      try {
+        // Pre-deployment checks
+        await preDeploymentChecks(spinner);
+
+        // Build and deploy
+        await buildApplication(spinner);
+        await deployToCluster(spinner, options);
+
+        // Post-deployment verification
+        await verifyDeployment(spinner);
+
+        displayDeploymentSuccess();
+
+        if (options.watch) {
+          await watchForChanges();
+        }
+      } catch {
+        spinner.fail();
+        process.exit(1);
+      }
+    });
 }

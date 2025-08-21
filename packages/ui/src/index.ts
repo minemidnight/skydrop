@@ -1,21 +1,13 @@
-// Export all UI components
-export { Button } from './button';
-export { Input } from './input';
-export { Textarea } from './textarea';
-export {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './select';
-export { Label } from './label';
-export { Switch } from './switch';
-export {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-} from './dialog';
+export * from './components/ui/button';
+export * from './components/ui/card';
+export * from './components/ui/input';
+export * from './components/ui/label';
+export * from './components/ui/select';
+export * from './components/ui/switch';
+export * from './components/ui/textarea';
+export * from './components/ui/avatar';
+export * from './components/ui/dropdown-menu';
+export * from './lib/utils';
+export * from './components/ui/toast';
+export * from './toaster';
+export * from './use-toast';

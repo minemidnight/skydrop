@@ -10,7 +10,8 @@ We actively support the following versions with security updates:
 
 ## Reporting a Vulnerability
 
-We take security vulnerabilities seriously. If you discover a security vulnerability, please follow these steps:
+We take security vulnerabilities seriously. If you discover a security vulnerability, please follow
+these steps:
 
 1. **Do not** create a public GitHub issue for the vulnerability
 2. Email us at security@skydrop.com with details of the vulnerability
@@ -65,5 +66,6 @@ All sensitive configuration is managed through environment variables:
 ## Contact
 
 For security-related questions or concerns, contact:
+
 - Email: security@skydrop.com
 - For urgent issues, include "URGENT SECURITY" in the subject line

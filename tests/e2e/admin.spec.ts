@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
 // Helper to simulate admin login (if implemented)
-async function loginAsAdmin(page: any) {
+async function loginAsAdmin(page: Page) {
   // This would depend on how admin auth is implemented
   // For now, we'll test the unauthorized state
   await page.goto('/admin');
@@ -44,7 +44,7 @@ test.describe('API Keys Management (Admin)', () => {
 
     // Check if we reached the API keys page or need auth
     const hasApiKeys = await page.locator('body').textContent();
-    if (hasApiKeys?.includes('API Keys') || hasApiKeys?.includes('Partner')) {
+    if (hasApiKeys?.includes('API Keys') ?? hasApiKeys?.includes('Partner')) {
       await expect(page.locator('h1, h2')).toContainText(/API Keys|Partner/i);
     }
   });
@@ -106,7 +106,7 @@ test.describe('API Keys Management (Admin)', () => {
       await toggleButton.click();
 
       // Should toggle state
-      await expect(toggleButton).not.toHaveText(initialText || '');
+      await expect(toggleButton).not.toHaveText(initialText ?? '');
     }
   });
 });
@@ -215,8 +215,8 @@ test.describe('Admin Dashboard', () => {
     // Should show admin dashboard with metrics
     const hasMetrics = await page.locator('body').textContent();
     if (
-      hasMetrics?.includes('Total') ||
-      hasMetrics?.includes('Count') ||
+      hasMetrics?.includes('Total') ??
+      hasMetrics?.includes('Count') ??
       hasMetrics?.includes('Dashboard')
     ) {
       await expect(page.locator('body')).toContainText(
@@ -303,9 +303,9 @@ test.describe('Admin Authentication Flow', () => {
     const content = await page.locator('body').textContent();
 
     expect(
-      url.includes('/login') ||
-        content?.includes('unauthorized') ||
-        content?.includes('login')
+      Boolean(url.includes('/login')) ||
+        Boolean(content?.includes('unauthorized')) ||
+        Boolean(content?.includes('login'))
     ).toBeTruthy();
   });
 
@@ -313,12 +313,8 @@ test.describe('Admin Authentication Flow', () => {
     // This test would depend on the actual auth implementation
     await loginAsAdmin(page);
 
-    if (
-      await page
-        .locator('body')
-        .textContent()
-        .then(text => text?.includes('API Keys'))
-    ) {
+    const textContent = await page.locator('body').textContent();
+    if (textContent?.includes('API Keys')) {
       // If we're logged in, session should persist
       await page.goto('/admin/submissions');
 

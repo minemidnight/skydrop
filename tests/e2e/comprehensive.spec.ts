@@ -119,7 +119,7 @@ test.describe('Saving Dropzones', () => {
       await saveButton.click();
 
       // Verify save state changed
-      await expect(saveButton).not.toHaveText(initialText || '');
+      await expect(saveButton).not.toHaveText(initialText ?? '');
       await expect(saveButton).toHaveText(/Saved|Unsave|Remove/);
 
       // Click again to unsave

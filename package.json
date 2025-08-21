@@ -1,49 +1,41 @@
 {
   "name": "skydrop-monorepo",
+  "description": "SkyDrop monorepo with Hono API, React Router Web app, and CLI tools",
   "version": "1.0.0",
-  "private": true,
-  "description": "SkyDrop monorepo with Next.js web app and CLI tools",
-  "scripts": {
-    "build": "cd packages/web && pnpm build",
-    "dev": "cd packages/web && pnpm dev",
-    "start": "cd packages/web && pnpm start",
-    "lint": "cd packages/web && pnpm lint",
-    "typecheck": "cd packages/web && pnpm typecheck",
-    "test": "cd packages/web && pnpm test",
-    "test:unit": "cd packages/web && pnpm test:unit",
-    "test:integration": "cd packages/web && pnpm test:integration",
-    "test:all": "cd packages/web && pnpm test:all",
-    "test:e2e": "cd packages/web && pnpm test:e2e",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "commit": "git-cz",
-    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
-    "audit": "audit-ci --config audit-ci.json",
-    "audit:fix": "pnpm audit --fix",
-    "syncpack:check": "syncpack list-mismatches",
-    "syncpack:fix": "syncpack fix-mismatches",
-    "prisma:generate": "cd packages/web && pnpm prisma generate",
-    "prisma:migrate": "cd packages/web && pnpm prisma migrate dev",
-    "prisma:seed": "cd packages/web && pnpm seed",
-    "import:csv": "cd packages/web && pnpm import:csv",
-    "env:generate": "tsx scripts/env-manager.ts generate",
-    "env:copy": "tsx scripts/env-manager.ts copy"
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
   },
   "devDependencies": {
+    "@babel/core": "^7.28.3",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
+    "@eslint/eslintrc": "^3.3.1",
+    "@eslint/js": "^9.33.0",
+    "@mdx-js/rollup": "^3.1.0",
+    "@typescript-eslint/eslint-plugin": "^8.39.1",
+    "@typescript-eslint/parser": "^8.39.1",
+    "@vitejs/plugin-react": "^5.0.0",
     "audit-ci": "^7.1.0",
+    "babel-plugin-react-compiler": "19.1.0-rc.2",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
+    "eslint": "^9.33.0",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-react-compiler": "19.1.0-rc.2",
     "husky": "^9.1.7",
     "lint-staged": "^16.1.5",
     "prettier": "^3.6.2",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
     "syncpack": "^13.0.4",
     "tsx": "^4.20.4",
-    "turbo": "2.5.5",
-    "typescript": "5.9.2"
+    "turbo": "2.5.6",
+    "typescript": "5.9.2",
+    "typescript-eslint": "^8.40.0",
+    "vite": "^7.1.2"
   },
-  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748",
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
       "prettier --write"
@@ -52,9 +44,63 @@
       "prettier --write"
     ]
   },
-  "config": {
-    "commitizen": {
-      "path": "cz-conventional-changelog"
-    }
+  "packageManager": "pnpm@10.14.0+sha512.ad27a79641b49c3e481a16a805baa71817a04bbe06a38d17e60e2eaee83f6a146c6a688125f5792e48dd5ba30e7da52a5cda4c3992b9ccf333f9ce223af84748",
+  "pnpm": {
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "@algolia/client-search",
+        "algoliasearch",
+        "search-insights"
+      ],
+      "allowedVersions": {
+        "react": "19",
+        "react-dom": "19"
+      }
+    },
+    "overrides": {
+      "@types/react": "19.1.10",
+      "@types/react-dom": "19.1.7"
+    },
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "@tailwindcss/oxide",
+      "@vercel/speed-insights",
+      "contentlayer",
+      "esbuild",
+      "prisma",
+      "protobufjs",
+      "sharp",
+      "swc",
+      "unrs-resolver"
+    ]
+  },
+  "private": true,
+  "scripts": {
+    "audit": "audit-ci --config audit-ci.json",
+    "audit:fix": "pnpm audit --fix",
+    "build": "turbo run build",
+    "commit": "git-cz",
+    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
+    "dev": "turbo run dev",
+    "env:copy": "tsx scripts/env-manager.ts copy",
+    "env:generate": "tsx scripts/env-manager.ts generate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "turbo run lint",
+    "lint:fix": "eslint . --fix",
+    "prisma:generate": "pnpm --filter @skydrop/web prisma:generate",
+    "prisma:migrate": "pnpm --filter @skydrop/web prisma:migrate",
+    "prisma:seed": "pnpm --filter @skydrop/web seed",
+    "setup:1password": "tsx scripts/setup-1password.js",
+    "start": "turbo run start",
+    "syncpack:check": "syncpack list-mismatches",
+    "syncpack:fix": "syncpack fix-mismatches",
+    "test": "turbo run test --filter=!@skydrop/web#test:e2e",
+    "test:all": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "test:integration": "turbo run test:integration",
+    "test:unit": "turbo run test:unit",
+    "typecheck": "turbo run typecheck"
   }
 }

@@ -51,9 +51,4 @@ registries:
     name: skydrop-registry
     host: "127.0.0.1"
     hostPort: "5001"
-volumes:
-  # Bind mount the project directory for development
-  - volume: /home/john/skydivingapp:/workspace
-    nodeFilters:
-      - server:*
-      - agent:*
+# Note: Volumes removed for portability. Docker images are built and imported instead.

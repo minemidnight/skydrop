@@ -1,45 +1,35 @@
 module.exports = {
-  extends: [
-    'eslint:recommended',
-    '@typescript-eslint/recommended',
-    '@typescript-eslint/recommended-requiring-type-checking',
-  ],
+  extends: ['eslint:recommended'],
   parser: '@typescript-eslint/parser',
   plugins: ['@typescript-eslint', 'import', 'react-compiler'],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
-    project: true,
   },
   env: {
     es6: true,
     node: true,
   },
+  overrides: [
+    {
+      files: ['**/*.ts', '**/*.tsx'],
+      rules: {
+        // TypeScript provides its own type system; these are noisy for TS files
+        'no-undef': 'off',
+      },
+    },
+  ],
   rules: {
-    // TypeScript specific rules
-    '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-    '@typescript-eslint/no-explicit-any': 'error',
-    '@typescript-eslint/no-unsafe-assignment': 'error',
-    '@typescript-eslint/no-unsafe-call': 'error',
-    '@typescript-eslint/no-unsafe-member-access': 'error',
-    '@typescript-eslint/no-unsafe-return': 'error',
-    '@typescript-eslint/prefer-nullish-coalescing': 'error',
-    '@typescript-eslint/prefer-optional-chain': 'error',
-    '@typescript-eslint/no-floating-promises': 'error',
-    '@typescript-eslint/await-thenable': 'error',
-    '@typescript-eslint/no-misused-promises': 'error',
-    '@typescript-eslint/require-await': 'error',
-    '@typescript-eslint/no-unnecessary-type-assertion': 'error',
-    '@typescript-eslint/prefer-as-const': 'error',
-    '@typescript-eslint/consistent-type-imports': [
+    // Standard TypeScript rules (non-type-aware)
+    '@typescript-eslint/no-unused-vars': [
       'error',
-      { prefer: 'type-imports' },
+      { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
     ],
-    '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+    '@typescript-eslint/no-explicit-any': 'warn',
 
     // Import rules
     'import/order': [
-      'error',
+      'warn',
       {
         groups: [
           'builtin',

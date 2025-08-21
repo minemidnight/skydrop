@@ -4,11 +4,20 @@
 
 import { vi } from 'vitest';
 
+declare global {
+  // eslint-disable-next-line no-var
+  var window: Window & typeof globalThis;
+}
+
 /**
- * Mock fetch for API testing
+ * Mocks the global fetch API for testing.
+ * It can handle both simple URL strings and full Request objects.
+ *
+ * @param response The data to be returned in the mocked response.
+ * @param status The HTTP status code of the mocked response.
  */
-export const mockFetch = (response: any, status = 200) => {
-  global.fetch = vi.fn(() =>
+export const mockFetch = (response: unknown, status = 200) => {
+  global.fetch = vi.fn().mockImplementation(() =>
     Promise.resolve({
       ok: status >= 200 && status < 300,
       status,
@@ -77,13 +86,16 @@ export const createMockApiKey = (overrides = {}) => ({
 /**
  * Wait for a specified amount of time
  */
-export const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+export const wait = (ms: number) =>
+  new Promise(resolve => setTimeout(resolve, ms));
 
 /**
  * Generate random test data
  */
 export const generateRandomString = (length = 10) => {
-  return Math.random().toString(36).substring(2, length + 2);
+  return Math.random()
+    .toString(36)
+    .substring(2, length + 2);
 };
 
 export const generateRandomNumber = (min = 0, max = 100) => {
@@ -95,7 +107,7 @@ export const generateRandomNumber = (min = 0, max = 100) => {
  */
 export const mockConsole = () => {
   const originalConsole = { ...console };
-  
+
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -120,7 +132,7 @@ export const mockLocalStorage = () => {
     clear: vi.fn(),
   };
 
-  Object.defineProperty(window, 'localStorage', {
+  Object.defineProperty(globalThis, 'localStorage', {
     value: localStorageMock,
   });
 
@@ -132,7 +144,7 @@ export const mockLocalStorage = () => {
  */
 export const mockLocation = (url = 'http://localhost:47200') => {
   const locationMock = new URL(url);
-  Object.defineProperty(window, 'location', {
+  Object.defineProperty(globalThis, 'location', {
     value: locationMock,
     writable: true,
   });

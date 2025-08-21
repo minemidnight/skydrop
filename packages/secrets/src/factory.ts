@@ -4,9 +4,11 @@ import { SecretManagerOptions } from './types.js';
 /**
  * Create a SecretManager instance with environment-specific configuration
  */
-export function createSecretManager(options: SecretManagerOptions = {}): SecretManager {
-  const environment = process.env.NODE_ENV || 'development';
-  
+export function createSecretManager(
+  options: SecretManagerOptions = {}
+): SecretManager {
+  const environment = process.env.NODE_ENV ?? 'development';
+
   const defaultConfig = {
     vault: 'skydrop',
     environment: environment as 'development' | 'staging' | 'production',
@@ -23,7 +25,7 @@ export function createSecretManager(options: SecretManagerOptions = {}): SecretM
 
   return new SecretManager(
     config,
-    options.opPath || process.env.OP_CLI_PATH || 'op',
-    options.debug || process.env.DEBUG === 'true'
+    options.opPath ?? process.env.OP_CLI_PATH ?? 'op',
+    options.debug ?? process.env.DEBUG === 'true'
   );
 }

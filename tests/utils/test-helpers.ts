@@ -94,7 +94,7 @@ export class TestHelpers {
       await saveButton.click();
 
       // Wait for state change
-      await expect(saveButton).not.toHaveText(initialText || '');
+      await expect(saveButton).not.toHaveText(initialText ?? '');
       return true;
     }
     return false;

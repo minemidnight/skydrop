@@ -1,35 +1,38 @@
 {
   "name": "@skydrop/shared",
-  "version": "1.0.0",
   "description": "Shared utilities and constants for SkyDrop",
-  "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "exports": {
-    ".": "./dist/index.js",
-    "./domains": "./dist/domains.js"
-  },
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "lint": "eslint src --fix",
-    "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+  "version": "1.0.0",
+  "dependencies": {
+    "pino": "^9.9.0"
   },
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
-    "@types/node": "24.2.1",
-    "typescript": "5.9.2",
-    "eslint": "^9.33.0"
+    "@types/node": "24.3.0",
+    "eslint": "^9.33.0",
+    "typescript": "5.9.2"
   },
   "engines": {
     "node": ">=20.0.0"
   },
+  "exports": {
+    ".": "./dist/index.js",
+    "./domains": "./dist/domains.js"
+  },
   "keywords": [
-    "skydrop",
     "shared",
+    "skydrop",
     "utilities"
-  ]
+  ],
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "types": "dist/index.d.ts"
 }

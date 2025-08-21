@@ -39,8 +39,8 @@ function analyzeData(): AnalysisStats {
   // Country breakdown
   const countries: Record<string, number> = {};
   dropzones.forEach(dz => {
-    const country = dz.location.country || 'Unknown';
-    countries[country] = (countries[country] || 0) + 1;
+    const country = dz.location.country ?? 'Unknown';
+    countries[country] = (countries[country] ?? 0) + 1;
   });
 
   console.log('Dropzones by Country:');
@@ -54,8 +54,8 @@ function analyzeData(): AnalysisStats {
   const usDropzones = dropzones.filter(dz => dz.location.country === 'US');
   const states: Record<string, number> = {};
   usDropzones.forEach(dz => {
-    const state = dz.location.state || 'Unknown';
-    states[state] = (states[state] || 0) + 1;
+    const state = dz.location.state ?? 'Unknown';
+    states[state] = (states[state] ?? 0) + 1;
   });
 
   console.log('\nTop 10 US States by Dropzone Count:');

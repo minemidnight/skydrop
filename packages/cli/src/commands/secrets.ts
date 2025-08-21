@@ -1,8 +1,8 @@
-import { Command } from 'commander';
-import chalk from 'chalk';
+import { existsSync, writeFileSync } from 'fs';
+
 import { createSecretManager, type SecretValue } from '@skydrop/secrets';
-import { writeFileSync, existsSync } from 'fs';
-// import { join } from 'path'; // TODO: Remove if not needed
+import chalk from 'chalk';
+import { Command } from 'commander';
 
 export function createSecretsCommand(): Command {
   const command = new Command('secrets');
@@ -17,10 +17,15 @@ export function createSecretsCommand(): Command {
         const secretManager = createSecretManager({ debug: true });
         await secretManager.validateSetup();
         console.log(chalk.green('✅ 1Password CLI setup is valid'));
-      } catch (error: any) {
-        console.error(chalk.red('❌ 1Password CLI setup failed:'), error.message);
+      } catch (error: unknown) {
+        console.error(
+          chalk.red('❌ 1Password CLI setup failed:'),
+          (error as Error).message
+        );
         console.log(chalk.yellow('\nSetup instructions:'));
-        console.log('1. Install 1Password CLI: https://developer.1password.com/docs/cli/get-started/');
+        console.log(
+          '1. Install 1Password CLI: https://developer.1password.com/docs/cli/get-started/'
+        );
         console.log('2. Sign in: op signin');
         console.log('3. Create vault: op vault create skydrop');
         process.exit(1);
@@ -31,33 +36,52 @@ export function createSecretsCommand(): Command {
   command
     .command('env')
     .description('Generate environment file from 1Password secrets')
-    .option('-e, --environment <env>', 'Environment (development, staging, production)', 'development')
+    .option(
+      '-e, --environment <env>',
+      'Environment (development, staging, production)',
+      'development'
+    )
     .option('-o, --output <file>', 'Output file path', '.env')
     .option('--force', 'Overwrite existing file')
-    .action(async (options) => {
+    .action(async options => {
       try {
         if (existsSync(options.output) && !options.force) {
-          console.error(chalk.red(`❌ File ${options.output} already exists. Use --force to overwrite.`));
+          console.error(
+            chalk.red(
+              `❌ File ${options.output} already exists. Use --force to overwrite.`
+            )
+          );
           process.exit(1);
         }
 
         const secretManager = createSecretManager({
           config: { environment: options.environment },
-          debug: true
+          debug: true,
         });
 
-        console.log(chalk.blue(`🔍 Fetching secrets for environment: ${options.environment}`));
-        
+        console.log(
+          chalk.blue(
+            `🔍 Fetching secrets for environment: ${options.environment}`
+          )
+        );
+
         const envContent = await secretManager.generateEnvFile({
           environment: options.environment,
-          type: 'env'
+          type: 'env',
         });
 
         writeFileSync(options.output, envContent);
-        console.log(chalk.green(`✅ Environment file generated: ${options.output}`));
-        console.log(chalk.yellow('⚠️  Remember to add this file to .gitignore'));
-      } catch (error: any) {
-        console.error(chalk.red('❌ Failed to generate environment file:'), error.message);
+        console.log(
+          chalk.green(`✅ Environment file generated: ${options.output}`)
+        );
+        console.log(
+          chalk.yellow('⚠️  Remember to add this file to .gitignore')
+        );
+      } catch (error: unknown) {
+        console.error(
+          chalk.red('❌ Failed to generate environment file:'),
+          (error as Error).message
+        );
         process.exit(1);
       }
     });
@@ -72,22 +96,25 @@ export function createSecretsCommand(): Command {
       try {
         const secretManager = createSecretManager({
           config: { vault: options.vault },
-          debug: true
+          debug: true,
         });
 
         const secret = await secretManager.getSecret(name);
-        
+
         console.log(chalk.green(`✅ Secret found: ${secret.title}`));
         console.log(`Vault: ${secret.vault}`);
         console.log(`ID: ${secret.id}`);
-        
+
         if (options.show) {
           console.log(chalk.yellow('⚠️  Secret value:'), secret.value);
         } else {
           console.log(chalk.gray('Value: [hidden] (use --show to display)'));
         }
-      } catch (error: any) {
-        console.error(chalk.red('❌ Failed to get secret:'), error.message);
+      } catch (error: unknown) {
+        console.error(
+          chalk.red('❌ Failed to get secret:'),
+          (error as Error).message
+        );
         process.exit(1);
       }
     });
@@ -98,11 +125,11 @@ export function createSecretsCommand(): Command {
     .description('List secrets by tags')
     .option('-t, --tags <tags>', 'Tags in format key=value,key2=value2')
     .option('-v, --vault <vault>', 'Vault name', 'skydrop')
-    .action(async (options) => {
+    .action(async options => {
       try {
         const secretManager = createSecretManager({
           config: { vault: options.vault },
-          debug: true
+          debug: true,
         });
 
         let secrets;
@@ -124,8 +151,11 @@ export function createSecretsCommand(): Command {
         secrets.forEach((secret: SecretValue) => {
           console.log(`- ${secret.title} (${secret.id})`);
         });
-      } catch (error: any) {
-        console.error(chalk.red('❌ Failed to list secrets:'), error.message);
+      } catch (error: unknown) {
+        console.error(
+          chalk.red('❌ Failed to list secrets:'),
+          (error as Error).message
+        );
         process.exit(1);
       }
     });

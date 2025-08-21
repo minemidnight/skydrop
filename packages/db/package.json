@@ -1,0 +1,26 @@
+{
+  "name": "@skydrop/db",
+  "version": "1.0.0",
+  "dependencies": {
+    "@prisma/client": "^6.13.0"
+  },
+  "devDependencies": {
+    "@skydrop/eslint-config": "workspace:*",
+    "@skydrop/tsconfig": "workspace:*",
+    "@types/node": "24.3.0",
+    "eslint": "^9.33.0",
+    "prisma": "^6.13.0",
+    "typescript": "5.9.2"
+  },
+  "main": "dist/src/index.js",
+  "private": true,
+  "scripts": {
+    "build": "prisma generate && tsc",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio",
+    "lint": "eslint . --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "types": "dist/src/index.d.ts"
+}

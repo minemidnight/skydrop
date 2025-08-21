@@ -10,14 +10,16 @@ This directory contains test data and fixtures used across different test types.
 ## Usage
 
 Test fixtures provide consistent test data that can be used across:
+
 - Unit tests
-- Integration tests  
+- Integration tests
 - E2E tests
 - Development seeding
 
 ## Adding New Fixtures
 
 When adding new fixture files:
+
 1. Use descriptive names that indicate the data type
 2. Keep data realistic but anonymized
 3. Include both valid and edge case data

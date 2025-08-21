@@ -1,0 +1,18 @@
+model DropzoneSubmission {
+  id             String           @id @default(cuid())
+  dropzoneId     String?
+  payload        Json
+  submitterName  String?
+  submitterEmail String?
+  message        String?
+  status         SubmissionStatus @default(PENDING)
+  decisionNote   String?
+  decidedAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  dropzone Dropzone? @relation(fields: [dropzoneId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([createdAt])
+}

@@ -1,0 +1,58 @@
+model ApiKey {
+  id        String    @id @default(cuid())
+  name      String
+  keyHash   String    @unique
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([isActive])
+}
+
+model PartnerApiKey {
+  id           String   @id @default(cuid())
+  partnerId    String
+  keyHash      String   @unique
+  isActive     Boolean  @default(true)
+  permissions  Json?
+  rateLimit    Int      @default(1000) // requests per hour
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  usageLogs ApiKeyUsageLog[]
+  rateLimits ApiKeyRateLimit[]
+
+  @@index([partnerId])
+  @@index([isActive])
+}
+
+model ApiKeyUsageLog {
+  id        String   @id @default(cuid())
+  apiKeyId  String
+  endpoint  String
+  method    String
+  statusCode Int
+  responseTime Int // in milliseconds
+  createdAt DateTime @default(now())
+
+  apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@index([apiKeyId])
+  @@index([createdAt])
+  @@index([endpoint])
+}
+
+model ApiKeyRateLimit {
+  id              String   @id @default(cuid())
+  apiKeyId        String
+  windowStart     DateTime
+  requestCount    Int      @default(0)
+  windowDuration  Int      @default(3600) // 1 hour in seconds
+  createdAt       DateTime @default(now())
+
+  apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@unique([apiKeyId, windowStart])
+  @@index([apiKeyId])
+  @@index([windowStart])
+}

@@ -79,7 +79,7 @@ function cleanWebsiteUrl(url: string | null): string | null {
 }
 
 function parseCoordinate(coord: string | null): number | null {
-  if (!coord || typeof coord !== 'string') return null;
+  if (!coord ?? typeof coord !== 'string') return null;
 
   // Handle degree/minute/second format like "6°32'06\"N"
   if (coord.includes('°')) {
@@ -88,7 +88,7 @@ function parseCoordinate(coord: string | null): number | null {
       const [, degrees, minutes, seconds, direction] = match;
       let decimal =
         parseInt(degrees) + parseInt(minutes) / 60 + parseInt(seconds) / 3600;
-      if (direction === 'S' || direction === 'W') {
+      if (direction === 'S' ?? direction === 'W') {
         decimal = -decimal;
       }
       return decimal;
@@ -130,13 +130,13 @@ function processDropzones(): ProcessedData {
         state: extractFieldValue(fields, 'PhysicalState'),
         country: extractFieldValue(fields, 'PhysicalCountry'),
         latitude: latitude
-          ? String(parseCoordinate(latitude) || latitude)
+          ? String(parseCoordinate(latitude) ?? latitude)
           : null,
         longitude: longitude
-          ? String(parseCoordinate(longitude) || longitude)
+          ? String(parseCoordinate(longitude) ?? longitude)
           : null,
       },
-      logo: extractFieldValue(fields, 'Logo') || null,
+      logo: extractFieldValue(fields, 'Logo') ?? null,
       datePublished: dz.datePublished,
     };
   });

@@ -1,13 +1,12 @@
 {
   "name": "@skydrop/tsconfig",
-  "version": "1.0.0",
   "description": "Shared TypeScript configurations for SkyDrop",
-  "main": "index.js",
+  "version": "1.0.0",
   "files": [
     "base.json",
-    "nextjs.json",
     "node.json"
   ],
+  "main": "index.js",
   "scripts": {
     "build": "echo 'No build needed for TypeScript config'"
   }

@@ -5,22 +5,23 @@
  * Single pane of glass for managing the entire infrastructure
  */
 
-import { program } from 'commander';
-import chalk from 'chalk';
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
+import chalk from 'chalk';
+import { program } from 'commander';
+
 // Import commands
-import { setupCommand } from './commands/setup.js';
-import { statusCommand } from './commands/status.js';
 import { clusterCommand } from './commands/cluster.js';
 import { deployCommand } from './commands/deploy.js';
-import { logsCommand } from './commands/logs.js';
 import { docsCommand } from './commands/docs.js';
-import { tokenCommand } from './commands/token.js';
+import { logsCommand } from './commands/logs.js';
 import { resetCommand } from './commands/reset.js';
 import { createSecretsCommand } from './commands/secrets.js';
+import { setupCommand } from './commands/setup.js';
+import { statusCommand } from './commands/status.js';
+import { tokenCommand } from './commands/token.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

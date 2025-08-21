@@ -1,3 +1,0 @@
-// Main Prisma schema entry point
-// Multi-file schema setup - additional models are in schema/ directory
-// Note: datasource and generator are defined in schema/base.prisma to avoid duplication

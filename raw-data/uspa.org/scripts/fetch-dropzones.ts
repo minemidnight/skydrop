@@ -153,7 +153,7 @@ async function fetchPage(pageIndex: number): Promise<USPAResponse | null> {
     }
 
     const data: USPAResponse = await response.json();
-    console.log(`Page ${pageIndex}: ${data.results?.length || 0} results`);
+    console.log(`Page ${pageIndex}: ${data.results?.length ?? 0} results`);
 
     return data;
   } catch (error) {

@@ -1,18 +1,19 @@
 {
   "name": "@skydrop/types",
-  "version": "1.0.0",
   "description": "Shared TypeScript types for SkyDrop",
-  "type": "module",
+  "version": "1.0.0",
+  "devDependencies": {
+    "@skydrop/eslint-config": "workspace:*",
+    "@skydrop/tsconfig": "workspace:*",
+    "@types/node": "24.3.0",
+    "typescript": "5.9.2"
+  },
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit"
   },
-  "devDependencies": {
-    "@skydrop/tsconfig": "workspace:*",
-    "@types/node": "24.2.1",
-    "typescript": "5.9.2"
-  }
+  "type": "module",
+  "types": "dist/index.d.ts"
 }

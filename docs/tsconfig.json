@@ -1,21 +1,17 @@
 {
-  "extends": "@skydrop/tsconfig/nextjs.json",
+  "extends": "@skydrop/tsconfig/base.json",
   "compilerOptions": {
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ]
+    "outDir": "dist",
+    "rootDir": ".",
+    "noEmit": true,
+    // Add VitePress specific types for better editor support
+    "types": ["vitepress/client"]
   },
   "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts"
+    // Include the VitePress configuration directory
+    ".vitepress/**/*.ts",
+    // Include any other TS files you might add in the docs
+    "**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    ".next",
-    "out"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

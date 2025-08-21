@@ -1,4 +1,5 @@
 packages:
+  - apps/*
   - packages/*
   - infrastructure
   - docs
@@ -6,8 +7,10 @@ packages:
 onlyBuiltDependencies:
   - "@prisma/client"
   - "@prisma/engines"
-  - "@vercel/speed-insights"
+  - "@tailwindcss/oxide"
   - esbuild
   - prisma
+  - protobufjs
   - sharp
   - swc
+  - unrs-resolver

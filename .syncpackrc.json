@@ -30,7 +30,7 @@
     {
       "label": "Use exact versions for build tools",
       "packages": ["**"],
-      "dependencies": ["turbo", "next", "typescript"],
+      "dependencies": ["turbo", "typescript"],
       "dependencyTypes": ["dev", "prod"],
       "range": ""
     }

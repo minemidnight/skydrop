@@ -1,95 +1,93 @@
-import { Command } from 'commander';
 import chalk from 'chalk';
+import { Command } from 'commander';
 import { execa } from 'execa';
 import inquirer from 'inquirer';
 
 interface LogsOptions {
   follow?: boolean;
-  tail?: number;
+  tail?: string;
   component?: string;
   all?: boolean;
 }
 
-export function logsCommand(program: Command) {
-  program
-    .command('logs')
-    .description('📄 View application logs')
-    .option('-f, --follow', 'Follow log output (stream)')
-    .option('-t, --tail <number>', 'Number of lines to show from end', '50')
-    .option('-c, --component <name>', 'Show logs for specific component')
-    .option('-a, --all', 'Show logs from all namespaces')
-    .action(async (options: LogsOptions) => {
-      try {
-        console.log(chalk.blue.bold('\n📄 Application Logs\n'));
+function getK8sLabelName(componentName: string): string {
+  // Map component names to their Kubernetes label names
+  const labelMap: Record<string, string> = {
+    postgres: 'postgresql',
+    'skydrop-app': 'skydrop-app',
+    traefik: 'traefik',
+  };
 
-        await showLogs(options);
-      } catch (error) {
-        console.error(
-          chalk.red('❌ Failed to get logs:'),
-          (error as Error).message
-        );
-        console.log(
-          chalk.yellow('💡 Make sure cluster is running: skydrop status')
-        );
-        process.exit(1);
-      }
-    });
+  return labelMap[componentName] ?? componentName;
 }
 
-async function showLogs(options: LogsOptions): Promise<void> {
-  // Check if cluster is accessible
+function formatLogLine(line: string): string {
+  // Add color coding based on log level
+  if (line.includes('ERROR') || line.includes('error')) {
+    return chalk.red(line);
+  } else if (line.includes('WARN') || line.includes('warn')) {
+    return chalk.yellow(line);
+  } else if (line.includes('INFO') || line.includes('info')) {
+    return chalk.cyan(line);
+  } else if (line.includes('DEBUG') || line.includes('debug')) {
+    return chalk.gray(line);
+  }
+
+  // Default formatting
+  return line;
+}
+
+async function showComponentLogs(
+  component: string,
+  options: LogsOptions
+): Promise<void> {
   try {
-    await execa('kubectl', ['cluster-info'], { stdio: 'pipe' });
-  } catch {
-    throw new Error(
-      'Cluster is not accessible. Run "skydrop cluster start" first.'
-    );
-  }
+    // Extract namespace if present
+    const namespaceMatch = component.match(/\((.+)\)$/);
+    const namespace = namespaceMatch?.[1] ?? 'skydrop';
+    const componentName = namespaceMatch
+      ? component.replace(/\s*\(.+\)$/, '')
+      : component;
 
-  if (options.component) {
-    await showComponentLogs(options.component, options);
-    return;
-  }
+    const logArgs = [
+      'logs',
+      '-n',
+      namespace,
+      '-l',
+      `app.kubernetes.io/name=${getK8sLabelName(componentName)}`,
+      '--tail',
+      options.tail ?? '50',
+    ];
 
-  // Interactive component selection
-  const components = await getAvailableComponents(options.all || false);
-
-  if (components.length === 0) {
-    console.log(chalk.yellow('⚠️  No components found'));
-    console.log(chalk.gray('Run "skydrop deploy" to deploy applications'));
-    return;
-  }
-
-  let selectedComponent: string;
-
-  if (components.length === 1) {
-    const firstComponent = components[0];
-    if (!firstComponent) {
-      console.error(chalk.red('❌ No valid component found'));
-      return;
+    if (options.follow) {
+      logArgs.push('-f');
     }
-    selectedComponent = firstComponent;
-    console.log(chalk.cyan(`📝 Showing logs for: ${selectedComponent}`));
-  } else {
-    const { component } = await inquirer.prompt([
-      {
-        type: 'list',
-        name: 'component',
-        message: 'Select component to view logs:',
-        choices: [
-          { name: '🔄 All components', value: 'all' },
-          ...components.map(comp => ({ name: `📦 ${comp}`, value: comp })),
-        ],
-      },
-    ]);
 
-    selectedComponent = component;
-  }
+    // Stream logs to console
+    const logProcess = execa('kubectl', logArgs);
 
-  if (selectedComponent === 'all') {
-    await showAllLogs(components, options);
-  } else {
-    await showComponentLogs(selectedComponent, options);
+    if (logProcess.stdout) {
+      logProcess.stdout.on('data', data => {
+        const lines = data.toString().split('\n');
+        for (const line of lines) {
+          if (line.trim()) {
+            console.log(formatLogLine(line));
+          }
+        }
+      });
+    }
+
+    if (logProcess.stderr) {
+      logProcess.stderr.on('data', data => {
+        console.error(chalk.red(data.toString()));
+      });
+    }
+
+    await logProcess;
+  } catch (error) {
+    throw new Error(
+      `Failed to get logs for ${component}: ${(error as Error).message}`
+    );
   }
 }
 
@@ -146,80 +144,11 @@ async function getAvailableComponents(
   }
 }
 
-async function showComponentLogs(
-  component: string,
-  options: LogsOptions
-): Promise<void> {
-  try {
-    // Extract namespace if present
-    const namespaceMatch = component.match(/\((.+)\)$/);
-    const namespace = (namespaceMatch && namespaceMatch[1]) ? namespaceMatch[1] : 'skydrop';
-    const componentName = namespaceMatch
-      ? component.replace(/\s*\(.+\)$/, '')
-      : component;
-
-    console.log(
-      chalk.cyan(`📝 Logs for ${componentName} in namespace ${namespace}:`)
-    );
-    console.log(chalk.gray('─'.repeat(60)));
-
-    const logArgs = [
-      'logs',
-      '-n',
-      namespace,
-      '-l',
-      `app.kubernetes.io/name=${getK8sLabelName(componentName)}`,
-      '--tail',
-      (options.tail?.toString() ?? '50'),
-    ];
-
-    if (options.follow) {
-      logArgs.push('-f');
-      console.log(
-        chalk.yellow('👀 Following logs (press Ctrl+C to stop)...\n')
-      );
-    }
-
-    // Stream logs to console
-    const logProcess = execa('kubectl', logArgs);
-
-    if (logProcess.stdout) {
-      logProcess.stdout.on('data', data => {
-        const lines = data.toString().split('\n');
-        for (const line of lines) {
-          if (line.trim()) {
-            console.log(formatLogLine(line, componentName));
-          }
-        }
-      });
-    }
-
-    if (logProcess.stderr) {
-      logProcess.stderr.on('data', data => {
-        console.error(chalk.red(data.toString()));
-      });
-    }
-
-    await logProcess;
-  } catch (error) {
-    throw new Error(
-      `Failed to get logs for ${component}: ${(error as Error).message}`
-    );
-  }
-}
-
 async function showAllLogs(
   components: string[],
   options: LogsOptions
 ): Promise<void> {
-  console.log(chalk.cyan('📝 Showing logs from all components:'));
-  console.log(chalk.gray('─'.repeat(60)));
-
   if (options.follow) {
-    console.log(
-      chalk.yellow('👀 Following all logs (press Ctrl+C to stop)...\n')
-    );
-
     // Use kubectl to follow all logs
     const logProcess = execa('kubectl', [
       'logs',
@@ -228,7 +157,7 @@ async function showAllLogs(
       '--all-containers=true',
       '--follow',
       '--tail',
-      options.tail?.toString() || '50',
+      options.tail ?? '50',
       '--selector',
       'app.kubernetes.io/part-of=skydrop',
     ]);
@@ -238,7 +167,7 @@ async function showAllLogs(
         const lines = data.toString().split('\n');
         for (const line of lines) {
           if (line.trim()) {
-            console.log(formatLogLine(line, 'all'));
+            console.log(formatLogLine(line));
           }
         }
       });
@@ -249,38 +178,80 @@ async function showAllLogs(
     // Show recent logs from each component
     for (const component of components) {
       try {
-        console.log(chalk.blue(`\n📦 ${component}:`));
         await showComponentLogs(component, { ...options, follow: false });
-      } catch (error) {
-        console.log(chalk.red(`❌ Failed to get logs for ${component}`));
+      } catch {
+        // Error is handled in showComponentLogs
       }
     }
   }
 }
 
-function getK8sLabelName(componentName: string): string {
-  // Map component names to their Kubernetes label names
-  const labelMap: Record<string, string> = {
-    postgres: 'postgresql',
-    'skydrop-app': 'skydrop-app',
-    traefik: 'traefik',
-  };
-
-  return labelMap[componentName] || componentName;
-}
-
-function formatLogLine(line: string, _component: string): string {
-  // Add color coding based on log level
-  if (line.includes('ERROR') || line.includes('error')) {
-    return chalk.red(line);
-  } else if (line.includes('WARN') || line.includes('warn')) {
-    return chalk.yellow(line);
-  } else if (line.includes('INFO') || line.includes('info')) {
-    return chalk.cyan(line);
-  } else if (line.includes('DEBUG') || line.includes('debug')) {
-    return chalk.gray(line);
+async function showLogs(options: LogsOptions): Promise<void> {
+  // Check if cluster is accessible
+  try {
+    await execa('kubectl', ['cluster-info'], { stdio: 'pipe' });
+  } catch {
+    throw new Error(
+      'Cluster is not accessible. Run "skydrop cluster start" first.'
+    );
   }
 
-  // Default formatting
-  return line;
+  if (options.component) {
+    await showComponentLogs(options.component, options);
+    return;
+  }
+
+  // Interactive component selection
+  const components = await getAvailableComponents(options.all ?? false);
+
+  if (components.length === 0) {
+    return;
+  }
+
+  let selectedComponent: string;
+
+  if (components.length === 1) {
+    const firstComponent = components[0];
+    if (!firstComponent) {
+      return;
+    }
+    selectedComponent = firstComponent;
+  } else {
+    const { component } = await inquirer.prompt([
+      {
+        type: 'list',
+        name: 'component',
+        message: 'Select component to view logs:',
+        choices: [
+          { name: '🔄 All components', value: 'all' },
+          ...components.map(comp => ({ name: `📦 ${comp}`, value: comp })),
+        ],
+      },
+    ]);
+
+    selectedComponent = component;
+  }
+
+  if (selectedComponent === 'all') {
+    await showAllLogs(components, options);
+  } else {
+    await showComponentLogs(selectedComponent, options);
+  }
+}
+
+export function logsCommand(program: Command) {
+  program
+    .command('logs')
+    .description('📄 View application logs')
+    .option('-f, --follow', 'Follow log output (stream)')
+    .option('-t, --tail <string>', 'Number of lines to show from end', '50')
+    .option('-c, --component <name>', 'Show logs for specific component')
+    .option('-a, --all', 'Show logs from all namespaces')
+    .action(async (options: LogsOptions) => {
+      try {
+        await showLogs(options);
+      } catch {
+        process.exit(1);
+      }
+    });
 }

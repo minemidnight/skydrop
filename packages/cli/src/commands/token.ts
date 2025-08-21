@@ -1,55 +1,12 @@
 import { Command } from 'commander';
-import chalk from 'chalk';
-import ora from 'ora';
 import { execa } from 'execa';
+import ora from 'ora';
+
+import logger from '../lib/logger';
 
 interface TokenOptions {
   copy?: boolean;
   ttl?: string;
-}
-
-export function tokenCommand(program: Command) {
-  program
-    .command('token')
-    .alias('get-token')
-    .description('🔑 Get Headlamp access token')
-    .option('-c, --copy', 'Copy token to clipboard')
-    .option('--ttl <duration>', 'Token time-to-live (default: 24h)', '24h')
-    .action(async (options: TokenOptions) => {
-      const spinner = ora();
-
-      try {
-        console.log(chalk.blue.bold('\n🔑 Headlamp Access Token\n'));
-
-        // Check if cluster is running
-        await checkCluster(spinner);
-
-        // Get or create service account and token
-        const token = await getAccessToken(spinner, options);
-
-        // Display token information
-        displayTokenInfo(token, options);
-
-        // Copy to clipboard if requested
-        if (options.copy) {
-          await copyToClipboard(token, spinner);
-        }
-      } catch (error) {
-        spinner.fail();
-        console.error(
-          chalk.red.bold('\n❌ Failed to get token:'),
-          (error as Error).message
-        );
-
-        console.log(chalk.yellow('\n🔧 Troubleshooting:'));
-        console.log(
-          chalk.gray('  • Ensure cluster is running: skydrop status')
-        );
-        console.log(chalk.gray('  • Check cluster access: kubectl get nodes'));
-
-        process.exit(1);
-      }
-    });
 }
 
 async function checkCluster(spinner: ReturnType<typeof ora>): Promise<void> {
@@ -58,7 +15,7 @@ async function checkCluster(spinner: ReturnType<typeof ora>): Promise<void> {
   try {
     await execa('kubectl', ['cluster-info'], { stdio: 'pipe' });
     spinner.succeed('Cluster is accessible');
-  } catch (error) {
+  } catch {
     spinner.fail('Cluster is not accessible');
     throw new Error(
       'Cluster is not running or not accessible. Run "skydrop setup" first.'
@@ -72,7 +29,6 @@ async function getAccessToken(
 ): Promise<string> {
   const serviceAccountName = 'headlamp-admin';
   const namespace = 'kube-system';
-  // const secretName = `${serviceAccountName}-token`; // TODO: Remove if not needed
 
   spinner.start('Creating service account...');
 
@@ -147,7 +103,7 @@ async function getAccessToken(
         '-n',
         namespace,
         '--duration',
-        options.ttl || '24h',
+        options.ttl ?? '24h',
       ],
       { stdio: 'pipe' }
     );
@@ -169,38 +125,32 @@ async function getAccessToken(
 function displayTokenInfo(token: string, options: TokenOptions): void {
   const truncatedToken = `${token.substring(0, 20)}...${token.substring(token.length - 20)}`;
 
-  console.log(chalk.cyan('📋 Token Information:\n'));
-  console.log(chalk.gray(`Preview: ${truncatedToken}`));
-  console.log(chalk.gray(`Length:  ${token.length} characters`));
-  console.log(chalk.gray(`TTL:     ${options.ttl || '24h'}`));
+  logger.info('📋 Token Information:\n');
+  logger.info(`Preview: ${truncatedToken}`);
+  logger.info(`Length:  ${token.length} characters`);
+  logger.info(`TTL:     ${options.ttl ?? '24h'}`);
 
-  console.log(chalk.yellow('\n🔐 Full Token:\n'));
-  console.log(chalk.green(token));
+  logger.info('\n🔐 Full Token:\n');
+  logger.info(token);
 
-  console.log(chalk.cyan('\n💡 Usage Instructions:\n'));
-  console.log('1. Install Headlamp locally:');
-  console.log(chalk.gray('   • macOS: brew install --cask headlamp'));
-  console.log(chalk.gray('   • Download: https://headlamp.dev/'));
+  logger.info('\n💡 Usage Instructions:\n');
+  logger.info('1. Install Headlamp locally:');
+  logger.info('   • macOS: brew install --cask headlamp');
+  logger.info('   • Download: https://headlamp.dev/');
 
-  console.log('\n2. Launch Headlamp and choose "Cluster"');
-  console.log('\n3. Enter cluster details:');
-  console.log(chalk.gray('   • Name: SkyDrop Local'));
-  console.log(chalk.gray('   • Server: https://localhost:6443'));
-  console.log(chalk.gray('   • Token: (paste the token above)'));
-  console.log(chalk.gray('   • Skip TLS verification: Yes (for local)'));
+  logger.info('\n2. Launch Headlamp and choose "Cluster"');
+  logger.info('\n3. Enter cluster details:');
+  logger.info('   • Name: SkyDrop Local');
+  logger.info('   • Server: https://localhost:6443');
+  logger.info('   • Token: (paste the token above)');
+  logger.info('   • Skip TLS verification: Yes (for local)');
 
-  console.log(
-    chalk.green("\n✅ You'll have full cluster access in Headlamp!\n")
-  );
+  logger.info("\n✅ You'll have full cluster access in Headlamp!\n");
 
-  console.log(chalk.yellow('⚠️  Security Note:'));
-  console.log(
-    chalk.gray('This token has cluster-admin privileges. Keep it secure!')
-  );
-  console.log(
-    chalk.gray(
-      'Token expires in ' + (options.ttl || '24h') + ' - regenerate as needed.'
-    )
+  logger.warn('⚠️  Security Note:');
+  logger.warn('This token has cluster-admin privileges. Keep it secure!');
+  logger.info(
+    `Token expires in ${options.ttl ?? '24h'} - regenerate as needed.`
   );
 }
 
@@ -233,10 +183,43 @@ async function copyToClipboard(
     }
 
     spinner.succeed('Token copied to clipboard');
-  } catch (error) {
+  } catch {
     spinner.warn('Could not copy to clipboard');
-    console.log(
-      chalk.yellow('\n💡 Please copy the token manually from above\n')
-    );
+    logger.warn('\n💡 Please copy the token manually from above\n');
   }
+}
+
+export function createTokenCommand(): Command {
+  return new Command('token')
+    .description('Get service account token for Headlamp cluster access')
+    .option('-c, --copy', 'Copy token to clipboard')
+    .option('-t, --ttl <duration>', 'Token time-to-live (default: 24h)', '24h')
+    .action(async (options: TokenOptions) => {
+      const spinner = ora();
+
+      try {
+        logger.info('\n🔑 Headlamp Access Token\n');
+
+        // Check if cluster is running
+        await checkCluster(spinner);
+
+        // Get or create service account and token
+        const token = await getAccessToken(spinner, options);
+
+        // Display token information
+        displayTokenInfo(token, options);
+
+        // Copy to clipboard if requested
+        if (options.copy) {
+          await copyToClipboard(token, spinner);
+        }
+      } catch {
+        spinner.fail();
+        logger.error('\n❌ Failed to get token');
+        logger.info('\n🔧 Troubleshooting:');
+        logger.info('  • Ensure cluster is running: skydrop status');
+        logger.info('  • Check cluster access: kubectl get nodes');
+        process.exit(1);
+      }
+    });
 }

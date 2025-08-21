@@ -1,0 +1,71 @@
+// Core enums for the schema
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuditAction {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  USER_ROLE_CHANGED
+  USER_ACTIVATED
+  USER_DEACTIVATED
+  REVIEW_APPROVED
+  REVIEW_REJECTED
+  SUBMISSION_APPROVED
+  SUBMISSION_REJECTED
+  API_KEY_CREATED
+  API_KEY_UPDATED
+  API_KEY_DELETED
+  SYSTEM_SETTINGS_CHANGED
+  DROPZONE_CREATED
+  DROPZONE_UPDATED
+  DROPZONE_DELETED
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+}
+
+// Subscription and billing enums
+enum SubscriptionStatus {
+  ACTIVE
+  INACTIVE
+  CANCELLED
+  PAST_DUE
+}
+
+enum SubscriptionPlan {
+  FREE
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum DropzoneListingPlan {
+  FREE
+  BASIC
+  PREMIUM
+  ENTERPRISE
+}
+
+enum ListingStatus {
+  ACTIVE
+  INACTIVE
+  EXPIRED
+}

@@ -40,7 +40,7 @@ async function build() {
     if (existsSync(cliPath)) {
       const cliContent = readFileSync(cliPath, 'utf8');
       if (!cliContent.startsWith('#!/usr/bin/env node')) {
-        writeFileSync(cliPath, '#!/usr/bin/env node\n' + cliContent);
+        writeFileSync(cliPath, `#!/usr/bin/env node\n${cliContent}`);
       }
       execSync(`chmod +x ${cliPath}`);
     }
@@ -55,7 +55,7 @@ async function build() {
 }
 
 // Run build if this script is executed directly
-if (process.argv[1] && process.argv[1].endsWith('build.ts')) {
+if (process.argv[1]?.endsWith('build.ts')) {
   build();
 }
 

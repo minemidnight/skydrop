@@ -1,0 +1,14 @@
+model SavedDropzone {
+  id         String   @id @default(cuid())
+  sessionId  String?
+  userId     String?
+  dropzoneId String
+  createdAt  DateTime @default(now())
+
+  session  Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, dropzoneId])
+  @@unique([userId, dropzoneId])
+}

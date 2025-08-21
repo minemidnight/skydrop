@@ -1,7 +1,10 @@
-import { Command } from 'commander';
-import chalk from 'chalk';
-import { execa } from 'execa';
 import { existsSync } from 'fs';
+
+import chalk from 'chalk';
+import { Command } from 'commander';
+import { execa } from 'execa';
+
+import logger from '../lib/logger';
 
 interface StatusResult {
   component: string;
@@ -10,61 +13,32 @@ interface StatusResult {
   details?: string[];
 }
 
-export function statusCommand(program: Command) {
-  program
-    .command('status')
-    .alias('health')
-    .description('🔍 Check infrastructure health')
-    .option('-v, --verbose', 'Show detailed information')
-    .option('-j, --json', 'Output in JSON format')
-    .action(async options => {
-      try {
-        const results = await performHealthCheck(options.verbose);
-
-        if (options.json) {
-          console.log(JSON.stringify(results, null, 2));
-          return;
-        }
-
-        displayResults(results);
-        displaySummary(results);
-      } catch (error) {
-        console.error(
-          chalk.red('❌ Status check failed:'),
-          (error as Error).message
-        );
-        process.exit(1);
-      }
-    });
+function getStatusIcon(status: StatusResult['status']): string {
+  switch (status) {
+    case 'healthy':
+      return '✅';
+    case 'warning':
+      return '⚠️';
+    case 'error':
+      return '❌';
+    default:
+      return '❓';
+  }
 }
 
-async function performHealthCheck(_verbose: boolean): Promise<StatusResult[]> {
-  const results: StatusResult[] = [];
-
-  console.log(chalk.blue.bold('\n🔍 SkyDrop Infrastructure Status\n'));
-
-  // Check prerequisites
-  results.push(await checkPrerequisites());
-
-  // Check cluster
-  results.push(await checkCluster());
-
-  // Check certificates
-  results.push(await checkCertificates());
-
-  // Check hosts file
-  results.push(await checkHostsFile());
-
-  // Check applications (only if cluster exists)
-  const clusterHealthy =
-    results.find(r => r.component === 'k3d Cluster')?.status === 'healthy';
-  if (clusterHealthy) {
-    results.push(...(await checkApplications()));
-    results.push(await checkIngress());
-    results.push(await checkStorage());
+function getStatusColor(
+  status: StatusResult['status']
+): (text: string) => string {
+  switch (status) {
+    case 'healthy':
+      return chalk.green;
+    case 'warning':
+      return chalk.yellow;
+    case 'error':
+      return chalk.red;
+    default:
+      return chalk.gray;
   }
-
-  return results;
 }
 
 async function checkPrerequisites(): Promise<StatusResult> {
@@ -122,7 +96,7 @@ async function checkCluster(): Promise<StatusResult> {
         status: 'healthy',
         message: `${readyNodes.length} nodes ready`,
         details: nodes.map(
-          node => `  ${node.split(/\\s+/).slice(0, 2).join(' ')}`
+          node => `  ${node.split(/\s+/).slice(0, 2).join(' ')}`
         ),
       };
     } else {
@@ -162,7 +136,7 @@ async function checkCertificates(): Promise<StatusResult> {
     );
 
     const expiryMatch = stdout.match(/notAfter=(.+)/);
-    if (expiryMatch && expiryMatch[1]) {
+    if (expiryMatch?.[1]) {
       const expiryDate = new Date(expiryMatch[1]);
       const daysUntilExpiry = Math.ceil(
         (expiryDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
@@ -353,7 +327,7 @@ async function checkStorage(): Promise<StatusResult> {
       { stdio: 'pipe' }
     );
 
-    const lines = stdout.trim().split('\\n').slice(1);
+    const lines = stdout.trim().split('\n').slice(1);
     const boundPVCs = lines.filter(line => line.includes('Bound'));
 
     if (lines.length === 0) {
@@ -386,84 +360,101 @@ async function checkStorage(): Promise<StatusResult> {
   }
 }
 
-function displayResults(results: StatusResult[]): void {
-  console.log(chalk.cyan('📊 Component Status:\\n'));
+async function performHealthCheck(): Promise<StatusResult[]> {
+  const results: StatusResult[] = [];
 
+  // Check prerequisites
+  results.push(await checkPrerequisites());
+
+  // Check cluster
+  results.push(await checkCluster());
+
+  // Check certificates
+  results.push(await checkCertificates());
+
+  // Check hosts file
+  results.push(await checkHostsFile());
+
+  // Check applications (only if cluster exists)
+  const clusterHealthy =
+    results.find(r => r.component === 'k3d Cluster')?.status === 'healthy';
+  if (clusterHealthy) {
+    results.push(...(await checkApplications()));
+    results.push(await checkIngress());
+    results.push(await checkStorage());
+  }
+
+  return results;
+}
+
+function displayResults(results: StatusResult[]): void {
   for (const result of results) {
     const icon = getStatusIcon(result.status);
     const color = getStatusColor(result.status);
 
-    console.log(
+    logger.info(
       color(`${icon} ${result.component.padEnd(20)} ${result.message}`)
     );
 
     if (result.details) {
       result.details.forEach(detail => {
-        console.log(chalk.gray(`   ${detail}`));
+        logger.info(chalk.gray(`   ${detail}`));
       });
     }
   }
-  console.log();
 }
 
 function displaySummary(results: StatusResult[]): void {
-  const healthy = results.filter(r => r.status === 'healthy').length;
   const warning = results.filter(r => r.status === 'warning').length;
   const error = results.filter(r => r.status === 'error').length;
   const total = results.length;
 
-  console.log(chalk.cyan('📈 Summary:'));
-  console.log(chalk.green(`  ✅ Healthy: ${healthy}/${total}`));
-
   if (warning > 0) {
-    console.log(chalk.yellow(`  ⚠️  Warnings: ${warning}/${total}`));
+    logger.warn(`  ⚠️  Warnings: ${warning}/${total}`);
   }
 
   if (error > 0) {
-    console.log(chalk.red(`  ❌ Errors: ${error}/${total}`));
+    logger.error(`  ❌ Errors: ${error}/${total}`);
   }
-
-  console.log();
 
   if (error === 0 && warning === 0) {
-    console.log(chalk.green.bold('🎉 All systems operational!\\n'));
-    console.log(chalk.cyan('🌐 Access your applications:'));
-    console.log(chalk.blue('  • App:     https://app.local.skydrop.zone'));
-    console.log(chalk.blue('  • Admin:   https://admin.local.skydrop.zone'));
-    console.log(chalk.blue('  • Traefik: https://traefik.local.skydrop.zone'));
-    console.log(chalk.gray('\\n💡 Get Headlamp token: skydrop token\\n'));
+    logger.info('🎉 All systems operational!');
+    logger.info('🌐 Access your applications:');
+    logger.info('  • App:     https://app.local.skydrop.zone');
+    logger.info('  • Admin:   https://admin.local.skydrop.zone');
+    logger.info('  • Traefik: https://traefik.local.skydrop.zone');
+    logger.info('💡 Get Headlamp token: skydrop token');
   } else if (error === 0) {
-    console.log(chalk.yellow.bold('⚠️  System partially operational\\n'));
-    console.log(chalk.yellow('Some components need attention.'));
+    logger.warn('⚠️  System partially operational');
+    logger.warn('Some components need attention.');
   } else {
-    console.log(chalk.red.bold('❌ System has critical issues\\n'));
-    console.log(chalk.red('Run setup to fix issues:'));
-    console.log(chalk.gray('  skydrop setup    # Complete setup'));
+    logger.error('❌ System has critical issues');
+    logger.error('Run setup to fix issues:');
+    logger.info('  skydrop setup    # Complete setup');
   }
 }
 
-function getStatusIcon(status: string): string {
-  switch (status) {
-    case 'healthy':
-      return '✅';
-    case 'warning':
-      return '⚠️';
-    case 'error':
-      return '❌';
-    default:
-      return '❓';
-  }
-}
+export function statusCommand(program: Command) {
+  program
+    .command('status')
+    .alias('health')
+    .description('🔍 Check infrastructure health')
+    .option('-v, --verbose', 'Show detailed information')
+    .option('-j, --json', 'Output in JSON format')
+    .action(async options => {
+      try {
+        const results = await performHealthCheck();
 
-function getStatusColor(status: string) {
-  switch (status) {
-    case 'healthy':
-      return chalk.green;
-    case 'warning':
-      return chalk.yellow;
-    case 'error':
-      return chalk.red;
-    default:
-      return chalk.gray;
-  }
+        if (options.json) {
+          logger.info(JSON.stringify(results, null, 2));
+          return;
+        }
+
+        displayResults(results);
+        displaySummary(results);
+      } catch (error) {
+        logger.error(`❌ Status check failed: ${(error as Error).message}`);
+        process.exit(1);
+      }
+    });
 }

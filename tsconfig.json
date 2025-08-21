@@ -1,20 +1,19 @@
 {
   "files": [],
   "references": [
-    {
-      "path": "./packages/types"
-    },
-    {
-      "path": "./packages/utils"
-    },
-    {
-      "path": "./packages/ui"
-    },
-    {
-      "path": "./packages/cli"
-    },
-    {
-      "path": "./packages/web"
-    }
+    { "path": "./apps/api" },
+    { "path": "./apps/web" },
+    { "path": "./docs" },
+    { "path": "./infrastructure" },
+    { "path": "./packages/cli" },
+    { "path": "./packages/content" },
+    { "path": "./packages/db" },
+    { "path": "./packages/i18n" },
+    { "path": "./packages/secrets" },
+    { "path": "./packages/shared" },
+    { "path": "./packages/types" },
+    { "path": "./packages/ui" },
+    { "path": "./packages/utils" },
+    { "path": "./tests" }
   ]
 }

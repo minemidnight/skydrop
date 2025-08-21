@@ -33,12 +33,10 @@ focus on developer experience, security, and cost-effectiveness. It supports bot
 └─────────┬─────────────────────┬─────────────────────┬───────┘
           │                     │                     │
     ┌─────▼─────┐         ┌─────▼─────┐         ┌─────▼─────┐
-    │    App    │         │   Admin   │         │  Grafana  │
-    │ (Next.js) │         │ (Next.js) │         │(Optional) │
-    │  Frontend │         │ Interface │         │Monitoring │
-    └───────────┘         └───────────┘         └───────────┘
-          │                     │                     │
-          └─────────────────────┼─────────────────────┘
+    │  Web App  │         │  API Server │         │  Grafana  │
+    │(Vite+React)│         │  (Hono)   │         │(Optional) │
+    │Static PWA │         │  Backend  │         │Monitoring │
+    └───────────┘         └─────┬─────┘         └───────────┘
                                 │
     ┌───────────────────────────▼───────────────────────────┐
     │                PostgreSQL                             │
@@ -115,21 +113,38 @@ focus on developer experience, security, and cost-effectiveness. It supports bot
 - Resource-constrained for cost efficiency
 - Internal-only network access
 
-### Next.js Application
+### Vite Frontend Application (`web`)
 
 **Deployment:**
 
-- Multi-replica deployment (2 replicas locally)
-- Rolling update strategy
-- Health checks (readiness/liveness)
-- Resource limits and security context
+- Static assets built by Vite, served by a lightweight web server (e.g., Nginx).
+- Multi-replica deployment (2 replicas locally) for high availability.
+- Rolling update strategy for zero-downtime deployments.
+- Health checks point to static assets (e.g., `index.html`).
+- Resource limits and a read-only root filesystem for enhanced security.
 
 **Features:**
 
-- Horizontal scaling capability
-- Zero-downtime deployments
-- Secure container configuration
-- Environment-based configuration
+- Blazing fast performance with Vite's optimized builds.
+- Client-side routing and data fetching managed by React Router v7.
+- Progressive Web App (PWA) capabilities for offline access and native-like experience.
+- Decoupled from the backend, communicating via the Hono API.
+
+### Hono API Server (`api`)
+
+**Deployment:**
+
+- High-performance server running on a minimal Node.js container.
+- Designed for edge compatibility (e.g., Cloudflare Workers).
+- Multi-replica deployment for scalability.
+- Health checks for API readiness and liveness.
+
+**Features:**
+
+- Lightweight and fast API framework.
+- Type-safe from end-to-end with Zod validation.
+- Secure authentication using Lucia Auth.
+- Direct, secure access to the PostgreSQL database via Prisma ORM.
 
 ## Network Architecture
 
@@ -137,8 +152,9 @@ focus on developer experience, security, and cost-effectiveness. It supports bot
 
 ```
 Host: 127.0.0.1
-├── app.local.skydrop.zone:443 → Traefik → App Service → Pod:47200
-├── admin.local.skydrop.zone:443 → Traefik → App Service → Pod:47200
+├── app.local.skydrop.zone:443   → Traefik → Web App Service → Pod:47200 (Static)
+├── admin.local.skydrop.zone:443 → Traefik → Web App Service → Pod:47200 (Static, client-routed)
+├── api.local.skydrop.zone:443   → Traefik → API Service → Pod:47201 (Hono)
 ├── traefik.local.skydrop.zone:443 → Traefik Dashboard
 └── postgres:5432 → Internal cluster network only
 ```
@@ -147,8 +163,8 @@ Host: 127.0.0.1
 
 ```
 Load Balancer (Cloud Provider)
-├── app.yourdomain.com:443 → Traefik → App Service
-├── admin.yourdomain.com:443 → Traefik → App Service
+├── app.yourdomain.com:443 → Traefik → Web App Service
+├── api.yourdomain.com:443 → Traefik → API Service
 └── monitoring.yourdomain.com:443 → Grafana (optional)
 ```
 
@@ -200,85 +216,85 @@ Load Balancer (Cloud Provider)
 
 ### Horizontal Scaling
 
-- **Application**: Increase replicas in deployment
-- **Database**: PostgreSQL read replicas (production)
-- **Load Balancer**: Traefik auto-scales with traffic
+- **Application**: Increase replicas in deployment for both `web` and `api` services.
+- **Database**: PostgreSQL read replicas (production).
+- **Load Balancer**: Traefik auto-scales with traffic.
 
 ### Vertical Scaling
 
-- **Resource Limits**: Configurable CPU/memory
-- **Storage**: Expandable persistent volumes
-- **Network**: Kubernetes service mesh ready
+- **Resource Limits**: Configurable CPU/memory in Kubernetes manifests.
+- **Storage**: Expandable persistent volumes.
+- **Network**: Kubernetes service mesh ready.
 
 ## Cost Optimization
 
 ### Local Development
 
-- **Resource Limits**: Minimal CPU/memory usage
-- **Single Node**: k3d efficiency
-- **Optional Components**: Monitoring disabled by default
+- **Resource Limits**: Minimal CPU/memory usage.
+- **Single Node**: k3d efficiency.
+- **Optional Components**: Monitoring disabled by default.
 
 ### Production
 
-- **Right-sizing**: Appropriate resource allocation
-- **Auto-scaling**: HPA for demand-based scaling
-- **Storage Tiers**: Cost-effective storage classes
-- **Spot Instances**: Where appropriate
+- **Right-sizing**: Appropriate resource allocation.
+- **Auto-scaling**: HPA for demand-based scaling.
+- **Storage Tiers**: Cost-effective storage classes.
+- **Spot Instances**: Where appropriate.
 
 ## Disaster Recovery
 
 ### Backup Strategy
 
-- **Database**: Regular PostgreSQL dumps
-- **Persistent Volumes**: Snapshot-based backups
-- **Configuration**: Git-based infrastructure as code
-- **Secrets**: 1Password secure vault
+- **Database**: Regular PostgreSQL dumps.
+- **Persistent Volumes**: Snapshot-based backups.
+- **Configuration**: Git-based infrastructure as code.
+- **Secrets**: 1Password secure vault.
 
 ### Recovery Procedures
 
-- **Database**: Point-in-time recovery
-- **Application**: Rolling deployment from images
-- **Infrastructure**: Terraform/Kubernetes manifests
-- **Secrets**: 1Password operator restoration
+- **Database**: Point-in-time recovery.
+- **Application**: Rolling deployment from images.
+- **Infrastructure**: Terraform/Kubernetes manifests.
+- **Secrets**: 1Password operator restoration.
 
 ## Security Best Practices
 
 ### Network Security
 
-- **Zero Trust**: No direct database access
-- **TLS Everywhere**: HTTPS-only communication
-- **Network Policies**: Restricted pod communication
-- **Firewall Rules**: Cloud provider firewalls
+- **Zero Trust**: No direct database access.
+- **TLS Everywhere**: HTTPS-only communication.
+- **Network Policies**: Restricted pod communication.
+- **Firewall Rules**: Cloud provider firewalls.
 
 ### Container Security
 
-- **Non-root Users**: All containers run as non-root
-- **Read-only Filesystems**: Where possible
-- **Minimal Images**: Alpine-based, security-scanned
-- **Resource Limits**: Prevention of resource exhaustion
+- **Non-root Users**: All containers run as non-root.
+- **Read-only Filesystems**: Where possible.
+- **Minimal Images**: Alpine-based, security-scanned.
+- **Resource Limits**: Prevention of resource exhaustion.
 
 ### Secrets Management
 
-- **1Password Integration**: Centralized secret management
-- **No Plain Text**: No secrets in manifests or images
-- **Rotation**: Automated secret rotation
-- **Auditing**: Secret access logging
+- **1Password Integration**: Centralized secret management.
+- **No Plain Text**: No secrets in manifests or images.
+- **Rotation**: Automated secret rotation.
+- **Auditing**: Secret access logging.
 
 ## Future Enhancements
 
 ### Phase 2 Features
 
-- **Service Mesh**: Istio for advanced traffic management
-- **GitOps**: ArgoCD for automated deployments
-- **Advanced Monitoring**: Distributed tracing
-- **Multi-cluster**: Production redundancy
+- **Service Mesh**: Istio for advanced traffic management.
+- **GitOps**: ArgoCD for automated deployments.
+- **Advanced Monitoring**: Distributed tracing.
+- **Multi-cluster**: Production redundancy.
 
 ### Integration Options
 
-- **CI/CD**: GitHub Actions integration
-- **External Secrets**: AWS Secrets Manager, Azure Key Vault
-- **Advanced Networking**: Calico network policies
-- **Backup Solutions**: Velero for cluster backups
+- **CI/CD**: GitHub Actions integration.
+- **External Secrets**: AWS Secrets Manager, Azure Key Vault.
+- **Advanced Networking**: Calico network policies.
+- **Backup Solutions**: Velero for cluster backups.
 
 This architecture provides a solid foundation for both development and production workloads while
 maintaining simplicity, security, and cost-effectiveness.

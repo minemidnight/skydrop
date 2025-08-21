@@ -1,0 +1,22 @@
+{
+  "name": "@skydrop/i18n",
+  "version": "0.1.0",
+  "devDependencies": {
+    "@skydrop/eslint-config": "workspace:*",
+    "@skydrop/tsconfig": "workspace:*",
+    "@types/node": "24.3.0",
+    "typescript": "5.9.2"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "main": "dist/index.js",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "types": "dist/index.d.ts"
+}

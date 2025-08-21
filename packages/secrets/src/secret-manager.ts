@@ -1,17 +1,31 @@
 import { execSync } from 'child_process';
-import { 
-  SecretConfig, 
-  SecretValue, 
-  SecretQuery, 
-  CachedSecret,
-  SecretConfigSchema 
-} from './types.js';
-import { 
-  SecretError, 
-  SecretNotFoundError, 
+
+import {
   SecretAuthenticationError,
-  SecretValidationError 
+  SecretError,
+  SecretNotFoundError,
+  SecretValidationError,
 } from './errors.js';
+import logger from './logger';
+import {
+  CachedSecret,
+  SecretConfig,
+  SecretConfigSchema,
+  SecretQuery,
+  SecretValue,
+} from './types.js';
+
+// Basic type for 1Password item structure
+interface OpItem {
+  id: string;
+  title: string;
+  vault: { name: string };
+  category: string;
+  fields?: { id: string; label?: string; value: string }[];
+  tags?: string[];
+  created_at?: string;
+  updated_at?: string;
+}
 
 export class SecretManager {
   private cache = new Map<string, CachedSecret>();
@@ -19,7 +33,11 @@ export class SecretManager {
   private opPath: string;
   private debug: boolean;
 
-  constructor(config: Partial<SecretConfig> = {}, opPath = 'op', debug = false) {
+  constructor(
+    config: Partial<SecretConfig> = {},
+    opPath = 'op',
+    debug = false
+  ) {
     this.config = SecretConfigSchema.parse(config);
     this.opPath = opPath;
     this.debug = debug;
@@ -30,7 +48,7 @@ export class SecretManager {
    */
   async getSecret(query: string | SecretQuery): Promise<SecretValue> {
     const cacheKey = this.getCacheKey(query);
-    
+
     // Check cache first
     if (this.config.cache?.enabled) {
       const cached = this.cache.get(cacheKey);
@@ -42,10 +60,10 @@ export class SecretManager {
 
     try {
       const secret = await this.fetchSecret(query);
-      
+
       // Cache the result
       if (this.config.cache?.enabled) {
-        const ttl = this.config.cache.ttl * 1000; // Convert to milliseconds
+        const ttl = (this.config.cache.ttl ?? 300) * 1000; // Convert to milliseconds
         this.cache.set(cacheKey, {
           value: secret,
           expiresAt: Date.now() + ttl,
@@ -54,7 +72,10 @@ export class SecretManager {
 
       return secret;
     } catch (error) {
-      throw new SecretError(`Failed to get secret: ${JSON.stringify(query)}`, error as Error);
+      throw new SecretError(
+        `Failed to get secret: ${JSON.stringify(query)}`,
+        error as Error
+      );
     }
   }
 
@@ -71,13 +92,16 @@ export class SecretManager {
         this.opPath,
         'item',
         'list',
-        '--vault', this.config.vault,
-        '--tags', tagFilters,
-        '--format', 'json'
+        '--vault',
+        this.config.vault,
+        '--tags',
+        tagFilters,
+        '--format',
+        'json',
       ];
 
       const output = this.executeCommand(command);
-      const items = JSON.parse(output);
+      const items: OpItem[] = JSON.parse(output);
 
       const secrets: SecretValue[] = [];
       for (const item of items) {
@@ -87,7 +111,10 @@ export class SecretManager {
 
       return secrets;
     } catch (error) {
-      throw new SecretError(`Failed to get secrets by tags: ${JSON.stringify(tags)}`, error as Error);
+      throw new SecretError(
+        `Failed to get secrets by tags: ${JSON.stringify(tags)}`,
+        error as Error
+      );
     }
   }
 
@@ -97,7 +124,7 @@ export class SecretManager {
   async generateEnvFile(tags: Record<string, string>): Promise<string> {
     try {
       const secrets = await this.getSecretsByTags(tags);
-      
+
       const envLines: string[] = [
         '# Auto-generated environment file',
         '# DO NOT EDIT - This file is generated from 1Password secrets',
@@ -107,13 +134,18 @@ export class SecretManager {
 
       for (const secret of secrets) {
         // Use the secret title as the environment variable name
-        const envVarName = secret.title.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+        const envVarName = secret.title
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '_');
         envLines.push(`${envVarName}="${secret.value}"`);
       }
 
       return envLines.join('\n');
     } catch (error) {
-      throw new SecretError(`Failed to generate env file: ${JSON.stringify(tags)}`, error as Error);
+      throw new SecretError(
+        `Failed to generate env file: ${JSON.stringify(tags)}`,
+        error as Error
+      );
     }
   }
 
@@ -124,16 +156,19 @@ export class SecretManager {
     try {
       // Check if op CLI is available
       this.executeCommand([this.opPath, '--version']);
-      
+
       // Check if authenticated
       this.executeCommand([this.opPath, 'account', 'list']);
-      
+
       // Check if vault exists
       this.executeCommand([this.opPath, 'vault', 'get', this.config.vault]);
-      
+
       return true;
     } catch (error) {
-      throw new SecretAuthenticationError('1Password CLI setup validation failed', error as Error);
+      throw new SecretAuthenticationError(
+        '1Password CLI setup validation failed',
+        error as Error
+      );
     }
   }
 
@@ -154,69 +189,79 @@ export class SecretManager {
       } else if (query.tags) {
         const secrets = await this.getSecretsByTags(query.tags);
         if (secrets.length === 0) {
-          throw new SecretNotFoundError(`No secrets found with tags: ${JSON.stringify(query.tags)}`);
+          throw new SecretNotFoundError(
+            `No secrets found with tags: ${JSON.stringify(query.tags)}`
+          );
         }
         if (secrets.length > 1) {
-          throw new SecretValidationError(`Multiple secrets found with tags: ${JSON.stringify(query.tags)}`);
+          throw new SecretValidationError(
+            `Multiple secrets found with tags: ${JSON.stringify(query.tags)}`
+          );
         }
         const secret = secrets[0];
         if (!secret) {
-          throw new SecretNotFoundError(`No secret found with tags: ${JSON.stringify(query.tags)}`);
+          throw new SecretNotFoundError(
+            `No secret found with tags: ${JSON.stringify(query.tags)}`
+          );
         }
         return secret;
       } else {
-        throw new SecretValidationError('Query must specify either title or tags');
+        throw new SecretValidationError(
+          'Query must specify either title or tags'
+        );
       }
     }
   }
 
-  private async getSecretByTitle(title: string, vault?: string): Promise<SecretValue> {
+  private async getSecretByTitle(
+    title: string,
+    vault?: string
+  ): Promise<SecretValue> {
     try {
       const command = [
         this.opPath,
         'item',
         'get',
         title,
-        '--vault', vault || this.config.vault,
-        '--format', 'json'
+        '--vault',
+        vault ?? this.config.vault,
+        '--format',
+        'json',
       ];
 
       const output = this.executeCommand(command);
-      const item = JSON.parse(output);
+      const item: OpItem = JSON.parse(output);
 
       return {
         id: item.id,
         title: item.title,
         value: this.extractSecretValue(item),
         vault: item.vault.name,
-        tags: item.tags?.map((tag: string) => ({ key: 'tag', value: tag })),
+        tags: item.tags?.map(tag => ({ key: 'tag', value: tag })),
         createdAt: item.created_at,
         updatedAt: item.updated_at,
       };
     } catch (error) {
-      throw new SecretNotFoundError(`Secret with title: ${title}`, error as Error);
+      throw new SecretNotFoundError(
+        `Secret with title: ${title}`,
+        error as Error
+      );
     }
   }
 
   private async getSecretById(id: string): Promise<SecretValue> {
     try {
-      const command = [
-        this.opPath,
-        'item',
-        'get',
-        id,
-        '--format', 'json'
-      ];
+      const command = [this.opPath, 'item', 'get', id, '--format', 'json'];
 
       const output = this.executeCommand(command);
-      const item = JSON.parse(output);
+      const item: OpItem = JSON.parse(output);
 
       return {
         id: item.id,
         title: item.title,
         value: this.extractSecretValue(item),
         vault: item.vault.name,
-        tags: item.tags?.map((tag: string) => ({ key: 'tag', value: tag })),
+        tags: item.tags?.map(tag => ({ key: 'tag', value: tag })),
         createdAt: item.created_at,
         updatedAt: item.updated_at,
       };
@@ -225,39 +270,42 @@ export class SecretManager {
     }
   }
 
-  private extractSecretValue(item: any): string {
+  private extractSecretValue(item: OpItem): string {
     // For password items, get the password field
     if (item.category === 'PASSWORD') {
-      const passwordField = item.fields?.find((f: any) => f.id === 'password');
-      return passwordField?.value || '';
+      const passwordField = item.fields?.find(f => f.id === 'password');
+      return passwordField?.value ?? '';
     }
 
     // For other items, try to find a value field
-    const valueField = item.fields?.find((f: any) => 
-      f.label?.toLowerCase().includes('value') || 
-      f.label?.toLowerCase().includes('secret') ||
-      f.id === 'password'
+    const valueField = item.fields?.find(
+      f =>
+        f.label?.toLowerCase().includes('value') ??
+        f.label?.toLowerCase().includes('secret') ??
+        f.id === 'password'
     );
 
     if (valueField) {
-      return valueField.value || '';
+      return valueField.value ?? '';
     }
 
     // Fallback to the first field with a value
-    const firstField = item.fields?.find((f: any) => f.value);
-    return firstField?.value || '';
+    const firstField = item.fields?.find(f => f.value);
+    return firstField?.value ?? '';
   }
 
   private executeCommand(command: string[]): string {
     try {
       this.log(`Executing: ${command.join(' ')}`);
-      const output = execSync(command.join(' '), { 
+      const output = execSync(command.join(' '), {
         encoding: 'utf8',
-        stdio: ['pipe', 'pipe', 'pipe']
+        stdio: ['pipe', 'pipe', 'pipe'],
       });
       return output.trim();
-    } catch (error: any) {
-      this.log(`Command failed: ${error.message}`);
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        this.log(`Command failed: ${error.message}`);
+      }
       throw error;
     }
   }
@@ -271,7 +319,7 @@ export class SecretManager {
 
   private log(message: string): void {
     if (this.debug) {
-      console.log(`[SecretManager] ${message}`);
+      logger.debug(`[SecretManager] ${message}`);
     }
   }
 }

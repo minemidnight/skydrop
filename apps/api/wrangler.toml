@@ -1,0 +1,21 @@
+name = "skydrop-api"
+main = "src/index.ts"
+compatibility_date = "2024-08-14"
+compatibility_flags = ["nodejs_compat"]
+
+[env.development]
+vars = { NODE_ENV = "development" }
+
+[env.staging]
+vars = { NODE_ENV = "staging" }
+
+[env.production]
+vars = { NODE_ENV = "production" }
+
+# Environment variables (add secrets via wrangler secret put)
+# DATABASE_URL
+# STRIPE_SECRET_KEY
+# STRIPE_WEBHOOK_SECRET
+# RESEND_API_KEY
+# OPENWEATHER_API_KEY
+# ADMIN_PASSWORD

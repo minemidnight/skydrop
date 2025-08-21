@@ -1,122 +1,75 @@
-# =============================================================================
-# SkyDrop .gitignore
-# =============================================================================
+# Node / pnpm
+node_modules
+.pnpm-debug.log
 
-# -----------------------------------------------------------------------------
-# Dependencies
-# -----------------------------------------------------------------------------
-node_modules/
-.pnp
-.pnp.js
+# Build artifacts
+dist
+build
+out
+.turbo
+.next
+.vercel
+.wrangler
+.react-router
 
-# -----------------------------------------------------------------------------
-# Environment Variables and Secrets
-# -----------------------------------------------------------------------------
+# Env files
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 
-# Auto-generated environment files from 1Password
-.env.generated
-.env.auto
+# Test results & coverage
+coverage
+test-results
+playwright-report
+.lighthouseci
+tests/results
 
-# 1Password tokens and credentials
-infrastructure/local/secrets/onepassword-token.yaml
-**/onepassword-token.yaml
+# IDE / OS files
+.vscode
+.idea
+.DS_Store
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
 
-# Secret audit results
-secret-audit-results.json
-
-# -----------------------------------------------------------------------------
-# Next.js Build Output
-# -----------------------------------------------------------------------------
-.next/
-out/
-build/
-dist/
-
-# Pagefind search index
-_pagefind/
-
-# -----------------------------------------------------------------------------
-# Development and Testing
-# -----------------------------------------------------------------------------
-*.log
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 lerna-debug.log*
+*.log
 
-# Test coverage
-coverage/
-.nyc_output
+# Local secrets / certs
+infrastructure/local/certs/tls.key
+infrastructure/local/certs/tls.crt
+infrastructure/local/secrets/local-secrets.yaml
 
-# Playwright
-playwright-report/
-blob-report/
-test-results/
-tests/results/
+# Claude files
+.claude
+.serena/cache
 
-# -----------------------------------------------------------------------------
-# Database
-# -----------------------------------------------------------------------------
-prisma/dev.db
-prisma/dev.db-journal
+# Claude Flow generated files
+.claude/settings.local.json
+.mcp.json
+claude-flow.config.json
+.swarm/
+.hive-mind/
+memory/claude-flow-data.json
+memory/sessions/*
+!memory/sessions/README.md
+memory/agents/*
+!memory/agents/README.md
+coordination/memory_bank/*
+coordination/subtasks/*
+coordination/orchestration/*
 *.db
 *.db-journal
-
-# -----------------------------------------------------------------------------
-# IDE and Editor Files
-# -----------------------------------------------------------------------------
-.vscode/settings.json
-.vscode/launch.json
-.vscode/extensions.json
-.idea/
-*.swp
-*.swo
-*~
-
-# -----------------------------------------------------------------------------
-# OS Generated Files
-# -----------------------------------------------------------------------------
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# -----------------------------------------------------------------------------
-# Build Tools and Cache
-# -----------------------------------------------------------------------------
-.turbo/
-.cache/
-.parcel-cache/
-.eslintcache
-.stylelintcache
-
-# TypeScript build info
-*.tsbuildinfo
-
-# -----------------------------------------------------------------------------
-# Temporary Files
-# -----------------------------------------------------------------------------
-*.tmp
-*.temp
-.tmp/
-.temp/
-
-# -----------------------------------------------------------------------------
-# Deployment and Infrastructure
-# -----------------------------------------------------------------------------
-.vercel
-.netlify
-
-# -----------------------------------------------------------------------------
-# Monitoring and Analytics
-# -----------------------------------------------------------------------------
-.sentryclirc
+*.db-wal
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+claude-flow
+claude-flow.bat
+claude-flow.ps1
+hive-mind-prompt-*.txt

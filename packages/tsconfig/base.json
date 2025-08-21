@@ -20,7 +20,11 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "module": "ESNext"
+    "module": "ESNext",
+    "baseUrl": ".",
+    "paths": {
+      "@repo/ui/*": ["packages/ui/*"]
+    }
   },
   "exclude": ["node_modules"]
 }

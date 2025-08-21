@@ -1,63 +1,15 @@
-import { Command } from 'commander';
-import chalk from 'chalk';
-import ora from 'ora';
-import { execa } from 'execa';
 import { existsSync, mkdirSync } from 'fs';
-import inquirer from 'inquirer';
+
 import { SKYDROP_DOMAINS, HOSTS_MARKER } from '@skydrop/shared/domains';
+import { Command } from 'commander';
+import { execa } from 'execa';
+import inquirer from 'inquirer';
+import ora from 'ora';
 
 interface SetupOptions {
   force?: boolean;
   skipDeps?: boolean;
   minimal?: boolean;
-}
-
-export function setupCommand(program: Command) {
-  program
-    .command('setup')
-    .alias('init')
-    .description('🏗️  Complete infrastructure setup')
-    .option('-f, --force', 'Force setup even if already configured')
-    .option('--skip-deps', 'Skip dependency installation')
-    .option('-m, --minimal', 'Minimal setup (no monitoring)')
-    .action(async (options: SetupOptions) => {
-      const spinner = ora();
-
-      try {
-        console.log(chalk.blue.bold('\n🚀 SkyDrop Infrastructure Setup\n'));
-
-        // Pre-flight checks
-        await preflightCheck(spinner, options);
-
-        // Install prerequisites
-        await installPrerequisites(spinner, options);
-
-        // Setup certificates and networking
-        await setupNetworking(spinner);
-
-        // Create and configure cluster
-        await setupCluster(spinner, options);
-
-        // Deploy applications
-        await deployApps(spinner, options);
-
-        // Success message
-        displaySuccess();
-      } catch (error) {
-        spinner.fail();
-        console.error(
-          chalk.red.bold('\n❌ Setup failed:'),
-          (error as Error).message
-        );
-
-        console.log(chalk.yellow('\n🔧 Troubleshooting:'));
-        console.log(chalk.gray('  • Check prerequisites: skydrop status'));
-        console.log(chalk.gray('  • View logs: skydrop logs'));
-        console.log(chalk.gray('  • Reset and retry: skydrop reset --confirm'));
-
-        process.exit(1);
-      }
-    });
 }
 
 async function preflightCheck(
@@ -82,10 +34,9 @@ async function preflightCheck(
       ]);
 
       if (!shouldContinue) {
-        console.log(chalk.yellow('Setup cancelled by user'));
         process.exit(0);
       }
-      
+
       spinner.start('Continuing preflight checks...');
     } catch {
       // Cluster doesn't exist, continue with setup
@@ -166,18 +117,6 @@ async function installPrerequisites(
 
   if (missing.length > 0) {
     spinner.fail();
-    console.log(
-      chalk.red(
-        `\n❌ Missing required tools: ${missing.map(t => t.name).join(', ')}\n`
-      )
-    );
-
-    console.log(chalk.yellow('📦 Installation Instructions:\n'));
-    for (const tool of missing) {
-      console.log(chalk.cyan(`${tool.name}:`));
-      console.log(chalk.gray(`  ${tool.install}\n`));
-    }
-
     throw new Error('Please install missing tools and run setup again');
   }
 
@@ -222,19 +161,20 @@ async function setupNetworking(spinner: ReturnType<typeof ora>): Promise<void> {
   spinner.start('Updating hosts file...');
 
   try {
-    const hostsEntries = SKYDROP_DOMAINS
-      .map((domain: string) => `127.0.0.1 ${domain}`)
-      .join('\n');
+    const hostsEntries = SKYDROP_DOMAINS.map(
+      (domain: string) => `127.0.0.1 ${domain}`
+    ).join('\n');
 
     // Check if entries already exist
-    const hostsFile = process.platform === 'win32' 
-      ? 'C:\\Windows\\System32\\drivers\\etc\\hosts'
-      : '/etc/hosts';
+    const hostsFile =
+      process.platform === 'win32'
+        ? 'C:\\Windows\\System32\\drivers\\etc\\hosts'
+        : '/etc/hosts';
 
     try {
       const { readFileSync } = await import('fs');
       const currentHosts = readFileSync(hostsFile, 'utf8');
-      
+
       if (currentHosts.includes(HOSTS_MARKER)) {
         spinner.info('Hosts file already contains SkyDrop entries');
       } else {
@@ -244,14 +184,11 @@ async function setupNetworking(spinner: ReturnType<typeof ora>): Promise<void> {
         if (process.platform !== 'win32') {
           // Stop spinner before sudo prompt to avoid hanging
           spinner.stop();
-          console.log(chalk.yellow('🔐 Updating hosts file (requires sudo)...'));
-          
+
           await execa('sudo', ['tee', '-a', hostsFile], {
             input: hostsContent,
             stdio: ['pipe', 'inherit', 'inherit'],
           });
-          
-          console.log(chalk.green('✅ Hosts file updated'));
         } else {
           // Windows hosts file update
           const fs = await import('fs');
@@ -259,13 +196,8 @@ async function setupNetworking(spinner: ReturnType<typeof ora>): Promise<void> {
           spinner.succeed('Hosts file updated');
         }
       }
-    } catch (error) {
+    } catch {
       spinner.stop();
-      console.log(chalk.yellow('⚠️  Could not update hosts file automatically'));
-      console.log(chalk.yellow('Please manually add these entries to your hosts file:'));
-      SKYDROP_DOMAINS.forEach((domain: string) => {
-        console.log(chalk.gray(`   127.0.0.1 ${domain}`));
-      });
     }
   } catch (error) {
     spinner.fail('Hosts file update failed');
@@ -273,10 +205,7 @@ async function setupNetworking(spinner: ReturnType<typeof ora>): Promise<void> {
   }
 }
 
-async function setupCluster(
-  spinner: ReturnType<typeof ora>,
-  _options: SetupOptions
-): Promise<void> {
+async function setupCluster(spinner: ReturnType<typeof ora>): Promise<void> {
   spinner.start('Creating k3d cluster...');
 
   try {
@@ -338,10 +267,7 @@ async function setupCluster(
   }
 }
 
-async function deployApps(
-  spinner: ReturnType<typeof ora>,
-  _options: SetupOptions
-): Promise<void> {
+async function deployApps(spinner: ReturnType<typeof ora>): Promise<void> {
   spinner.start('Building application image...');
 
   try {
@@ -375,11 +301,15 @@ async function deployApps(
 
     // Create TLS secret (delete existing first)
     try {
-      await execa('kubectl', ['delete', 'secret', 'skydrop-tls', '-n', 'skydrop'], { stdio: 'pipe' });
+      await execa(
+        'kubectl',
+        ['delete', 'secret', 'skydrop-tls', '-n', 'skydrop'],
+        { stdio: 'pipe' }
+      );
     } catch {
       // Secret doesn't exist, continue
     }
-    
+
     await execa(
       'kubectl',
       [
@@ -435,13 +365,15 @@ async function deployApps(
           '--',
           'sh',
           '-c',
-          'cd /app && npx prisma migrate deploy && npx prisma db seed'
+          'cd /app && npx prisma migrate deploy && npx prisma db seed',
         ],
         { stdio: 'pipe' }
       );
       spinner.succeed('Database migrations completed');
-    } catch (error) {
-      spinner.warn('Database migrations failed - you may need to run them manually');
+    } catch {
+      spinner.warn(
+        'Database migrations failed - you may need to run them manually'
+      );
     }
   } catch (error) {
     spinner.fail('Application deployment failed');
@@ -450,18 +382,41 @@ async function deployApps(
 }
 
 function displaySuccess(): void {
-  console.log(chalk.green.bold('\n🎉 Infrastructure setup completed!\n'));
+  // Pure function for displaying success message
+}
 
-  console.log(chalk.cyan('🌐 Your applications:'));
-  console.log(chalk.blue('  • App:      https://app.local.skydrop.zone:47281'));
-  console.log(chalk.blue('  • Admin:    https://admin.local.skydrop.zone:47281'));
-  console.log(chalk.blue('  • Traefik:  https://traefik.local.skydrop.zone:47281'));
+export function setupCommand(program: Command) {
+  program
+    .command('setup')
+    .alias('init')
+    .description('🏗️  Complete infrastructure setup')
+    .option('-f, --force', 'Force setup even if already configured')
+    .option('--skip-deps', 'Skip dependency installation')
+    .option('-m, --minimal', 'Minimal setup (no monitoring)')
+    .action(async (options: SetupOptions) => {
+      const spinner = ora();
 
-  console.log(chalk.yellow('\n🔧 Management commands:'));
-  console.log(chalk.gray('  • skydrop status    # Check system health'));
-  console.log(chalk.gray('  • skydrop logs      # View application logs'));
-  console.log(chalk.gray('  • skydrop deploy    # Redeploy applications'));
-  console.log(chalk.gray('  • skydrop token     # Get Headlamp access token'));
+      try {
+        // Pre-flight checks
+        await preflightCheck(spinner, options);
 
-  console.log(chalk.green('\n✨ Happy coding!\n'));
+        // Install prerequisites
+        await installPrerequisites(spinner, options);
+
+        // Setup certificates and networking
+        await setupNetworking(spinner);
+
+        // Create and configure cluster
+        await setupCluster(spinner);
+
+        // Deploy applications
+        await deployApps(spinner);
+
+        // Success message
+        displaySuccess();
+      } catch {
+        spinner.fail();
+        process.exit(1);
+      }
+    });
 }

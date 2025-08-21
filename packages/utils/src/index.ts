@@ -20,3 +20,13 @@ export const slugify = (text: string): string => {
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
 };
+
+// Fetch helper for server/client with base URL env
+export async function apiFetch(
+  path: string,
+  init?: RequestInit
+): Promise<Response> {
+  const base = process.env.API_BASE_URL ?? process.env.BASE_URL ?? '';
+  const url = path.startsWith('http') ? path : `${base}${path}`;
+  return fetch(url, init);
+}
