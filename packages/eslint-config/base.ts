@@ -1,7 +1,9 @@
-module.exports = {
+import type { Linter } from 'eslint';
+
+const config: any = {
   extends: ['eslint:recommended'],
   parser: '@typescript-eslint/parser',
-  plugins: ['@typescript-eslint', 'import', 'react-compiler'],
+  plugins: ['@typescript-eslint', 'import'],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
@@ -70,8 +72,8 @@ module.exports = {
     'no-use-before-define': 'off', // TypeScript handles this better
     '@typescript-eslint/no-use-before-define': 'error',
 
-    // React Compiler rules
-    'react-compiler/react-compiler': 'error',
+    // Note: react-compiler plugin not installed
+    // 'react-compiler/react-compiler': 'error',
 
     // Naming conventions
     '@typescript-eslint/naming-convention': [
@@ -95,3 +97,5 @@ module.exports = {
     ],
   },
 };
+
+export default config;

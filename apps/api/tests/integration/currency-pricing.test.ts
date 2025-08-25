@@ -45,6 +45,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
           fetchedAt: new Date(),
         },
       });
@@ -58,11 +59,14 @@ describe('Currency & Pricing Normalization', () => {
     });
 
     it('should enforce unique currency pair constraints', async () => {
+      const timestamp = new Date();
+
       await prisma.currencyRate.create({
         data: {
           fromCode: 'GBP',
           toCode: 'USD',
           rate: 1.25,
+          timestamp,
         },
       });
 
@@ -72,6 +76,7 @@ describe('Currency & Pricing Normalization', () => {
             fromCode: 'GBP',
             toCode: 'USD',
             rate: 1.26,
+            timestamp, // Same timestamp should cause unique constraint violation
           },
         })
       ).rejects.toThrow();
@@ -83,6 +88,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
         },
       });
 
@@ -90,6 +96,7 @@ describe('Currency & Pricing Normalization', () => {
         where: { id: initialRate.id },
         data: {
           rate: 1.09,
+          timestamp: new Date(),
           fetchedAt: new Date(),
         },
       });
@@ -113,6 +120,7 @@ describe('Currency & Pricing Normalization', () => {
             fromCode: rateData.from,
             toCode: rateData.to,
             rate: rateData.rate,
+            timestamp: new Date(),
           },
         });
 
@@ -128,6 +136,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
         },
       });
 
@@ -135,12 +144,13 @@ describe('Currency & Pricing Normalization', () => {
       const expectedUsdPrice = eurPrice * 1.08; // 270 USD
 
       // Simulate conversion logic
-      const rate = await prisma.currencyRate.findUnique({
+      const rate = await prisma.currencyRate.findFirst({
         where: {
-          fromCode_toCode: {
-            fromCode: 'EUR',
-            toCode: 'USD',
-          },
+          fromCode: 'EUR',
+          toCode: 'USD',
+        },
+        orderBy: {
+          timestamp: 'desc', // Get the most recent rate
         },
       });
 
@@ -161,6 +171,7 @@ describe('Currency & Pricing Normalization', () => {
             fromCode: rateData.from,
             toCode: rateData.to,
             rate: rateData.rate,
+            timestamp: new Date(),
           },
         });
       }
@@ -172,12 +183,13 @@ describe('Currency & Pricing Normalization', () => {
       ];
 
       for (const price of prices) {
-        const rate = await prisma.currencyRate.findUnique({
+        const rate = await prisma.currencyRate.findFirst({
           where: {
-            fromCode_toCode: {
-              fromCode: price.from,
-              toCode: 'USD',
-            },
+            fromCode: price.from,
+            toCode: 'USD',
+          },
+          orderBy: {
+            timestamp: 'desc',
           },
         });
 
@@ -195,6 +207,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.05,
+          timestamp: new Date(),
           fetchedAt: oldDate,
         },
       });
@@ -204,6 +217,7 @@ describe('Currency & Pricing Normalization', () => {
         where: { id: oldRate.id },
         data: {
           rate: 1.08,
+          timestamp: new Date(),
           fetchedAt: newDate,
         },
       });
@@ -249,6 +263,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
         },
       });
 
@@ -275,12 +290,13 @@ describe('Currency & Pricing Normalization', () => {
       });
 
       // Simulate price normalization
-      const eurRate = await prisma.currencyRate.findUnique({
+      const eurRate = await prisma.currencyRate.findFirst({
         where: {
-          fromCode_toCode: {
-            fromCode: 'EUR',
-            toCode: 'USD',
-          },
+          fromCode: 'EUR',
+          toCode: 'USD',
+        },
+        orderBy: {
+          timestamp: 'desc',
         },
       });
 
@@ -315,17 +331,19 @@ describe('Currency & Pricing Normalization', () => {
             fromCode: rate.from,
             toCode: rate.to,
             rate: rate.rate,
+            timestamp: new Date(),
           },
         });
       }
 
       const start = performance.now();
-      const eurUsdRate = await prisma.currencyRate.findUnique({
+      const eurUsdRate = await prisma.currencyRate.findFirst({
         where: {
-          fromCode_toCode: {
-            fromCode: 'EUR',
-            toCode: 'USD',
-          },
+          fromCode: 'EUR',
+          toCode: 'USD',
+        },
+        orderBy: {
+          timestamp: 'desc',
         },
       });
       const queryTime = performance.now() - start;
@@ -343,6 +361,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
           fetchedAt: oneWeekAgo,
         },
       });
@@ -361,12 +380,10 @@ describe('Currency & Pricing Normalization', () => {
 
   describe('Error Handling and Edge Cases', () => {
     it('should handle missing rates gracefully', async () => {
-      const missingRate = await prisma.currencyRate.findUnique({
+      const missingRate = await prisma.currencyRate.findFirst({
         where: {
-          fromCode_toCode: {
-            fromCode: 'XYZ',
-            toCode: 'USD',
-          },
+          fromCode: 'XYZ',
+          toCode: 'USD',
         },
       });
 
@@ -386,6 +403,7 @@ describe('Currency & Pricing Normalization', () => {
             fromCode: rate.from,
             toCode: rate.to,
             rate: rate.rate,
+            timestamp: new Date(),
           },
         });
 
@@ -399,6 +417,7 @@ describe('Currency & Pricing Normalization', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
         },
       });
 

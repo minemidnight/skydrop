@@ -1,25 +1,36 @@
-import { json, type ActionFunctionArgs } from 'react-router-dom';
+import type { Context } from 'hono';
 
-import { env } from '~/lib/env';
+export async function action(c: Context) {
+  try {
+    const formData = await c.req.formData();
+    const dropzoneId = formData.get('dropzoneId');
 
-export async function action({ request }: ActionFunctionArgs) {
-  const formData = await request.formData();
-  const dropzoneId = formData.get('dropzoneId');
+    if (!dropzoneId) {
+      return c.json({ error: 'dropzoneId is required' }, 400);
+    }
 
-  if (!dropzoneId) {
-    return json({ error: 'dropzoneId is required' }, { status: 400 });
+    const response = await fetch(
+      `${process.env.VITE_API_URL}/api/saved/toggle`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: c.req.header('Cookie') ?? '',
+        },
+        body: JSON.stringify({ dropzoneId }),
+      }
+    );
+
+    // Forward the response
+    if (response.ok) {
+      return c.json({ success: true });
+    } else {
+      return c.json(
+        { error: 'Failed to toggle saved status' },
+        { status: response.status as any }
+      );
+    }
+  } catch {
+    return c.json({ error: 'Internal server error' }, 500);
   }
-
-  const response = await fetch(`${env.VITE_API_URL}/api/saved/toggle`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Cookie: request.headers.get('Cookie') ?? '',
-    },
-    body: JSON.stringify({ dropzoneId }),
-  });
-
-  // The action should return the response from the API call.
-  // React Router will handle the rest.
-  return response;
 }

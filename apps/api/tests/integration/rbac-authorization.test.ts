@@ -6,6 +6,7 @@
 
 import { PrismaClient, UserRole, AuditAction } from '@prisma/client';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+
 import { generateId } from '../../src/lib/auth';
 
 import { hasPermission, getPermissionsForRole, PERMISSIONS } from '~/lib/rbac';
@@ -77,90 +78,144 @@ describe('RBAC & Authorization', () => {
     });
 
     it('should have comprehensive permissions matrix', () => {
-      expect(PERMISSIONS).toHaveProperty('MANAGE_USERS');
-      expect(PERMISSIONS).toHaveProperty('MANAGE_DROPZONES');
-      expect(PERMISSIONS).toHaveProperty('MODERATE_REVIEWS');
-      expect(PERMISSIONS).toHaveProperty('VIEW_ANALYTICS');
-      expect(PERMISSIONS).toHaveProperty('MODERATE_SUBMISSIONS');
-      expect(PERMISSIONS).toHaveProperty('MANAGE_API_KEYS');
+      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MANAGE_USERS);
+      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MANAGE_DROPZONES);
+      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MODERATE_REVIEWS);
+      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.VIEW_ANALYTICS);
+      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MODERATE_SUBMISSIONS);
+      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MANAGE_API_KEYS);
     });
 
     it('should grant super admin full permissions', () => {
       const superAdminPermissions = getPermissionsForRole(UserRole.SUPER_ADMIN);
 
       expect(superAdminPermissions.length).toBeGreaterThan(0);
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_USERS')).toBe(true);
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_DROPZONES')).toBe(
-        true
-      );
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MODERATE_REVIEWS')).toBe(
-        true
-      );
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'VIEW_ANALYTICS')).toBe(true);
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MODERATE_SUBMISSIONS')).toBe(
-        true
-      );
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_API_KEYS')).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_USERS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_DROPZONES)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MODERATE_REVIEWS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.VIEW_ANALYTICS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MODERATE_SUBMISSIONS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(true);
     });
 
     it('should grant admin appropriate permissions', () => {
       const adminPermissions = getPermissionsForRole(UserRole.ADMIN);
 
       expect(adminPermissions.length).toBeGreaterThan(0);
-      expect(hasPermission(UserRole.ADMIN, 'MODERATE_REVIEWS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MODERATE_SUBMISSIONS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'VIEW_ANALYTICS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_DROPZONES')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_API_KEYS')).toBe(true);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MODERATE_REVIEWS)).toBe(
+        true
+      );
+      expect(
+        hasPermission(UserRole.ADMIN, PERMISSIONS.MODERATE_SUBMISSIONS)
+      ).toBe(true);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.VIEW_ANALYTICS)).toBe(
+        true
+      );
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_DROPZONES)).toBe(
+        true
+      );
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_API_KEYS)).toBe(
+        true
+      );
 
       // Admin should NOT have super admin permissions
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_USERS')).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
     });
 
     it('should grant moderator appropriate permissions', () => {
       const modPermissions = getPermissionsForRole(UserRole.MODERATOR);
 
       expect(modPermissions.length).toBeGreaterThan(0);
-      expect(hasPermission(UserRole.MODERATOR, 'MODERATE_REVIEWS')).toBe(true);
-      expect(hasPermission(UserRole.MODERATOR, 'MODERATE_SUBMISSIONS')).toBe(
-        true
-      );
-      expect(hasPermission(UserRole.MODERATOR, 'VIEW_USER_PROFILES')).toBe(
-        true
-      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_REVIEWS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_SUBMISSIONS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.VIEW_USER_PROFILES)
+      ).toBe(true);
 
       // Moderators should NOT have admin-only permissions
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_API_KEYS')).toBe(false);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_DROPZONES')).toBe(false);
+      expect(hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(false);
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_DROPZONES)
+      ).toBe(false);
     });
 
     it('should grant regular users minimal permissions', () => {
       const userPermissions = getPermissionsForRole(UserRole.USER);
 
       expect(userPermissions.length).toBeGreaterThan(0);
-      expect(hasPermission(UserRole.USER, 'SAVE_DROPZONES')).toBe(true);
-      expect(hasPermission(UserRole.USER, 'WRITE_REVIEWS')).toBe(true);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.SAVE_DROPZONES)).toBe(
+        true
+      );
+      expect(hasPermission(UserRole.USER, PERMISSIONS.WRITE_REVIEWS)).toBe(
+        true
+      );
 
       // Regular users should not have management permissions
-      expect(hasPermission(UserRole.USER, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MANAGE_DROPZONES')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MODERATE_REVIEWS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'VIEW_ANALYTICS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MODERATE_SUBMISSIONS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MANAGE_API_KEYS')).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_DROPZONES)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MODERATE_REVIEWS)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.USER, PERMISSIONS.VIEW_ANALYTICS)).toBe(
+        false
+      );
+      expect(
+        hasPermission(UserRole.USER, PERMISSIONS.MODERATE_SUBMISSIONS)
+      ).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_API_KEYS)).toBe(
+        false
+      );
     });
   });
 
   describe('Permission Checking Functions', () => {
     it('should validate permissions correctly', () => {
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_USERS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_DROPZONES')).toBe(true);
-      expect(hasPermission(UserRole.MODERATOR, 'MODERATE_REVIEWS')).toBe(true);
-      expect(hasPermission(UserRole.USER, 'SAVE_DROPZONES')).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_USERS)
+      ).toBe(true);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_DROPZONES)).toBe(
+        true
+      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_REVIEWS)
+      ).toBe(true);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.SAVE_DROPZONES)).toBe(
+        true
+      );
 
-      expect(hasPermission(UserRole.USER, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_API_KEYS')).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(false);
     });
 
     it('should handle invalid permissions gracefully', () => {
@@ -170,8 +225,10 @@ describe('RBAC & Authorization', () => {
     });
 
     it('should handle null/undefined roles safely', () => {
-      expect(hasPermission(null as any, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(undefined as any, 'MANAGE_USERS')).toBe(false);
+      expect(hasPermission(null as any, PERMISSIONS.MANAGE_USERS)).toBe(false);
+      expect(hasPermission(undefined as any, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
     });
 
     it('should get correct permissions for each role', () => {
@@ -180,10 +237,10 @@ describe('RBAC & Authorization', () => {
       const adminPerms = getPermissionsForRole(UserRole.ADMIN);
       const superAdminPerms = getPermissionsForRole(UserRole.SUPER_ADMIN);
 
-      expect(userPerms.includes('SAVE_DROPZONES')).toBe(true);
-      expect(modPerms.includes('MODERATE_REVIEWS')).toBe(true);
-      expect(adminPerms.includes('MANAGE_DROPZONES')).toBe(true);
-      expect(superAdminPerms.includes('MANAGE_USERS')).toBe(true);
+      expect(userPerms.includes(PERMISSIONS.SAVE_DROPZONES)).toBe(true);
+      expect(modPerms.includes(PERMISSIONS.MODERATE_REVIEWS)).toBe(true);
+      expect(adminPerms.includes(PERMISSIONS.MANAGE_DROPZONES)).toBe(true);
+      expect(superAdminPerms.includes(PERMISSIONS.MANAGE_USERS)).toBe(true);
 
       expect(superAdminPerms.length).toBeGreaterThan(adminPerms.length);
       expect(adminPerms.length).toBeGreaterThan(modPerms.length);
@@ -235,7 +292,7 @@ describe('RBAC & Authorization', () => {
       });
 
       // Moderators should be able to update submission status
-      if (hasPermission(UserRole.MODERATOR, 'MODERATE_SUBMISSIONS')) {
+      if (hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_SUBMISSIONS)) {
         const updatedSubmission = await prisma.dropzoneSubmission.update({
           where: { id: submission.id },
           data: { status: 'APPROVED' },
@@ -267,7 +324,7 @@ describe('RBAC & Authorization', () => {
       });
 
       // Moderators should be able to approve reviews
-      if (hasPermission(UserRole.MODERATOR, 'MODERATE_REVIEWS')) {
+      if (hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_REVIEWS)) {
         const approvedReview = await prisma.review.update({
           where: { id: review.id },
           data: { isApproved: true },
@@ -283,14 +340,22 @@ describe('RBAC & Authorization', () => {
 
   describe('API Key Management Access', () => {
     it('should restrict API key management to admins and super admins', () => {
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_API_KEYS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_API_KEYS')).toBe(true);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_API_KEYS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MANAGE_API_KEYS')).toBe(false);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(true);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_API_KEYS)).toBe(
+        true
+      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_API_KEYS)).toBe(
+        false
+      );
     });
 
     it('should allow admins to create API keys', async () => {
-      if (hasPermission(UserRole.ADMIN, 'MANAGE_API_KEYS')) {
+      if (hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_API_KEYS)) {
         const apiKey = await prisma.partnerApiKey.create({
           data: {
             name: 'RBAC Test Key',
@@ -326,15 +391,23 @@ describe('RBAC & Authorization', () => {
 
   describe('Analytics and Reporting Access', () => {
     it('should allow admins and super admins to view analytics', () => {
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'VIEW_ANALYTICS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'VIEW_ANALYTICS')).toBe(true);
-      expect(hasPermission(UserRole.MODERATOR, 'VIEW_ANALYTICS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'VIEW_ANALYTICS')).toBe(false);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.VIEW_ANALYTICS)
+      ).toBe(true);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.VIEW_ANALYTICS)).toBe(
+        true
+      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.VIEW_ANALYTICS)
+      ).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.VIEW_ANALYTICS)).toBe(
+        false
+      );
     });
 
     it('should restrict sensitive user data to super admins', async () => {
       // Only super admins should access all user data
-      if (hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_USERS')) {
+      if (hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_USERS)) {
         const allUsers = await prisma.user.findMany({
           select: {
             id: true,
@@ -348,8 +421,12 @@ describe('RBAC & Authorization', () => {
       }
 
       // Admins and moderators should not access user management data
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_USERS')).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
     });
   });
 
@@ -371,7 +448,8 @@ describe('RBAC & Authorization', () => {
 
       expect(sessionUser?.role).toBe(UserRole.ADMIN);
       expect(
-        sessionUser?.role && hasPermission(sessionUser.role, 'MANAGE_DROPZONES')
+        sessionUser?.role &&
+          hasPermission(sessionUser.role, PERMISSIONS.MANAGE_DROPZONES)
       ).toBe(true);
 
       await prisma.session.delete({ where: { id: session.id } });
@@ -379,29 +457,51 @@ describe('RBAC & Authorization', () => {
 
     it('should enforce role-based route protection', () => {
       // Test super admin routes
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_USERS')).toBe(true);
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_API_KEYS')).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_USERS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(true);
 
       // Test admin routes
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_DROPZONES')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_USERS')).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_DROPZONES)).toBe(
+        true
+      );
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
 
       // Test moderator routes
-      expect(hasPermission(UserRole.MODERATOR, 'MODERATE_REVIEWS')).toBe(true);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_DROPZONES')).toBe(false);
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_REVIEWS)
+      ).toBe(true);
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_DROPZONES)
+      ).toBe(false);
 
       // Test user restrictions
-      expect(hasPermission(UserRole.USER, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MODERATE_REVIEWS')).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MODERATE_REVIEWS)).toBe(
+        false
+      );
     });
   });
 
   describe('Security and Edge Cases', () => {
     it('should prevent privilege escalation', () => {
       // Users cannot elevate their own permissions
-      expect(hasPermission(UserRole.USER, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_API_KEYS')).toBe(false);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_USERS')).toBe(false);
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_API_KEYS)
+      ).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
     });
 
     it('should handle role changes securely', async () => {
@@ -415,7 +515,7 @@ describe('RBAC & Authorization', () => {
       });
 
       // Only super admins should be able to change user roles
-      if (hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_USERS')) {
+      if (hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_USERS)) {
         const updatedUser = await prisma.user.update({
           where: { id: testUser.id },
           data: { role: UserRole.MODERATOR },
@@ -457,9 +557,9 @@ describe('RBAC & Authorization', () => {
       const start = performance.now();
 
       for (let i = 0; i < 100; i++) {
-        hasPermission(UserRole.ADMIN, 'MANAGE_DROPZONES');
-        hasPermission(UserRole.MODERATOR, 'MODERATE_REVIEWS');
-        hasPermission(UserRole.USER, 'SAVE_DROPZONES');
+        hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_DROPZONES);
+        hasPermission(UserRole.MODERATOR, PERMISSIONS.MODERATE_REVIEWS);
+        hasPermission(UserRole.USER, PERMISSIONS.SAVE_DROPZONES);
       }
 
       const duration = performance.now() - start;
@@ -551,10 +651,18 @@ describe('RBAC & Authorization', () => {
     });
 
     it('should validate user management permissions', () => {
-      expect(hasPermission(UserRole.SUPER_ADMIN, 'MANAGE_USERS')).toBe(true);
-      expect(hasPermission(UserRole.ADMIN, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.MODERATOR, 'MANAGE_USERS')).toBe(false);
-      expect(hasPermission(UserRole.USER, 'MANAGE_USERS')).toBe(false);
+      expect(
+        hasPermission(UserRole.SUPER_ADMIN, PERMISSIONS.MANAGE_USERS)
+      ).toBe(true);
+      expect(hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.MODERATOR, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
+      expect(hasPermission(UserRole.USER, PERMISSIONS.MANAGE_USERS)).toBe(
+        false
+      );
     });
 
     it('should handle permission inheritance correctly', () => {

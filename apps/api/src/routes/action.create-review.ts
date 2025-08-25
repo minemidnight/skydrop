@@ -1,34 +1,37 @@
-import { json, type ActionFunctionArgs } from 'react-router-dom';
+import type { Context } from 'hono';
 
-import { env } from '~/lib/env';
+export async function action(c: Context) {
+  try {
+    const formData = await c.req.formData();
+    const reviewData = Object.fromEntries(formData);
 
-export async function action({ request }: ActionFunctionArgs) {
-  const formData = await request.formData();
-  const reviewData = Object.fromEntries(formData);
+    // Convert form data to the correct types for the API
+    const payload = {
+      ...reviewData,
+      rating: parseInt(reviewData.rating as string, 10),
+      isAnonymous: reviewData.isAnonymous === 'on',
+    };
 
-  // Convert form data to the correct types for the API
-  const payload = {
-    ...reviewData,
-    rating: parseInt(reviewData.rating as string, 10),
-    isAnonymous: reviewData.isAnonymous === 'on',
-  };
+    // Forward to the reviews endpoint
+    const response = await fetch(`${process.env.VITE_API_URL}/api/reviews`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: c.req.header('Cookie') ?? '',
+      },
+      body: JSON.stringify(payload),
+    });
 
-  const response = await fetch(`${env.VITE_API_URL}/api/reviews`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Cookie: request.headers.get('Cookie') ?? '',
-    },
-    body: JSON.stringify(payload),
-  });
+    if (!response.ok) {
+      const res = await response.json().catch(() => ({}));
+      return c.json(
+        { error: res.error ?? 'Failed to submit review.' },
+        { status: response.status as any }
+      );
+    }
 
-  if (!response.ok) {
-    const res = await response.json();
-    return json(
-      { error: res.error ?? 'Failed to submit review.' },
-      { status: response.status }
-    );
+    return c.json({ success: true });
+  } catch {
+    return c.json({ error: 'Internal server error' }, 500);
   }
-
-  return json({ success: true });
 }

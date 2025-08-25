@@ -55,8 +55,8 @@ async function buildApplication(
     const buildRequired = await checkIfBuildRequired();
 
     if (buildRequired) {
-      // Build the Next.js application with Turbopack
-      await execa('npm', ['run', 'build'], {
+      // Build the application using Turbo
+      await execa('npx', ['turbo', 'build'], {
         cwd: process.cwd(),
         stdio: 'pipe',
       });

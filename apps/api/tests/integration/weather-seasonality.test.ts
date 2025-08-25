@@ -31,12 +31,14 @@ describe('Weather & Seasonality', () => {
   it('should store weather data by month', async () => {
     const weatherData = await prisma.weatherData.create({
       data: {
-        dropzoneId: testDropzone.id,
+        dropzoneId: testDropzone.id as string,
         month: 6,
         avgTempCelsius: 25.5,
         avgWindSpeedKmh: 15.2,
         rainyDaysPct: 30.0,
         jumpableDaysPct: 85.0,
+        data: {},
+        lastUpdated: new Date(),
       },
     });
 
@@ -51,18 +53,28 @@ describe('Weather & Seasonality', () => {
   it('should enforce unique dropzone-month combinations', async () => {
     await prisma.weatherData.create({
       data: {
-        dropzoneId: testDropzone.id,
+        dropzoneId: testDropzone.id as string,
         month: 7,
         avgTempCelsius: 28.0,
+        avgWindSpeedKmh: 12.0,
+        rainyDaysPct: 20.0,
+        jumpableDaysPct: 90.0,
+        data: {},
+        lastUpdated: new Date(),
       },
     });
 
     await expect(
       prisma.weatherData.create({
         data: {
-          dropzoneId: testDropzone.id,
+          dropzoneId: testDropzone.id as string,
           month: 7,
           avgTempCelsius: 29.0,
+          avgWindSpeedKmh: 11.0,
+          rainyDaysPct: 15.0,
+          jumpableDaysPct: 95.0,
+          data: {},
+          lastUpdated: new Date(),
         },
       })
     ).rejects.toThrow();
@@ -79,9 +91,14 @@ describe('Weather & Seasonality', () => {
     for (const data of months) {
       await prisma.weatherData.create({
         data: {
-          dropzoneId: testDropzone.id,
+          dropzoneId: testDropzone.id as string,
           month: data.month,
+          avgTempCelsius: 20.0,
+          avgWindSpeedKmh: 15.0,
+          rainyDaysPct: 25.0,
           jumpableDaysPct: data.jumpable,
+          data: {},
+          lastUpdated: new Date(),
         },
       });
     }
@@ -111,11 +128,14 @@ describe('Weather & Seasonality', () => {
 
     const weatherData = await prisma.weatherData.create({
       data: {
-        dropzoneId: testDropzone.id,
+        dropzoneId: testDropzone.id as string,
         month: apiResponse.monthly[0].month,
         avgTempCelsius: apiResponse.monthly[0].temperature.avg,
         avgWindSpeedKmh: apiResponse.monthly[0].wind.avg,
         rainyDaysPct: apiResponse.monthly[0].precipitation.percentage,
+        jumpableDaysPct: 80.0,
+        data: {},
+        lastUpdated: new Date(),
       },
     });
 

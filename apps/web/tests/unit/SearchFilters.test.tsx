@@ -63,8 +63,11 @@ describe('SearchFilters Component', () => {
     });
 
     expect(
-      (screen.getByPlaceholderText(/name, city, or region/i) as HTMLInputElement)
-        .value
+      (
+        screen.getByPlaceholderText(
+          /name, city, or region/i
+        ) as HTMLInputElement
+      ).value
     ).toBe('');
     expect(
       (screen.getByLabelText(/aff program/i) as HTMLInputElement).checked

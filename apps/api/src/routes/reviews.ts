@@ -1,8 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
+import prisma from '@skydrop/db';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import prisma from '@skydrop/db';
 import logger from '../lib/logger';
 import { authMiddleware, AppContext } from '../middleware/auth';
 

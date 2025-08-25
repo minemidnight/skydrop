@@ -2,7 +2,6 @@ import { serve } from '@hono/node-server';
 import { prometheus } from '@hono/prometheus';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { logger as pinoHttp } from 'pino-http';
 
 import logger from './lib/logger';
 import adminRoutes from './routes/admin';
@@ -20,26 +19,22 @@ const { printMetrics, registerMetrics } = prometheus();
 // Metrics Middleware
 app.use('*', registerMetrics);
 
-// Structured Logging Middleware using pino-http
-app.use(
-  '*',
-  pinoHttp({
-    logger,
-    // Define custom serializers for Hono's request and response objects
-    serializers: {
-      req: req => ({
-        method: req.method,
-        url: req.url,
-        headers: req.headers,
-        remoteAddress: req.remoteAddress,
-      }),
-      res: res => ({
-        statusCode: res.statusCode,
-        headers: res.headers,
-      }),
+// Simple logging middleware for Hono
+app.use('*', async (c, next) => {
+  const start = Date.now();
+  await next();
+  const end = Date.now();
+  logger.info(
+    {
+      method: c.req.method,
+      url: c.req.url,
+      status: c.res.status,
+      duration: end - start,
+      userAgent: c.req.header('User-Agent'),
     },
-  })
-);
+    'Request completed'
+  );
+});
 
 // Environment-driven CORS Configuration
 const allowedOrigins = (

@@ -1,6 +1,6 @@
 import { defer } from 'react-router-dom';
-import { createMockDropzone, mockFetch } from '@/test-utils';
 
+import { createMockDropzone, mockFetch } from '@/test-utils';
 import { loader as homeLoader } from '~/routes/home';
 
 vi.mock('react-router-dom', async importOriginal => {

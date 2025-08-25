@@ -1,8 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
+import prisma from '@skydrop/db';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import prisma from '@skydrop/db';
 import { authMiddleware, AppContext } from '../middleware/auth';
 
 const savedRoutes = new Hono<AppContext>();

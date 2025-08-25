@@ -1,11 +1,9 @@
-import path from 'path';
+import { reactRouter } from '@react-router/dev/vite';
+import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
-import react from '@vitejs/plugin-react';
-import tsconfigPaths from 'vite-tsconfig-paths';
-
 export default defineConfig({
-  plugins: [react(), tsconfigPaths()],
+  plugins: [reactRouter(), tsconfigPaths()],
   test: {
     globals: true,
     environment: 'jsdom',

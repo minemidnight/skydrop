@@ -1,9 +1,9 @@
 import { zValidator } from '@hono/zod-validator';
 import { Prisma } from '@prisma/client';
+import { prisma } from '@skydrop/db';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import prisma from '@skydrop/db';
 import logger from '../lib/logger';
 
 const dropzoneRoutes = new Hono();

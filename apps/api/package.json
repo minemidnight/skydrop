@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@hono/node-server": "^1.14.2",
+    "@hono/prometheus": "^1.0.2",
     "@hono/zod-validator": "0.7.2",
     "@oslojs/crypto": "^1.0.1",
     "@oslojs/encoding": "^1.0.1",

@@ -1,0 +1,27 @@
+# SkyDrop Base Dockerfile - Shared layers for API and Web services
+FROM node:24-slim AS base
+
+# Enable corepack for pnpm management
+RUN corepack enable
+
+# Install dependencies only when needed
+FROM base AS deps
+WORKDIR /app
+
+# Copy workspace files
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml turbo.json ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+
+# Install dependencies
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile --ignore-scripts
+
+# Production base with common setup
+FROM base AS prod-base
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Create a non-root user group
+RUN addgroup --system --gid 1001 nodejs

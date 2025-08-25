@@ -2,9 +2,8 @@ import { render, screen, act } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 import { createMockDropzone, mockFetch } from '@/test-utils';
-
-import { AuthProvider } from '~/lib/auth';
 import { DropzoneList } from '~/components/DropzoneList';
+import { AuthProvider } from '~/lib/auth';
 
 const mockDropzones = [
   createMockDropzone({ id: 'dz1', name: 'Skydive Alpha' }),

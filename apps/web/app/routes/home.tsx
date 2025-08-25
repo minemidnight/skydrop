@@ -58,12 +58,14 @@ async function loadMarkers(params: URLSearchParams) {
   }
   const data = await response.json();
   return (
-    (data.data as Dropzone[] | undefined)?.map(dz => ({
-      id: dz.id,
-      name: dz.name,
-      latitude: dz.latitude,
-      longitude: dz.longitude,
-    })) ?? []
+    (data.data as Dropzone[] | undefined)
+      ?.filter(dz => dz && dz.id)
+      .map(dz => ({
+        id: dz.id,
+        name: dz.name,
+        latitude: dz.latitude,
+        longitude: dz.longitude,
+      })) ?? []
   );
 }
 

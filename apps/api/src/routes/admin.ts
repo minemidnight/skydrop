@@ -1,10 +1,10 @@
 import { zValidator } from '@hono/zod-validator';
 import { AuditAction, Dropzone, Prisma } from '@prisma/client';
-import { hasPermission, UserRole } from '@skydrop/shared';
+import { prisma } from '@skydrop/db';
+import { hasPermission, UserRole, PERMISSIONS } from '@skydrop/shared';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import prisma from '@skydrop/db';
 import logger from '../lib/logger';
 import { authMiddleware, AppContext } from '../middleware/auth';
 
@@ -16,8 +16,8 @@ adminRoutes.use('*', authMiddleware, async (c, next) => {
   // Broaden permission check for admin section
   if (
     !user ||
-    (!hasPermission(user.role as UserRole, 'MODERATE_SUBMISSIONS') &&
-      !hasPermission(user.role as UserRole, 'MODERATE_REVIEWS'))
+    (!hasPermission(user.role as UserRole, PERMISSIONS.MODERATE_SUBMISSIONS) &&
+      !hasPermission(user.role as UserRole, PERMISSIONS.MODERATE_REVIEWS))
   ) {
     return c.json({ error: 'Forbidden: Insufficient permissions' }, 403);
   }

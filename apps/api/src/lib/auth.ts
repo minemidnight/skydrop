@@ -1,7 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-import { sha256 } from '@oslojs/crypto';
-import { encodeHex } from '@oslojs/encoding';
-import { randomBytes } from 'crypto';
+import { randomBytes, createHash } from 'crypto';
 
 import { prisma } from '@skydrop/db';
 
@@ -27,7 +24,7 @@ export interface DatabaseUserAttributes {
 // Generate a secure session ID
 function generateSessionId(): string {
   const bytes = randomBytes(25);
-  return encodeHex(bytes);
+  return bytes.toString('hex');
 }
 
 const sessionExpiresInSeconds = 60 * 60 * 24 * 30; // 30 days
@@ -107,6 +104,17 @@ export async function invalidateAllSessions(userId: string): Promise<void> {
   await prisma.session.deleteMany({ where: { userId } });
 }
 
+// Utility functions
+export function generateId(): string;
+export function generateId(length: number): string;
+export function generateId(length?: number): string {
+  if (length === undefined) {
+    return generateSessionId();
+  }
+  const bytes = randomBytes(Math.ceil(length / 2));
+  return bytes.toString('hex').slice(0, length);
+}
+
 export async function createUser(data: {
   email: string;
   name?: string;
@@ -114,9 +122,10 @@ export async function createUser(data: {
 }): Promise<User> {
   const user = await prisma.user.create({
     data: {
+      id: generateId(),
       email: data.email,
-      name: data.name || null,
-      role: data.role || 'USER',
+      name: data.name ?? null,
+      role: data.role ?? 'USER',
     },
   });
 
@@ -186,33 +195,20 @@ export function readSessionCookie(cookieHeader: string): string | null {
   return sessionId === '' ? null : sessionId;
 }
 
-// Utility functions
-export function generateId(): string {
-  return generateSessionId();
-}
-
-export function generateId(length: number): string {
-  const bytes = randomBytes(Math.ceil(length / 2));
-  return encodeHex(bytes).slice(0, length);
-}
-
 export async function hashPassword(password: string): Promise<string> {
-  const hash = await sha256(password);
-  return encodeHex(hash);
+  const hash = createHash('sha256').update(password).digest('hex');
+  return hash;
 }
 
 export async function verifyPassword(
   password: string,
   hash: string
 ): Promise<boolean> {
-  const passwordHash = await sha256(password);
-  const passwordHashHex = encodeHex(passwordHash);
-  return passwordHashHex === hash;
+  const passwordHash = createHash('sha256').update(password).digest('hex');
+  return passwordHash === hash;
 }
 
-// Re-export crypto utilities for use in other modules
-export { sha256 } from '@oslojs/crypto';
-export { encodeHex } from '@oslojs/encoding';
+// Note: Using Node.js crypto instead of @oslojs/crypto
 
 // Time utilities for magic links
 export function createDate(timeSpan: { amount: number; unit: string }): Date {

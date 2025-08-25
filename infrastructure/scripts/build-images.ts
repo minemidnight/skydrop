@@ -40,7 +40,8 @@ class ImageBuilder {
     const requiredFiles = [
       'apps/web/package.json',
       'apps/api/package.json',
-      'infrastructure/local/app/app-deployment.yaml',
+      'infrastructure/local/web/web-deployment.yaml',
+      'infrastructure/local/api/api-deployment.yaml',
     ];
 
     for (const file of requiredFiles) {
@@ -57,6 +58,70 @@ class ImageBuilder {
   ): string {
     const baseTag = tag ?? environment;
     return `skydrop-${service}:${baseTag}`;
+  }
+
+  private buildBaseImage(): void {
+    const depsImageName = 'skydrop-base-deps:latest';
+    const prodImageName = 'skydrop-base-prod:latest';
+    const dockerfilePath = join(this.projectRoot, 'Dockerfile.base');
+
+    if (!existsSync(dockerfilePath)) {
+      throw new Error(`Base Dockerfile not found: ${dockerfilePath}`);
+    }
+
+    // Build the dependencies stage first
+    this.log(`Building base dependencies image: ${depsImageName}`);
+
+    const depsBuildArgs: string[] = [
+      'docker',
+      'build',
+      '-f',
+      dockerfilePath,
+      '-t',
+      depsImageName,
+      '--target',
+      'deps',
+    ];
+
+    depsBuildArgs.push('.');
+
+    try {
+      execSync(depsBuildArgs.join(' '), {
+        stdio: 'inherit',
+        cwd: this.projectRoot,
+      });
+      this.log(`Successfully built dependencies base image: ${depsImageName}`);
+    } catch (error) {
+      this.log(`Failed to build dependencies base image: ${error}`, 'error');
+      throw error;
+    }
+
+    // Build the production base stage
+    this.log(`Building production base image: ${prodImageName}`);
+
+    const prodBuildArgs: string[] = [
+      'docker',
+      'build',
+      '-f',
+      dockerfilePath,
+      '-t',
+      prodImageName,
+      '--target',
+      'prod-base',
+    ];
+
+    prodBuildArgs.push('.');
+
+    try {
+      execSync(prodBuildArgs.join(' '), {
+        stdio: 'inherit',
+        cwd: this.projectRoot,
+      });
+      this.log(`Successfully built production base image: ${prodImageName}`);
+    } catch (error) {
+      this.log(`Failed to build production base image: ${error}`, 'error');
+      throw error;
+    }
   }
 
   private buildDockerImage(service: string, options: BuildOptions): void {
@@ -157,6 +222,10 @@ class ImageBuilder {
   async build(options: BuildOptions): Promise<void> {
     try {
       this.validateEnvironment();
+
+      // Build the base image first to share common layers
+      this.log('Building shared base image for layer optimization...');
+      this.buildBaseImage();
 
       const servicesToBuild =
         options.service === 'all' ? ['web', 'api'] : [options.service];

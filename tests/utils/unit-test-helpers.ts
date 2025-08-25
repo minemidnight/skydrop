@@ -5,7 +5,6 @@
 import { vi } from 'vitest';
 
 declare global {
-  // eslint-disable-next-line no-var
   var window: Window & typeof globalThis;
 }
 
@@ -41,13 +40,18 @@ export const resetMocks = () => {
 export const createMockDropzone = (overrides = {}) => ({
   id: 'test-dropzone-1',
   name: 'Test Dropzone',
+  description: 'A great place for skydiving adventures.',
   country: 'United States',
   region: 'California',
+  city: 'Test City',
   latitude: 37.7749,
   longitude: -122.4194,
   currency: 'USD',
   priceTandem: 250,
   priceAff: 400,
+  hasAff: true,
+  isYearRound: true,
+  indoorTunnel: false,
   email: 'test@example.com',
   website: 'https://example.com',
   phone: '+1234567890',

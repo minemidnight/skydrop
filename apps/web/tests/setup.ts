@@ -1,12 +1,15 @@
 import '@testing-library/jest-dom/vitest';
+
 import { cleanup } from '@testing-library/react';
+import { config } from 'dotenv';
+import { AbortController } from 'node-abort-controller';
 import { afterEach, vi } from 'vitest';
 
-// Only polyfill AbortController if it's not already available
-if (!global.AbortController) {
-  const { AbortController } = require('node-abort-controller');
-  global.AbortController = AbortController;
-}
+// Load environment variables from the root .env file for all web tests
+config({ path: '../../.env' });
+
+// Polyfill AbortController for React Router v7 and other fetch operations in JSDOM
+global.AbortController = AbortController;
 
 // Mock the `fetch` API globally for all tests
 global.fetch = vi.fn();
@@ -24,4 +27,8 @@ vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 // Ensure that we clean up the JSDOM environment after each test.
 afterEach(() => {
   cleanup();
+  // Reset all mocks to prevent test interference
+  vi.restoreAllMocks();
+  // Reset fetch mock to default
+  global.fetch = vi.fn();
 });

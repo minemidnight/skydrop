@@ -7,6 +7,7 @@
 
 import { PrismaClient } from '@prisma/client';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+
 import { generateId, sha256, encodeHex } from '../../src/lib/auth';
 
 const prisma = new PrismaClient();

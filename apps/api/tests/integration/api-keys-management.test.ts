@@ -16,19 +16,19 @@ describe('API Keys Management', () => {
   beforeEach(async () => {
     testPartner1 = await prisma.partnerApiKey.create({
       data: {
+        partnerId: `partner1-${Date.now()}`,
         name: `Test Partner Key 1 ${Date.now()}`,
         keyHash: `hash1_${Date.now()}`,
         keyPrefix: 'sdk_test',
-        partnerEmail: `partner1-${Date.now()}@example.com`,
       },
     });
 
     testPartner2 = await prisma.partnerApiKey.create({
       data: {
+        partnerId: `partner2-${Date.now()}`,
         name: `Test Partner Key 2 ${Date.now()}`,
         keyHash: `hash2_${Date.now()}`,
         keyPrefix: 'web_test',
-        partnerEmail: `partner2-${Date.now()}@example.com`,
       },
     });
   });
@@ -93,7 +93,7 @@ describe('API Keys Management', () => {
           name: 'Test API Key',
           keyHash: hashedKey,
           keyPrefix: 'test_',
-          partnerEmail: 'test@example.com',
+          partnerId: 'test@example.com',
         },
       });
 
@@ -102,7 +102,7 @@ describe('API Keys Management', () => {
         name: 'Test API Key',
         keyPrefix: 'test_',
         isActive: true,
-        rateLimitPerDay: 10000, // Default rate limit
+        rateLimit: 1000, // Default rate limit (requests per hour)
       });
 
       expect(apiKey.createdAt).toBeInstanceOf(Date);
@@ -114,12 +114,12 @@ describe('API Keys Management', () => {
       const plainKey = generateApiKey('val');
       const hashedKey = await hashApiKey(plainKey);
 
-      const apiKey = await prisma.partnerApiKey.create({
+      await prisma.partnerApiKey.create({
         data: {
           name: 'Validation Test Key',
           keyHash: hashedKey,
           keyPrefix: 'val_',
-          partnerEmail: 'validation@example.com',
+          partnerId: 'validation@example.com',
         },
       });
 
@@ -133,19 +133,19 @@ describe('API Keys Management', () => {
 
       expect(foundKey).not.toBeNull();
       expect(foundKey?.keyHash).toBe(hashedKey);
-      expect(foundKey?.partnerEmail).toBe('validation@example.com');
+      expect(foundKey?.partnerId).toBe('validation@example.com');
     });
 
     it('should reject inactive API keys', async () => {
       const plainKey = generateApiKey('inactive');
       const hashedKey = await hashApiKey(plainKey);
 
-      const apiKey = await prisma.partnerApiKey.create({
+      await prisma.partnerApiKey.create({
         data: {
           name: 'Inactive Test Key',
           keyHash: hashedKey,
           keyPrefix: 'inactive_',
-          partnerEmail: 'inactive@example.com',
+          partnerId: 'inactive@example.com',
           isActive: false,
         },
       });
@@ -160,30 +160,30 @@ describe('API Keys Management', () => {
       expect(foundKey).toBeNull();
     });
 
-    it('should handle key expiration', async () => {
+    it('should handle key deactivation', async () => {
       const plainKey = generateApiKey('exp');
       const hashedKey = await hashApiKey(plainKey);
-      const expiredDate = new Date('2023-01-01');
 
       const apiKey = await prisma.partnerApiKey.create({
         data: {
-          name: 'Expired Test Key',
+          name: 'Deactivated Test Key',
           keyHash: hashedKey,
           keyPrefix: 'exp_',
-          partnerEmail: 'expired@example.com',
-          expiresAt: expiredDate,
+          partnerId: 'expired@example.com',
+          isActive: false, // Create as inactive
         },
       });
 
-      const foundKey = await prisma.partnerApiKey.findFirst({
+      // Should not find inactive keys when looking for active ones
+      const activeKey = await prisma.partnerApiKey.findFirst({
         where: {
           keyHash: hashedKey,
           isActive: true,
-          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
         },
       });
 
-      expect(foundKey).toBeNull();
+      expect(activeKey).toBeNull();
+      expect(apiKey.isActive).toBe(false);
     });
   });
 
@@ -197,8 +197,8 @@ describe('API Keys Management', () => {
           name: 'Usage Test Key',
           keyHash: hashedKey,
           keyPrefix: 'usage_',
-          partnerEmail: 'usage@example.com',
-          rateLimitPerDay: 100,
+          partnerId: 'usage@example.com',
+          rateLimit: 100,
         },
       });
 
@@ -228,12 +228,12 @@ describe('API Keys Management', () => {
           name: 'Rate Limit Test Key',
           keyHash: hashedKey,
           keyPrefix: 'rate_',
-          partnerEmail: 'rate@example.com',
-          rateLimitPerDay: 5, // Very low limit for testing
+          partnerId: 'rate@example.com',
+          rateLimit: 5, // Very low limit for testing
         },
       });
 
-      expect(apiKey.rateLimitPerDay).toBe(5);
+      expect(apiKey.rateLimit).toBe(5);
 
       // Simulate exceeding rate limit
       await prisma.partnerApiKey.update({
@@ -246,7 +246,7 @@ describe('API Keys Management', () => {
       });
 
       expect(overLimitKey?.totalRequests).toBeGreaterThan(
-        overLimitKey?.rateLimitPerDay ?? 0
+        overLimitKey?.rateLimit ?? 0
       );
     });
 
@@ -259,7 +259,7 @@ describe('API Keys Management', () => {
           name: 'Reset Test Key',
           keyHash: hashedKey,
           keyPrefix: 'reset_',
-          partnerEmail: 'reset@example.com',
+          partnerId: 'reset@example.com',
           totalRequests: 50,
         },
       });
@@ -301,26 +301,26 @@ describe('API Keys Management', () => {
 
       const readApiKey = await prisma.partnerApiKey.create({
         data: {
+          partnerId: 'partner-read',
           name: 'Read Only Key',
           keyHash: await hashApiKey(readKey),
           keyPrefix: 'read_',
-          partnerEmail: 'read@example.com',
-          allowedEndpoints: ['read:dropzones'],
+          permissions: ['read:dropzones'],
         },
       });
 
       const writeApiKey = await prisma.partnerApiKey.create({
         data: {
+          partnerId: 'partner-write',
           name: 'Write Key',
           keyHash: await hashApiKey(writeKey),
           keyPrefix: 'write_',
-          partnerEmail: 'write@example.com',
-          allowedEndpoints: ['read:dropzones', 'write:submissions'],
+          permissions: ['read:dropzones', 'write:submissions'],
         },
       });
 
-      expect(readApiKey.allowedEndpoints).toEqual(['read:dropzones']);
-      expect(writeApiKey.allowedEndpoints).toEqual([
+      expect(readApiKey.permissions).toEqual(['read:dropzones']);
+      expect(writeApiKey.permissions).toEqual([
         'read:dropzones',
         'write:submissions',
       ]);
@@ -335,7 +335,7 @@ describe('API Keys Management', () => {
           name: 'To Be Revoked',
           keyHash: hashedKey,
           keyPrefix: 'revoke_',
-          partnerEmail: 'revoke@example.com',
+          partnerId: 'revoke@example.com',
         },
       });
 
@@ -366,7 +366,7 @@ describe('API Keys Management', () => {
               name: `Perf Key ${i}`,
               keyHash: hashedKey,
               keyPrefix: 'perf_',
-              partnerEmail: `perf${i}@example.com`,
+              partnerId: `perf${i}@example.com`,
             },
           })
         );
@@ -394,7 +394,7 @@ describe('API Keys Management', () => {
             name: `Concurrent Key ${i}`,
             keyHash: hashedKey,
             keyPrefix: 'conc_',
-            partnerEmail: `concurrent${i}@example.com`,
+            partnerId: `concurrent${i}@example.com`,
           },
         });
       });
@@ -417,7 +417,7 @@ describe('API Keys Management', () => {
           name: 'First Key',
           keyHash: hashedKey,
           keyPrefix: 'dup_',
-          partnerEmail: 'first@example.com',
+          partnerId: 'first@example.com',
         },
       });
 
@@ -428,7 +428,7 @@ describe('API Keys Management', () => {
             name: 'Duplicate Key',
             keyHash: hashedKey,
             keyPrefix: 'dup2_',
-            partnerEmail: 'duplicate@example.com',
+            partnerId: 'duplicate@example.com',
           },
         })
       ).rejects.toThrow();

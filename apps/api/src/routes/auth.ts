@@ -1,16 +1,18 @@
 import { zValidator } from '@hono/zod-validator';
+import { prisma } from '@skydrop/db';
 import { Hono } from 'hono';
-import { generateId, sha256, encodeHex } from '../lib/auth';
 import { z } from 'zod';
 
-import { prisma } from '@skydrop/db';
 import {
+  generateId,
+  hashPassword,
   createSession,
   createSessionCookie,
   createBlankSessionCookie,
   readSessionCookie,
   validateSession,
   invalidateSession,
+  createDate,
 } from '../lib/auth';
 
 const authRoutes = new Hono();
@@ -25,11 +27,11 @@ authRoutes.post('/magic-link', zValidator('json', emailSchema), async c => {
 
   let user = await prisma.user.findUnique({ where: { email } });
   user ??= await prisma.user.create({
-    data: { id: generateId(15), email, name: email.split('@')[0] },
+    data: { id: generateId(15), email, name: email.split('@')[0] ?? null },
   });
 
   const token = generateId();
-  const tokenHash = await sha256(token);
+  const tokenHash = await hashPassword(token);
 
   await prisma.magicLinkToken.create({
     data: {
@@ -56,7 +58,7 @@ authRoutes.get('/verify', async c => {
     return c.json({ error: 'Invalid token' }, 400);
   }
 
-  const tokenHash = await sha256(token);
+  const tokenHash = await hashPassword(token);
 
   const magicLink = await prisma.magicLinkToken.findUnique({
     where: { tokenHash },
@@ -96,7 +98,7 @@ authRoutes.get('/session', async c => {
   );
   c.header('Set-Cookie', sessionCookie);
 
-  return c.json({ user, session });
+  return c.json({ user: result.user, session: result.session });
 });
 
 authRoutes.post('/logout', async c => {

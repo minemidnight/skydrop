@@ -1,5 +1,8 @@
-/** @type {import('postcss-load-config').Config} */
-const config = {
+interface PostCSSConfig {
+  plugins: Record<string, any>;
+}
+
+const config: PostCSSConfig = {
   plugins: {
     '@tailwindcss/postcss': {},
     autoprefixer: {},

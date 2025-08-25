@@ -1,4 +1,38 @@
-module.exports = {
+interface LighthouseConfig {
+  ci: {
+    collect: {
+      url: string[];
+      startServerCommand: string;
+      startServerReadyPattern: string;
+      startServerReadyTimeout: number;
+      numberOfRuns: number;
+      settings: {
+        preset: string;
+        chromeFlags: string;
+        skipAudits: string[];
+        onlyCategories: string[];
+      };
+    };
+    assert: {
+      assertions: Record<
+        string,
+        string | [string, { minScore?: number; maxNumericValue?: number }]
+      >;
+    };
+    upload: {
+      target: string;
+    };
+    server: {
+      port: number;
+      storage: {
+        storageMethod: string;
+        storagePath: string;
+      };
+    };
+  };
+}
+
+const config: LighthouseConfig = {
   ci: {
     collect: {
       url: [
@@ -84,3 +118,5 @@ module.exports = {
     },
   },
 };
+
+export default config;

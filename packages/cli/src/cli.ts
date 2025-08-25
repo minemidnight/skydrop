@@ -21,7 +21,7 @@ import { resetCommand } from './commands/reset.js';
 import { createSecretsCommand } from './commands/secrets.js';
 import { setupCommand } from './commands/setup.js';
 import { statusCommand } from './commands/status.js';
-import { tokenCommand } from './commands/token.js';
+import { createTokenCommand } from './commands/token.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -71,7 +71,7 @@ clusterCommand(program);
 deployCommand(program);
 logsCommand(program);
 docsCommand(program);
-tokenCommand(program);
+program.addCommand(createTokenCommand());
 resetCommand(program);
 program.addCommand(createSecretsCommand());
 

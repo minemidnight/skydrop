@@ -2,7 +2,6 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { ReactNode } from 'react';
 
 import { mockFetch } from '@/test-utils';
-
 import { AuthProvider, useAuth } from '~/lib/auth';
 
 // Wrapper component to provide the AuthProvider context to the hook

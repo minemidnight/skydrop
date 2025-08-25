@@ -12,8 +12,8 @@ import {
   SubmissionStatus,
 } from '@prisma/client';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { generateId } from '../../src/lib/auth';
 
+import { generateId } from '../../src/lib/auth';
 import logger from '../../src/lib/logger';
 
 const prisma = new PrismaClient();
@@ -380,6 +380,7 @@ describe('Database Schema Validation', () => {
           fromCode: 'EUR',
           toCode: 'USD',
           rate: 1.08,
+          timestamp: new Date(),
           fetchedAt: new Date(),
         },
       });
@@ -393,6 +394,7 @@ describe('Database Schema Validation', () => {
             fromCode: 'EUR',
             toCode: 'USD', // Same combination
             rate: 1.09,
+            timestamp: new Date(),
           },
         })
       ).rejects.toThrow();
@@ -448,22 +450,17 @@ describe('Database Schema Validation', () => {
     it('should handle partner API key creation and validation', async () => {
       const apiKey = await prisma.partnerApiKey.create({
         data: {
+          partnerId: 'partner-123',
           name: 'Test Partner Key',
           keyHash: 'test-hash-value',
           keyPrefix: 'test_key',
-          partnerId: 'partner-123',
-          partnerEmail: 'partner@example.com',
-          rateLimitPerMinute: 100,
-          rateLimitPerHour: 1000,
-          rateLimitPerDay: 10000,
-          allowedEndpoints: ['/api/v1/dropzones', '/api/v1/reviews'],
-          notes: 'Test API key for partner integration',
+          permissions: ['/api/v1/dropzones', '/api/v1/reviews'],
         },
       });
 
       expect(apiKey.name).toBe('Test Partner Key');
       expect(apiKey.keyHash).toBe('test-hash-value');
-      expect(apiKey.allowedEndpoints).toEqual([
+      expect(apiKey.permissions).toEqual([
         '/api/v1/dropzones',
         '/api/v1/reviews',
       ]);
@@ -475,6 +472,7 @@ describe('Database Schema Validation', () => {
     it('should handle API key usage logging', async () => {
       const apiKey = await prisma.partnerApiKey.create({
         data: {
+          partnerId: 'partner-usage',
           name: 'Usage Test Key',
           keyHash: 'usage-hash',
           keyPrefix: 'usage_',
@@ -498,7 +496,7 @@ describe('Database Schema Validation', () => {
         },
       });
 
-      expect(usageLog.apiKey.name).toBe('Usage Test Key');
+      expect((usageLog as any).apiKey.name).toBe('Usage Test Key');
       expect(usageLog.responseCode).toBe(200);
       expect(usageLog.responseTime).toBe(150);
 

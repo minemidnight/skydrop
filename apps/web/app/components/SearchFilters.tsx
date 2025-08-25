@@ -15,8 +15,12 @@ export function SearchFilters() {
 
   // Local state for switches to control their values
   const [hasAff, setHasAff] = useState(searchParams.get('hasAff') === 'true');
-  const [isYearRound, setIsYearRound] = useState(searchParams.get('isYearRound') === 'true');
-  const [indoorTunnel, setIndoorTunnel] = useState(searchParams.get('indoorTunnel') === 'true');
+  const [isYearRound, setIsYearRound] = useState(
+    searchParams.get('isYearRound') === 'true'
+  );
+  const [indoorTunnel, setIndoorTunnel] = useState(
+    searchParams.get('indoorTunnel') === 'true'
+  );
 
   // Effect to trigger submission when the debounced search query changes.
   useEffect(() => {
@@ -102,7 +106,7 @@ export function SearchFilters() {
               name="hasAff"
               value="true"
               checked={hasAff}
-              onCheckedChange={(checked) => {
+              onCheckedChange={checked => {
                 setHasAff(checked);
                 const newSearchParams = new URLSearchParams(searchParams);
                 if (checked) {
@@ -121,7 +125,7 @@ export function SearchFilters() {
               name="isYearRound"
               value="true"
               checked={isYearRound}
-              onCheckedChange={(checked) => {
+              onCheckedChange={checked => {
                 setIsYearRound(checked);
                 const newSearchParams = new URLSearchParams(searchParams);
                 if (checked) {
@@ -140,7 +144,7 @@ export function SearchFilters() {
               name="indoorTunnel"
               value="true"
               checked={indoorTunnel}
-              onCheckedChange={(checked) => {
+              onCheckedChange={checked => {
                 setIndoorTunnel(checked);
                 const newSearchParams = new URLSearchParams(searchParams);
                 if (checked) {

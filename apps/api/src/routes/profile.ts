@@ -1,6 +1,6 @@
+import prisma from '@skydrop/db';
 import { Hono } from 'hono';
 
-import prisma from '@skydrop/db';
 import { authMiddleware, AppContext } from '../middleware/auth';
 
 const profileRoutes = new Hono<AppContext>();

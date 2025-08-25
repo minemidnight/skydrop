@@ -12,10 +12,14 @@ model ApiKey {
 model PartnerApiKey {
   id           String   @id @default(cuid())
   partnerId    String
+  name         String
+  keyPrefix    String?
   keyHash      String   @unique
   isActive     Boolean  @default(true)
   permissions  Json?
   rateLimit    Int      @default(1000) // requests per hour
+  totalRequests Int     @default(0)
+  lastUsedAt   DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -27,13 +31,18 @@ model PartnerApiKey {
 }
 
 model ApiKeyUsageLog {
-  id        String   @id @default(cuid())
-  apiKeyId  String
-  endpoint  String
-  method    String
+  id         String   @id @default(cuid())
+  apiKeyId   String
+  endpoint   String
+  method     String
   statusCode Int
+  responseCode Int?
+  userAgent  String?
+  ipAddress  String?
+  requestSize Int?
+  responseSize Int?
   responseTime Int // in milliseconds
-  createdAt DateTime @default(now())
+  createdAt  DateTime @default(now())
 
   apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
 

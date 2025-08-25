@@ -6,12 +6,17 @@
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
     "@types/node": "24.3.0",
-    "typescript": "5.9.2"
+    "@vitest/coverage-v8": "^3.1.4",
+    "typescript": "5.9.2",
+    "vitest": "^3.1.4"
   },
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage --passWithNoTests",
+    "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",

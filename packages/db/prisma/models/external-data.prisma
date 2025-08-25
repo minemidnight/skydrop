@@ -4,6 +4,7 @@ model CurrencyRate {
   toCode    String
   rate      Float
   timestamp DateTime
+  fetchedAt DateTime?
   createdAt DateTime @default(now())
 
   @@unique([fromCode, toCode, timestamp])
@@ -12,11 +13,21 @@ model CurrencyRate {
 }
 
 model WeatherData {
-  id          String   @id @default(cuid())
-  dropzoneId  String   @unique
-  data        Json
-  lastUpdated DateTime
-  createdAt   DateTime @default(now())
+  id             String   @id @default(cuid())
+  dropzoneId     String   @unique
+  month          Int
+  avgTempCelsius Float
+  avgWindSpeedKmh Float
+  rainyDaysPct   Float
+  jumpableDaysPct Float
+  cloudCoverPct  Float?
+  data           Json
+  lastUpdated    DateTime
+  createdAt      DateTime @default(now())
 
   dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([dropzoneId, month])
+  @@index([dropzoneId])
+  @@index([month])
 }

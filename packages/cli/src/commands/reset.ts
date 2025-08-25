@@ -36,7 +36,7 @@ async function performSafetyChecks(options: ResetOptions): Promise<void> {
   }
 
   // Multiple confirmations for safety
-  const questions = [
+  const questions: any[] = [
     {
       type: 'confirm',
       name: 'understand',
@@ -62,6 +62,7 @@ async function performSafetyChecks(options: ResetOptions): Promise<void> {
     type: 'input',
     name: 'typeConfirm',
     message: `Type "${chalk.red('DESTROY')}" to confirm:`,
+    default: '',
   });
 
   const answers = await inquirer.prompt<Answers>(questions);
