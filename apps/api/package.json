@@ -16,7 +16,7 @@
     "zod": "4.0.17"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20241218.0",
+    "@cloudflare/workers-types": "^4.20250823.0",
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/shared": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
