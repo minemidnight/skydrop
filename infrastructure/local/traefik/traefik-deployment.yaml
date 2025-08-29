@@ -32,7 +32,21 @@ spec:
           image: traefik:v3.1
           imagePullPolicy: IfNotPresent
           args:
-            - --configfile=/etc/traefik/traefik.yaml
+            - --api.dashboard=true
+            - --ping=true
+            - --entrypoints.web.address=:80
+            - --entrypoints.web.http.redirections.entrypoint.to=websecure
+            - --entrypoints.web.http.redirections.entrypoint.scheme=https
+            - --entrypoints.websecure.address=:443
+            - --entrypoints.dashboard.address=:9080
+            - --providers.kubernetescrd
+            - --providers.kubernetesingress
+            - --log.level=INFO
+            - --accesslog=true
+            - --metrics.prometheus=true
+            - --metrics.prometheus.addentrypointslabels=true
+            - --metrics.prometheus.addserviceslabels=true
+            - --metrics.prometheus.entrypoint=dashboard
           ports:
             - name: web
               containerPort: 80
@@ -49,18 +63,12 @@ spec:
               port: dashboard
             initialDelaySeconds: 10
             periodSeconds: 10
-            timeoutSeconds: 2
-            successThreshold: 1
-            failureThreshold: 3
           readinessProbe:
             httpGet:
               path: /ping
               port: dashboard
             initialDelaySeconds: 10
             periodSeconds: 10
-            timeoutSeconds: 2
-            successThreshold: 1
-            failureThreshold: 1
           resources:
             requests:
               memory: "128Mi"
@@ -76,17 +84,12 @@ spec:
               drop:
                 - ALL
           volumeMounts:
-            - name: config
-              mountPath: /etc/traefik
             - name: tmp
               mountPath: /tmp
             - name: certs
               mountPath: /etc/ssl/certs
               readOnly: true
       volumes:
-        - name: config
-          configMap:
-            name: traefik-config
         - name: tmp
           emptyDir: {}
         - name: certs
@@ -111,60 +114,15 @@ metadata:
     app.kubernetes.io/name: traefik
     app.kubernetes.io/instance: local
 rules:
-  - apiGroups:
-      - ""
-    resources:
-      - services
-      - endpoints
-      - secrets
-      - nodes
-    verbs:
-      - get
-      - list
-      - watch
-  - apiGroups:
-      - discovery.k8s.io
-    resources:
-      - endpointslices
-    verbs:
-      - get
-      - list
-      - watch
-  - apiGroups:
-      - extensions
-      - networking.k8s.io
-    resources:
-      - ingresses
-      - ingressclasses
-    verbs:
-      - get
-      - list
-      - watch
-  - apiGroups:
-      - extensions
-      - networking.k8s.io
-    resources:
-      - ingresses/status
-    verbs:
-      - update
-  - apiGroups:
-      - traefik.io
-      - traefik.containo.us
-    resources:
-      - middlewares
-      - middlewaretcps
-      - ingressroutes
-      - traefikservices
-      - ingressroutetcps
-      - ingressrouteudps
-      - tlsoptions
-      - tlsstores
-      - serverstransports
-      - serverstransporttcps
-    verbs:
-      - get
-      - list
-      - watch
+  - apiGroups: [""]
+    resources: ["services", "endpoints", "secrets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "ingressclasses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["traefik.io"]
+    resources: ["middlewares", "ingressroutes", "traefikservices", "tlsoptions"]
+    verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

@@ -1,14 +1,7 @@
-/**
- * Verification: Authentication & Saved Lists Tests
- *
- * Tests magic link authentication, session management, and saved dropzones functionality
- * Ensures proper user flows, security, and data persistence
- */
-
 import { PrismaClient } from '@prisma/client';
+import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-import { generateId, sha256, encodeHex } from '../../src/lib/auth';
+import { Argon2id } from 'oslo/password';
 
 const prisma = new PrismaClient();
 
@@ -44,9 +37,7 @@ describe('Authentication & Saved Lists', () => {
         data: { id: generateId(15), email },
       });
       const token = generateId(40);
-      const tokenHash = encodeHex(
-        await sha256(new TextEncoder().encode(token))
-      );
+      const tokenHash = await new Argon2id().hash(token);
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
       const magicLink = await prisma.magicLinkToken.create({

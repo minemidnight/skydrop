@@ -1,35 +1,39 @@
 # SkyDrop API Dockerfile
-# Use the shared base for common layers
-FROM skydrop-base-deps:latest AS deps
 
-# Build the API
-FROM deps AS builder
+# -----------------------------------------------------------------------------
+# Stage 1: Builder
+# Use the 'deps' stage from the base image, which has all node_modules.
+# -----------------------------------------------------------------------------
+FROM skydrop-base-deps:latest AS builder
 WORKDIR /app
 
-# Copy source code
-COPY apps/api ./apps/api
-COPY packages ./packages
+# Copy the rest of the monorepo source code
+COPY . .
 
-# Build the application using Turbo (dependencies will be built automatically)
+# Build the API application using Turborepo
+# This works because the 'deps' stage includes dev dependencies like TypeScript.
 RUN npx turbo build --filter=@skydrop/api
 
-# Production image, copy all the files and run
+# -----------------------------------------------------------------------------
+# Stage 2: Runner
+# Use the lean 'prod-base' for the final image.
+# -----------------------------------------------------------------------------
 FROM skydrop-base-prod:latest AS runner
 WORKDIR /app
 
 ENV PORT=47201
 
-# Create the API-specific user
-RUN adduser --system --uid 1001 hono
+# Copy production dependencies from the 'deps' stage
+COPY --from=builder /app/node_modules ./node_modules
+# Prune development dependencies
+RUN pnpm prune --prod
 
-# Copy the built application
-COPY --from=builder --chown=hono:nodejs /app/apps/api/dist ./dist
-COPY --from=builder --chown=hono:nodejs /app/apps/api/package.json ./package.json
-COPY --from=builder --chown=hono:nodejs /app/node_modules ./node_modules
+# Copy the built application from the 'builder' stage
+COPY --from=builder --chown=skydrop:nodejs /app/apps/api/dist ./dist
+COPY --from=builder --chown=skydrop:nodejs /app/apps/api/package.json ./package.json
 
-USER hono
+USER skydrop
 
 EXPOSE 47201
 
-# Start the server
 CMD ["node", "dist/index.js"]

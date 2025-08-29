@@ -1,35 +1,42 @@
 # SkyDrop Web Dockerfile
-# Use the shared base for common layers
-FROM skydrop-base-deps:latest AS deps
 
-# Build the web application
-FROM deps AS builder
+# -----------------------------------------------------------------------------
+# Stage 1: Builder
+# Use the 'deps' stage from the base image, which has all node_modules.
+# -----------------------------------------------------------------------------
+FROM skydrop-base-deps:latest AS builder
 WORKDIR /app
 
-# Copy source code
-COPY apps/web ./apps/web
-COPY packages ./packages
+# Copy the rest of the monorepo source code
+COPY . .
 
-# Build the application using Turbo (dependencies will be built automatically)
+# Build the Web application using Turborepo.
+# The output will be in 'apps/web/build'.
 RUN npx turbo build --filter=@skydrop/web
 
-# Production image, copy all the files and run
+# -----------------------------------------------------------------------------
+# Stage 2: Runner
+# Use the lean 'prod-base' for the final image.
+# -----------------------------------------------------------------------------
 FROM skydrop-base-prod:latest AS runner
 WORKDIR /app
 
 ENV PORT=47200
 
-# Create the web-specific user
-RUN adduser --system --uid 1001 remix
+# Copy production dependencies from the 'deps' stage and prune dev dependencies
+COPY --from=builder /app/node_modules ./node_modules
+RUN pnpm prune --prod
 
-# Copy the built application
-COPY --from=builder --chown=remix:nodejs /app/apps/web/public ./public
-COPY --from=builder --chown=remix:nodejs /app/apps/web/package.json ./package.json
-COPY --from=builder --chown=remix:nodejs /app/node_modules ./node_modules
+# Copy the built application from the 'builder' stage.
+# The output of 'react-router build' is a 'build' directory.
+COPY --from=builder --chown=skydrop:nodejs /app/apps/web/build ./build
+COPY --from=builder --chown=skydrop:nodejs /app/apps/web/public ./public
+COPY --from=builder --chown=skydrop:nodejs /app/apps/web/package.json ./package.json
 
-USER remix
+USER skydrop
 
 EXPOSE 47200
 
-# Start the server
-CMD ["node", "public/build/server/index.js"]
+# The React Router server is the entrypoint for the web app.
+# The path is relative to the WORKDIR.
+CMD ["node", "build/server/index.js"]

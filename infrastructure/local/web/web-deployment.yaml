@@ -50,19 +50,19 @@ spec:
               value: "https://api.local.skydrop.zone:47281"
           livenessProbe:
             httpGet:
-              path: /index.html
+              path: /health
               port: http
-            initialDelaySeconds: 5
-            periodSeconds: 10
+            initialDelaySeconds: 10
+            periodSeconds: 15
             timeoutSeconds: 5
             successThreshold: 1
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /index.html
+              path: /health
               port: http
             initialDelaySeconds: 5
-            periodSeconds: 5
+            periodSeconds: 10
             timeoutSeconds: 3
             successThreshold: 1
             failureThreshold: 3

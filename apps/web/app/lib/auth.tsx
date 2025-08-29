@@ -1,10 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from 'react';
+import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import { useRouteLoaderData } from 'react-router-dom';
 
 import { env } from './env';
 
@@ -17,44 +12,33 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
-  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/**
+ * Provides user authentication context to the application.
+ * It intelligently sources the user object from the nearest route loader data.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const rootData = useRouteLoaderData('root') as {
+    session?: Promise<{ user: User | null }>;
+    user?: User | null;
+  };
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        // This endpoint needs to be created to verify the session cookie
-        // and return the current user.
-        const response = await fetch(`${env.VITE_API_URL}/api/auth/session`);
-        if (response.ok) {
-          const data = await response.json();
-          setUser(data.user);
-        } else {
-          setUser(null);
-        }
-      } catch {
-        setUser(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  // The user object is resolved from the root loader's deferred `session` promise.
+  // We can access it directly here as React Router's <Await> has already resolved it in root.tsx.
+  const user = rootData?.user ?? null;
 
-    fetchUser();
-  }, []);
+  const value = useMemo(() => ({ user }), [user]);
 
-  return (
-    <AuthContext.Provider value={{ user, isLoading }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/**
+ * Hook to access the current user's authentication state.
+ * This is now a simple, performant context consumer with no data fetching logic.
+ */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
@@ -63,18 +47,27 @@ export function useAuth() {
   return context;
 }
 
-export async function getSession(request: Request) {
+/**
+ * Server-side utility to fetch the current session from the API.
+ * This should only be used within loaders.
+ */
+export async function getSession(
+  request: Request
+): Promise<{ user: User | null }> {
   try {
     const response = await fetch(`${env.VITE_API_URL}/api/auth/session`, {
       headers: {
         Cookie: request.headers.get('Cookie') ?? '',
       },
     });
+
     if (response.ok) {
-      return await response.json();
+      const data = await response.json();
+      return { user: data.user ?? null };
     }
-    return { user: null, session: null };
-  } catch {
-    return { user: null, session: null };
+    return { user: null };
+  } catch (error) {
+    console.error('Failed to fetch session:', error);
+    return { user: null };
   }
 }

@@ -1,28 +1,20 @@
 model Session {
-  id             String @id
-  expiresAt      DateTime
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String   @id
+  expiresAt DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   savedDropzones SavedDropzone[]
 
   @@index([userId])
 }
 
-model Key {
-  id              String  @id
-  hashedPassword  String?
-  userId          String
-  user            User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
 model MagicLinkToken {
-  id        String    @id @default(cuid())
-  tokenHash String    @unique
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
   userId    String
   expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

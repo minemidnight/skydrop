@@ -1,173 +1,59 @@
-import { existsSync } from 'fs';
-
 import { Command } from 'commander';
 import { execa } from 'execa';
 import ora from 'ora';
 
+import logger from '../lib/logger.js';
+
 interface DeployOptions {
   force?: boolean;
-  watch?: boolean;
+  skipBuild?: boolean;
 }
 
-async function preDeploymentChecks(
-  spinner: ReturnType<typeof ora>
-): Promise<void> {
-  spinner.start('Running pre-deployment checks...');
-
-  // Check if cluster is running
+async function buildAndImportImages(spinner: ora.Ora): Promise<void> {
+  spinner.start('Building and importing local container images...');
   try {
-    await execa('kubectl', ['cluster-info'], { stdio: 'pipe' });
-  } catch {
-    spinner.fail();
-    throw new Error(
-      'Cluster is not running. Run "skydrop cluster start" first.'
-    );
-  }
-
-  // Check if namespace exists
-  try {
-    await execa('kubectl', ['get', 'namespace', 'skydrop'], { stdio: 'pipe' });
-  } catch {
-    spinner.text = 'Creating namespace...';
     await execa(
-      'kubectl',
-      ['apply', '-f', 'infrastructure/local/namespace.yaml'],
+      'tsx',
+      ['infrastructure/scripts/build-images.ts', 'local', '--service', 'all'],
       { stdio: 'pipe' }
     );
-  }
-
-  spinner.succeed('Pre-deployment checks completed');
-}
-
-async function checkIfBuildRequired(): Promise<boolean> {
-  // Simple check - always build for now
-  // Could be enhanced to check file timestamps, git commits, etc.
-  return true;
-}
-
-async function buildApplication(
-  spinner: ReturnType<typeof ora>
-): Promise<void> {
-  spinner.start('Building application...');
-
-  try {
-    // Check if we need to build
-    const buildRequired = await checkIfBuildRequired();
-
-    if (buildRequired) {
-      // Build the application using Turbo
-      await execa('npx', ['turbo', 'build'], {
-        cwd: process.cwd(),
-        stdio: 'pipe',
-      });
-
-      // Build and import the local app image using the build script
-      await execa('bash', ['scripts/build-local-image.sh'], { stdio: 'pipe' });
-    } else {
-      spinner.text = 'Application build up to date';
-    }
-
-    spinner.succeed('Application built and imported');
+    spinner.succeed('Container images built and imported to k3d.');
   } catch (error) {
-    spinner.fail('Application build failed');
+    spinner.fail('Failed to build container images.');
     throw error;
   }
 }
 
 async function deployToCluster(
-  spinner: ReturnType<typeof ora>,
+  spinner: ora.Ora,
   options: DeployOptions
 ): Promise<void> {
-  spinner.start('Deploying to cluster...');
-
+  spinner.start('Applying Kubernetes manifests with Kustomize...');
   try {
-    // Deploy manifests in order
-    const manifests = [
-      'infrastructure/local/postgres/postgres-secret.yaml',
-      'infrastructure/local/postgres/postgres-pvc.yaml',
-      'infrastructure/local/postgres/postgres-deployment.yaml',
-      'infrastructure/local/postgres/postgres-service.yaml',
-      'infrastructure/local/app/app-deployment.yaml',
-      'infrastructure/local/app/app-service.yaml',
-      'infrastructure/local/traefik/traefik-config.yaml',
-      'infrastructure/local/traefik/traefik-deployment.yaml',
-      'infrastructure/local/traefik/traefik-service.yaml',
-      'infrastructure/local/ingress.yaml',
-    ];
-
-    for (const manifest of manifests) {
-      if (existsSync(manifest)) {
-        if (options.force) {
-          // Force replacement
-          await execa('kubectl', ['replace', '-f', manifest, '--force'], {
-            stdio: 'pipe',
-          });
-        } else {
-          await execa('kubectl', ['apply', '-f', manifest], { stdio: 'pipe' });
-        }
-      }
+    const applyArgs = ['apply', '-k', 'infrastructure/local'];
+    if (options.force) {
+      applyArgs.push('--force');
     }
-
-    // Ensure TLS secret exists
-    try {
-      await execa(
-        'kubectl',
-        ['get', 'secret', 'skydrop-tls', '-n', 'skydrop'],
-        { stdio: 'pipe' }
-      );
-    } catch {
-      if (
-        existsSync('infrastructure/local/certs/tls.crt') &&
-        existsSync('infrastructure/local/certs/tls.key')
-      ) {
-        await execa(
-          'kubectl',
-          [
-            'create',
-            'secret',
-            'tls',
-            'skydrop-tls',
-            '--cert=infrastructure/local/certs/tls.crt',
-            '--key=infrastructure/local/certs/tls.key',
-            '-n',
-            'skydrop',
-          ],
-          { stdio: 'pipe' }
-        );
-      }
-    }
-
-    spinner.succeed('Manifests deployed to cluster');
+    await execa('kubectl', applyArgs, { stdio: 'pipe' });
+    spinner.succeed('Manifests deployed to cluster.');
   } catch (error) {
-    spinner.fail('Deployment to cluster failed');
+    spinner.fail('Failed to deploy manifests.');
     throw error;
   }
 }
 
-async function verifyDeployment(
-  spinner: ReturnType<typeof ora>
-): Promise<void> {
-  spinner.start('Verifying deployment...');
-
+async function verifyDeployment(spinner: ora.Ora): Promise<void> {
+  spinner.start('Verifying deployment readiness...');
   try {
-    // Wait for deployments to be ready
-    const deployments = [
-      { name: 'postgres', selector: 'app.kubernetes.io/name=postgresql' },
-      { name: 'skydrop-app', selector: 'app.kubernetes.io/name=skydrop-app' },
-      { name: 'traefik', selector: 'app.kubernetes.io/name=traefik' },
-    ];
-
-    for (const deployment of deployments) {
-      spinner.text = `Waiting for ${deployment.name} to be ready...`;
-
+    const deployments = ['skydrop-web', 'skydrop-api', 'postgres', 'traefik'];
+    for (const dep of deployments) {
+      spinner.text = `Waiting for ${dep} deployment...`;
       await execa(
         'kubectl',
         [
-          'wait',
-          '--for=condition=ready',
-          'pod',
-          '-l',
-          deployment.selector,
+          'rollout',
+          'status',
+          `deployment/${dep}`,
           '-n',
           'skydrop',
           '--timeout=300s',
@@ -175,108 +61,186 @@ async function verifyDeployment(
         { stdio: 'pipe' }
       );
     }
-
-    // Test basic connectivity
-    spinner.text = 'Testing connectivity...';
-    let retries = 10;
-    let connected = false;
-
-    while (retries > 0 && !connected) {
-      try {
-        await execa(
-          'curl',
-          [
-            '-k',
-            '-s',
-            '--connect-timeout',
-            '3',
-            'https://app.local.skydrop.zone/api/health',
-          ],
-          { stdio: 'pipe' }
-        );
-        connected = true;
-      } catch {
-        retries--;
-        if (retries > 0) {
-          await new Promise(resolve => setTimeout(resolve, 3000));
-        }
-      }
-    }
-
-    if (connected) {
-      spinner.succeed('Deployment verified - all services healthy');
-    } else {
-      spinner.warn('Deployment completed but connectivity test failed');
-    }
-  } catch {
-    spinner.warn('Deployment verification failed - check logs');
-  }
-}
-
-function displayDeploymentSuccess(): void {
-  // Pure function for displaying success message
-}
-
-async function watchForChanges(): Promise<void> {
-  // Pure function for watching changes
-  const watchInterval = 5000; // 5 seconds
-  let lastCheck = Date.now();
-
-  while (true) {
-    await new Promise(resolve => setTimeout(resolve, watchInterval));
-
-    // Check if files have changed (simplified)
-    try {
-      const { stdout } = await execa(
-        'find',
-        [
-          'src',
-          'infrastructure/local',
-          '-newer',
-          `/tmp/skydrop-lastcheck-${lastCheck}`,
-          '-type',
-          'f',
-        ],
-        { stdio: 'pipe' }
-      );
-
-      if (stdout.trim()) {
-        await deployToCluster(ora(), { force: false });
-        lastCheck = Date.now();
-      }
-    } catch {
-      // Continue watching
-    }
+    spinner.succeed('All deployments are ready.');
+  } catch (error) {
+    spinner.warn('Deployment verification failed. Check pod status manually.');
   }
 }
 
 export function deployCommand(program: Command) {
   program
     .command('deploy')
-    .description('🚀 Deploy applications to cluster')
-    .option('-f, --force', 'Force redeployment')
-    .option('-w, --watch', 'Watch for changes and auto-redeploy')
+    .description('🚀 Build and deploy applications to the local k3d cluster')
+    .option('--force', 'Force redeployment of resources')
+    .option('--skip-build', 'Skip building container images')
     .action(async (options: DeployOptions) => {
-      const spinner = ora();
-
+      const spinner = ora({ text: 'Starting deployment...', stream: process.stdout }).start();
       try {
-        // Pre-deployment checks
-        await preDeploymentChecks(spinner);
+        if (!options.skipBuild) {
+          await buildAndImportImages(spinner);
+        } else {
+          spinner.info('Skipping image build as requested.');
+        }
 
-        // Build and deploy
-        await buildApplication(spinner);
         await deployToCluster(spinner, options);
-
-        // Post-deployment verification
         await verifyDeployment(spinner);
 
-        displayDeploymentSuccess();
+        logger.info('\n✅ Deployment successful!');
+        logger.info('🌐 Access your application at: https://app.local.skydrop.zone:47281');
+      } catch (error) {
+        spinner.fail('Deployment failed.');
+        logger.error((error as Error).message);
+        process.exit(1);
+      }
+    });
+}```
 
-        if (options.watch) {
-          await watchForChanges();
+#### Step 3: Refactor the `setup` Command
+
+The `setup` command will now be much leaner. It will focus on environment preparation and then delegate the core deployment logic to the same functions used by the `deploy` command, ensuring consistency.
+
+Replace the content of `packages/cli/src/commands/setup.ts` with this:
+
+```typescript
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+
+import { SKYDROP_DOMAINS, HOSTS_MARKER } from '@skydrop/shared/domains';
+import { Command } from 'commander';
+import { execa } from 'execa';
+import inquirer from 'inquirer';
+import ora from 'ora';
+
+import logger from '../lib/logger.js';
+
+interface SetupOptions {
+  force?: boolean;
+  skipDeps?: boolean;
+}
+
+async function checkPrerequisites(spinner: ora.Ora): Promise<void> {
+  spinner.start('Checking for required tools (Docker, kubectl, k3d, mkcert)...');
+  const tools = ['docker', 'kubectl', 'k3d', 'mkcert'];
+  const missing: string[] = [];
+
+  for (const tool of tools) {
+    try {
+      await execa(tool, ['--version'], { stdio: 'pipe' });
+    } catch {
+      missing.push(tool);
+    }
+  }
+
+  if (missing.length > 0) {
+    spinner.fail(`Missing required tools: ${missing.join(', ')}.`);
+    logger.info('Please install them and try again.');
+    process.exit(1);
+  }
+  spinner.succeed('All required tools are installed.');
+}
+
+async function setupCertificates(spinner: ora.Ora): Promise<void> {
+  spinner.start('Generating local SSL certificates with mkcert...');
+  try {
+    const certsDir = 'infrastructure/local/certs';
+    if (!existsSync(certsDir)) {
+      mkdirSync(certsDir, { recursive: true });
+    }
+    await execa('mkcert', ['-install'], { stdio: 'pipe' });
+    await execa(
+      'mkcert',
+      [
+        '-cert-file', `${certsDir}/tls.crt`,
+        '-key-file', `${certsDir}/tls.key`,
+        ...SKYDROP_DOMAINS,
+      ],
+      { stdio: 'pipe' }
+    );
+    spinner.succeed('SSL certificates generated.');
+  } catch (error) {
+    spinner.fail('Failed to generate SSL certificates.');
+    throw error;
+  }
+}
+
+async function updateHostsFile(spinner: ora.Ora): Promise<void> {
+  spinner.start('Updating /etc/hosts file...');
+  const hostsEntries = SKYDROP_DOMAINS.map(domain => `127.0.0.1 ${domain}`).join('\n');
+  const hostsBlock = `\n${HOSTS_MARKER}\n${hostsEntries}\n# End SkyDrop\n`;
+
+  try {
+    const hostsFile = '/etc/hosts';
+    const currentHosts = readFileSync(hostsFile, 'utf8');
+
+    if (currentHosts.includes(HOSTS_MARKER)) {
+      spinner.succeed('Hosts file already configured for SkyDrop.');
+      return;
+    }
+
+    spinner.stop();
+    logger.info('Sudo privileges are required to update your /etc/hosts file.');
+    await execa('sudo', ['tee', '-a', hostsFile], {
+      input: hostsBlock,
+      stdio: 'pipe',
+    });
+    spinner.start();
+    spinner.succeed('Hosts file updated successfully.');
+  } catch (error) {
+    spinner.fail('Failed to update hosts file.');
+    logger.error('Please add the following lines to your /etc/hosts file manually:');
+    logger.info(hostsEntries);
+  }
+}
+
+async function setupCluster(spinner: ora.Ora): Promise<void> {
+  spinner.start('Creating k3d cluster...');
+  try {
+    await execa('k3d', ['cluster', 'get', 'skydrop'], { stdio: 'pipe' });
+    spinner.succeed('k3d cluster "skydrop" already exists.');
+  } catch {
+    spinner.text = 'Creating new k3d cluster "skydrop"...';
+    await execa(
+      'k3d',
+      ['cluster', 'create', 'skydrop', '--config', 'infrastructure/local/k3d-config.yaml'],
+      { stdio: 'pipe' }
+    );
+    spinner.succeed('k3d cluster created.');
+  }
+}
+
+async function deployLocalInfrastructure(spinner: ora.Ora): Promise<void> {
+  spinner.start('Building and deploying local infrastructure...');
+  try {
+    // Use the logic from our deploy command
+    await execa('pnpm', ['--filter', '@skydrop/cli', 'run', 'deploy'], { stdio: 'pipe' });
+    spinner.succeed('Local infrastructure deployed successfully.');
+  } catch (error) {
+    spinner.fail('Failed to deploy local infrastructure.');
+    throw error;
+  }
+}
+
+export function setupCommand(program: Command) {
+  program
+    .command('setup')
+    .alias('init')
+    .description('🏗️  Run the complete local development setup')
+    .option('--skip-deps', 'Skip dependency installation check')
+    .action(async (options: SetupOptions) => {
+      const spinner = ora({ text: 'Starting SkyDrop setup...', stream: process.stdout }).start();
+      try {
+        if (!options.skipDeps) {
+          await checkPrerequisites(spinner);
         }
-      } catch {
-        spinner.fail();
+        await setupCertificates(spinner);
+        await updateHostsFile(spinner);
+        await setupCluster(spinner);
+        await deployLocalInfrastructure(spinner);
+
+        logger.info('\n🎉 Setup complete! Your SkyDrop environment is ready.');
+        logger.info('🌐 Access your application at: https://app.local.skydrop.zone:47281');
+      } catch (error) {
+        spinner.fail('Setup process failed.');
+        logger.error((error as Error).message);
         process.exit(1);
       }
     });

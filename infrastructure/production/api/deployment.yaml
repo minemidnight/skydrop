@@ -8,12 +8,12 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
       containers:
         - name: api
-          image: ghcr.io/your-org/skydrop-api:latest # Production image
+          image: ghcr.io/skydrop/skydrop-api:latest # Production image
           imagePullPolicy: Always
           ports:
             - name: http
@@ -28,11 +28,6 @@ spec:
                 secretKeyRef:
                   name: database-credentials # Managed by 1Password Operator
                   key: DATABASE_URL
-            - name: AUTH_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: auth-secret # Managed by 1Password Operator
-                  key: secret
           livenessProbe:
             httpGet:
               path: /api/health

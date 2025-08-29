@@ -1,0 +1,8 @@
+model Key {
+  id        String @id
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt BigInt?
+
+  @@index([userId])
+}

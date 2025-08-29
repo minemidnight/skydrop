@@ -1,4 +1,5 @@
 @import '@skydrop/ui/styles.css';
+@import 'react-leaflet-cluster/dist/styles.min.css';
 
 /* Leaflet Map Styles */
 .leaflet-container {

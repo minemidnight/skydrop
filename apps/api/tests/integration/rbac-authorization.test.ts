@@ -4,12 +4,16 @@
  * Tests role-based access control, permissions, and authorization logic
  */
 
-import { PrismaClient, UserRole, AuditAction } from '@prisma/client';
+import { PrismaClient, AuditAction } from '@prisma/client';
+import {
+  hasPermission,
+  getPermissionsForRole,
+  PERMISSIONS,
+  UserRole,
+} from '@skydrop/shared';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { generateId } from '../../src/lib/auth';
-
-import { hasPermission, getPermissionsForRole, PERMISSIONS } from '~/lib/rbac';
 
 const prisma = new PrismaClient();
 
@@ -219,9 +223,9 @@ describe('RBAC & Authorization', () => {
     });
 
     it('should handle invalid permissions gracefully', () => {
-      expect(() =>
+      expect(
         hasPermission(UserRole.ADMIN, 'INVALID_PERMISSION' as any)
-      ).toThrow();
+      ).toBe(false);
     });
 
     it('should handle null/undefined roles safely', () => {
@@ -624,9 +628,9 @@ describe('RBAC & Authorization', () => {
 
     it('should handle permission edge cases', () => {
       // Test with empty or malformed permission names
-      expect(() => hasPermission(UserRole.ADMIN, '' as any)).toThrow();
-      expect(() => hasPermission(UserRole.ADMIN, null as any)).toThrow();
-      expect(() => hasPermission(UserRole.ADMIN, undefined as any)).toThrow();
+      expect(hasPermission(UserRole.ADMIN, '' as any)).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, null as any)).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, undefined as any)).toBe(false);
     });
   });
 

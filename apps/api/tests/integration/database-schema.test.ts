@@ -11,9 +11,9 @@ import {
   AuditAction,
   SubmissionStatus,
 } from '@prisma/client';
+import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
-import { generateId } from '../../src/lib/auth';
 import logger from '../../src/lib/logger';
 
 const prisma = new PrismaClient();

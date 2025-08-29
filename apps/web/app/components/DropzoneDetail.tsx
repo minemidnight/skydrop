@@ -1,18 +1,35 @@
 import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  cn,
+} from '@skydrop/ui';
+import {
   CheckCircle,
   DollarSign,
   Globe,
   Mail,
   MapPin,
+  Mountain,
   Phone,
+  Plane,
   Star,
+  Users,
+  Wind,
 } from 'lucide-react';
 
 import { MapLeafletDynamic } from './MapLeafletDynamic';
 import { ReviewForm } from './ReviewForm';
-
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { useAuth } from '~/lib/auth';
+import { formatPrice } from '~/lib/utils';
+
+// --- Type Definitions ---
+interface Aircraft {
+  type: string;
+  capacity: number;
+}
 
 interface Dropzone {
   id: string;
@@ -23,13 +40,20 @@ interface Dropzone {
   city: string;
   latitude: number;
   longitude: number;
-  website?: string;
-  phone?: string;
-  email?: string;
-  priceTandem?: number;
-  priceAff?: number;
+  website?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  priceTandem?: number | null;
+  priceAff?: number | null;
   hasAff?: boolean;
   isYearRound?: boolean;
+  rating?: number | null;
+  altitudeMeters?: number | null;
+  aircraft?: Aircraft[] | null;
+  facilities?: Record<string, any> | null;
+  hasAccommodation?: boolean;
+  hasRestaurant?: boolean;
+  hasEquipmentRental?: boolean;
 }
 
 interface Review {
@@ -47,6 +71,66 @@ interface DropzoneDetailProps {
   reviews: Review[];
 }
 
+// --- Sub-components for better organization ---
+
+function KeyStat({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string | number;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-lg text-center">
+      <Icon className="h-8 w-8 text-blue-600 mb-2" />
+      <span className="text-sm text-gray-500">{label}</span>
+      <span className="text-xl font-bold text-gray-900">{value}</span>
+    </div>
+  );
+}
+
+function FeatureList({ dropzone }: { dropzone: Dropzone }) {
+  const features = [
+    { label: 'AFF Program', value: dropzone.hasAff },
+    { label: 'Open Year-Round', value: dropzone.isYearRound },
+    { label: 'On-site Accommodation', value: dropzone.hasAccommodation },
+    { label: 'Restaurant / Cafe', value: dropzone.hasRestaurant },
+    { label: 'Equipment Rental', value: dropzone.hasEquipmentRental },
+    { label: 'Indoor Wind Tunnel', value: dropzone.facilities?.indoorTunnel },
+  ];
+
+  return (
+    <ul className="space-y-3 text-gray-700">
+      {features
+        .filter(f => f.value)
+        .map(feature => (
+          <li key={feature.label} className="flex items-center">
+            <CheckCircle className="h-4 w-4 mr-3 text-green-500 flex-shrink-0" />
+            <span>{feature.label}</span>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+function AircraftInfo({ aircraft }: { aircraft: Aircraft[] }) {
+  return (
+    <div className="space-y-3">
+      {aircraft.map((plane, index) => (
+        <div key={index} className="flex items-center p-2 bg-gray-50 rounded">
+          <Plane className="h-5 w-5 mr-3 text-gray-500" />
+          <div>
+            <p className="font-medium text-gray-800">{plane.type}</p>
+            <p className="text-sm text-gray-500">Capacity: {plane.capacity}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ReviewItem({ review }: { review: Review }) {
   return (
     <div className="border-t border-gray-200 pt-6">
@@ -56,11 +140,12 @@ function ReviewItem({ review }: { review: Review }) {
             {[...Array(5)].map((_, i) => (
               <Star
                 key={i}
-                className={`h-5 w-5 ${
+                className={cn(
+                  'h-5 w-5',
                   i < review.rating
                     ? 'text-yellow-400 fill-current'
                     : 'text-gray-300'
-                }`}
+                )}
               />
             ))}
           </div>
@@ -77,11 +162,13 @@ function ReviewItem({ review }: { review: Review }) {
         -{' '}
         {review.isAnonymous
           ? 'Anonymous Skydiver'
-          : (review.user?.name ?? 'A Skydiver')}
+          : review.user?.name ?? 'A Skydiver'}
       </p>
     </div>
   );
 }
+
+// --- Main Component ---
 
 export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
   const { user } = useAuth();
@@ -92,28 +179,81 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
     longitude: dropzone.longitude,
   };
 
+  const altitudeFt = dropzone.altitudeMeters
+    ? Math.round(dropzone.altitudeMeters * 3.28084)
+    : null;
+
   return (
     <div>
+      {/* Header */}
       <h1 className="text-4xl font-bold text-gray-900">{dropzone.name}</h1>
-      <div className="flex items-center text-gray-500 mt-2 mb-6">
-        <MapPin className="h-5 w-5 mr-2" />
-        <span>
-          {dropzone.city}, {dropzone.region}, {dropzone.country}
-        </span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 mb-6 text-gray-500">
+        <div className="flex items-center">
+          <MapPin className="h-5 w-5 mr-2" />
+          <span>
+            {dropzone.city}, {dropzone.region}, {dropzone.country}
+          </span>
+        </div>
+        {dropzone.rating && (
+          <div className="flex items-center">
+            <Star className="h-5 w-5 mr-1 text-yellow-400 fill-current" />
+            <span className="font-bold text-gray-700">
+              {dropzone.rating.toFixed(1)}
+            </span>
+            <span className="ml-1">({reviews.length} reviews)</span>
+          </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-6">
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">About</h2>
-            <p className="text-gray-700 leading-relaxed">
-              {dropzone.description}
-            </p>
+      {/* Key Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {dropzone.priceTandem && (
+          <KeyStat
+            icon={DollarSign}
+            label="Tandem Price"
+            value={formatPrice(dropzone.priceTandem)}
+          />
+        )}
+        {altitudeFt && (
+          <KeyStat
+            icon={Mountain}
+            label="Jump Altitude"
+            value={`${altitudeFt.toLocaleString()} ft`}
+          />
+        )}
+        {dropzone.aircraft && dropzone.aircraft.length > 0 && (
+          <KeyStat
+            icon={Plane}
+            label="Aircraft Fleet"
+            value={dropzone.aircraft.length}
+          />
+        )}
+        <KeyStat icon={Users} label="Reviews" value={reviews.length} />
+      </div>
+
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>About {dropzone.name}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-700 leading-relaxed">
+                {dropzone.description}
+              </p>
+            </CardContent>
           </Card>
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Location</h2>
-            <MapLeafletDynamic markers={[marker]} />
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Location</CardTitle>
+            </CardHeader>
+            <CardContent className="h-96">
+              <MapLeafletDynamic markers={[marker]} />
+            </CardContent>
           </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>Reviews ({reviews.length})</CardTitle>
@@ -134,70 +274,66 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
             </CardContent>
           </Card>
         </div>
-        <div className="space-y-6">
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Details</h2>
-            <ul className="space-y-3 text-gray-700">
-              {dropzone.website && (
-                <li className="flex items-center">
-                  <Globe className="h-4 w-4 mr-3 text-gray-400" />
-                  <a
-                    href={dropzone.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
-                  >
-                    {dropzone.website}
-                  </a>
-                </li>
-              )}
-              {dropzone.phone && (
-                <li className="flex items-center">
-                  <Phone className="h-4 w-4 mr-3 text-gray-400" />
-                  {dropzone.phone}
-                </li>
-              )}
-              {dropzone.email && (
-                <li className="flex items-center">
-                  <Mail className="h-4 w-4 mr-3 text-gray-400" />
-                  {dropzone.email}
-                </li>
-              )}
-            </ul>
+
+        <div className="lg:col-span-1 space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact & Info</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3 text-gray-700">
+                {dropzone.website && (
+                  <li className="flex items-center">
+                    <Globe className="h-4 w-4 mr-3 text-gray-400" />
+                    <a
+                      href={dropzone.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline truncate"
+                    >
+                      Visit Website
+                    </a>
+                  </li>
+                )}
+                {dropzone.phone && (
+                  <li className="flex items-center">
+                    <Phone className="h-4 w-4 mr-3 text-gray-400" />
+                    {dropzone.phone}
+                  </li>
+                )}
+                {dropzone.email && (
+                  <li className="flex items-center">
+                    <Mail className="h-4 w-4 mr-3 text-gray-400" />
+                    <a
+                      href={`mailto:${dropzone.email}`}
+                      className="text-blue-600 hover:underline truncate"
+                    >
+                      {dropzone.email}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </CardContent>
           </Card>
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Pricing</h2>
-            <ul className="space-y-3 text-gray-700">
-              {dropzone.priceTandem && (
-                <li className="flex items-center">
-                  <DollarSign className="h-4 w-4 mr-3 text-gray-400" />
-                  Tandem Jump: ${dropzone.priceTandem}
-                </li>
-              )}
-              {dropzone.priceAff && (
-                <li className="flex items-center">
-                  <DollarSign className="h-4 w-4 mr-3 text-gray-400" />
-                  AFF Course: ${dropzone.priceAff}
-                </li>
-              )}
-            </ul>
-          </Card>
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">Features</h2>
-            <ul className="space-y-3 text-gray-700">
-              {dropzone.hasAff && (
-                <li className="flex items-center">
-                  <CheckCircle className="h-4 w-4 mr-3 text-green-500" />
-                  AFF Program Available
-                </li>
-              )}
-              {dropzone.isYearRound && (
-                <li className="flex items-center">
-                  <CheckCircle className="h-4 w-4 mr-3 text-green-500" />
-                  Open Year-Round
-                </li>
-              )}
-            </ul>
+
+          {dropzone.aircraft && dropzone.aircraft.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Aircraft Fleet</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AircraftInfo aircraft={dropzone.aircraft} />
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Features & Facilities</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <FeatureList dropzone={dropzone} />
+            </CardContent>
           </Card>
         </div>
       </div>

@@ -54,4 +54,4 @@ open https://admin.local.skydrop.zone:47281
 
 ## Production Deployment
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for production deployment guide.
+See [../docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md) for the production deployment guide.

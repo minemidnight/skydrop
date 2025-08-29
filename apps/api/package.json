@@ -2,33 +2,35 @@
   "name": "@skydrop/api",
   "version": "1.0.0",
   "dependencies": {
-    "@hono/node-server": "^1.14.2",
+    "@hono/node-server": "^1.19.0",
     "@hono/prometheus": "^1.0.2",
     "@hono/zod-validator": "0.7.2",
     "@oslojs/crypto": "^1.0.1",
-    "@oslojs/encoding": "^1.0.1",
+    "@oslojs/oauth2": "^0.5.0",
+    "@oslojs/otp": "^1.1.0",
+    "@oslojs/webauthn": "^1.0.0",
     "@skydrop/db": "workspace:*",
-    "hono": "^4.7.8",
-    "nanoid": "^5.0.9",
+    "hono": "^4.9.5",
+    "nanoid": "^5.1.5",
     "pino": "^9.9.0",
-    "pino-http": "^10.1.0",
-    "resend": "6.0.1",
-    "stripe": "^18.4.0",
-    "zod": "4.0.17"
+    "pino-http": "^10.5.0",
+    "resend": "6.2.0-preview-contacts.0",
+    "stripe": "^18.5.0",
+    "zod": "4.1.5"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20241218.0",
+    "@cloudflare/workers-types": "^4.20250829.0",
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/shared": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
     "@types/node": "24.3.0",
-    "@vitest/coverage-v8": "^3.1.4",
+    "@vitest/coverage-v8": "^3.2.4",
     "dotenv": "^17.2.1",
-    "eslint": "^9.33.0",
+    "eslint": "^9.34.0",
     "pino-pretty": "13.1.1",
-    "tsx": "^4.20.4",
+    "tsx": "^4.20.5",
     "typescript": "5.9.2",
-    "vitest": "^3.1.4"
+    "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=18.0.0"

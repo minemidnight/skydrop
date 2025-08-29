@@ -1,6 +1,16 @@
-import { randomBytes } from 'crypto';
+import { nanoid } from 'nanoid';
 
-// Date utilities
+// --- ID Generation ---
+/**
+ * Generates a secure, random, URL-friendly ID.
+ * @param length The desired length of the ID. Defaults to 21.
+ * @returns A random string.
+ */
+export function generateId(length = 21): string {
+  return nanoid(length);
+}
+
+// --- Date Utilities ---
 export const formatDate = (date: Date): string => {
   if (isNaN(date.getTime())) {
     throw new Error('Invalid date format');
@@ -12,12 +22,12 @@ export const formatDate = (date: Date): string => {
   return datePart;
 };
 
-// Async utilities
+// --- Async Utilities ---
 export const sleep = (ms: number): Promise<void> => {
   return new Promise(resolve => setTimeout(resolve, ms));
 };
 
-// String utilities
+// --- String Utilities ---
 export const slugify = (text: string): string => {
   return text
     .toLowerCase()
@@ -26,7 +36,7 @@ export const slugify = (text: string): string => {
     .replace(/^-+|-+$/g, '');
 };
 
-// Fetch helper for server/client with base URL env
+// --- Fetch Helper ---
 export async function apiFetch(
   path: string,
   init?: RequestInit
@@ -34,14 +44,4 @@ export async function apiFetch(
   const base = process.env.API_BASE_URL ?? process.env.BASE_URL ?? '';
   const url = path.startsWith('http') ? path : `${base}${path}`;
   return fetch(url, init);
-}
-
-/**
- * Generates a secure, random ID.
- * @param length The desired length of the ID.
- * @returns A hex-encoded random string.
- */
-export function generateId(length: number): string {
-  const bytes = randomBytes(Math.ceil(length / 2));
-  return bytes.toString('hex').slice(0, length);
 }

@@ -2,13 +2,16 @@
   "name": "@skydrop/utils",
   "description": "Shared utility functions for SkyDrop",
   "version": "1.0.0",
+  "dependencies": {
+    "nanoid": "^5.1.5"
+  },
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
     "@types/node": "24.3.0",
-    "@vitest/coverage-v8": "^3.1.4",
+    "@vitest/coverage-v8": "^3.2.4",
     "typescript": "5.9.2",
-    "vitest": "^3.1.4"
+    "vitest": "^3.2.4"
   },
   "main": "dist/index.js",
   "scripts": {

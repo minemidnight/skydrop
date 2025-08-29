@@ -8,10 +8,10 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /getting-started
+      link: /development/setup
     - theme: alt
-      text: View on GitHub
-      link: https://github.com/minemidnight/skydrop
+      text: View Architecture
+      link: /architecture/overview
 
 features:
   - title: Vite + React 19 Frontend

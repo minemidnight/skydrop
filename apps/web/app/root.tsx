@@ -9,11 +9,13 @@ import {
   Scripts,
   useLoaderData,
   type LinksFunction,
+  type LoaderFunctionArgs,
 } from 'react-router-dom';
 
 import { RouteErrorBoundary } from '~/components/ErrorBoundary';
 import { Header } from '~/components/Header';
-import { AuthProvider } from '~/lib/auth';
+import { TopLoader } from '~/components/TopLoader';
+import { AuthProvider, getSession, type User } from '~/lib/auth';
 import { env } from '~/lib/env';
 import './tailwind.css';
 
@@ -37,14 +39,21 @@ async function loadLocations() {
     const data = await response.json();
     return data.data ?? {};
   } catch {
-    // Failed to load locations - silently fallback to empty object
-    return {}; // Return empty object on failure
+    return {};
   }
 }
 
-export async function loader() {
-  return defer({ locations: loadLocations() });
+export async function loader({ request }: LoaderFunctionArgs) {
+  const sessionPromise = getSession(request);
+  const locationsPromise = loadLocations();
+  return defer({
+    session: sessionPromise,
+    locations: locationsPromise,
+  });
 }
+
+// Add id to the root route for easy access with useRouteLoaderData
+export const id = 'root';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -67,26 +76,35 @@ export default function App() {
   const data = useLoaderData() as ReturnType<typeof loader>;
 
   return (
-    <AuthProvider>
-      <div className="min-h-screen flex flex-col">
-        <Suspense fallback={<Header locations={{}} />}>
-          <Await resolve={data.locations}>
-            {locations => <Header locations={locations} />}
-          </Await>
-        </Suspense>
-        <main className="flex-grow">
-          <Outlet />
-        </main>
-        <footer className="bg-gray-800 text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
-            <p className="text-base text-gray-400">
-              &copy; {new Date().getFullYear()} SkyDrop. All rights reserved.
-            </p>
-          </div>
-        </footer>
-        <Toaster />
-      </div>
-    </AuthProvider>
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <Await resolve={data.session}>
+        {session => (
+          // Pass the resolved user directly to the AuthProvider
+          <AuthProvider user={(session as { user: User | null }).user}>
+            <div className="min-h-screen flex flex-col">
+              <TopLoader />
+              <Suspense fallback={<Header locations={{}} />}>
+                <Await resolve={data.locations}>
+                  {locations => <Header locations={locations} />}
+                </Await>
+              </Suspense>
+              <main className="flex-grow">
+                <Outlet />
+              </main>
+              <footer className="bg-gray-800 text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+                  <p className="text-base text-gray-400">
+                    &copy; {new Date().getFullYear()} SkyDrop. All rights
+                    reserved.
+                  </p>
+                </div>
+              </footer>
+              <Toaster />
+            </div>
+          </AuthProvider>
+        )}
+      </Await>
+    </Suspense>
   );
 }
 

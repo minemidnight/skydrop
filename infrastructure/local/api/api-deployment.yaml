@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: skydrop-api:latest
+          image: skydrop-api:local
           imagePullPolicy: Never
           ports:
             - name: http
@@ -42,18 +42,13 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: skydrop-secrets
+                  name: local-database-credentials # Use the 1Password-managed secret
                   key: DATABASE_URL
-            - name: AUTH_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: skydrop-secrets
-                  key: AUTH_SECRET
           livenessProbe:
             httpGet:
               path: /api/health
               port: http
-            initialDelaySeconds: 30
+            initialDelaySeconds: 15
             periodSeconds: 10
           readinessProbe:
             httpGet:
@@ -68,7 +63,5 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
-          workingDir: /app
-          command: ["pnpm", "start"]
       restartPolicy: Always
       terminationGracePeriodSeconds: 30

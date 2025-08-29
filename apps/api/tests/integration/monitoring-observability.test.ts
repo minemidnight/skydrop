@@ -8,9 +8,8 @@ import fs from 'fs';
 import path from 'path';
 
 import { PrismaClient, AuditAction } from '@prisma/client';
+import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-import { generateId } from '../../src/lib/auth';
 
 const prisma = new PrismaClient();
 
@@ -101,7 +100,10 @@ describe('Monitoring & Observability', () => {
     });
 
     it('should have RBAC utilities for audit logging', () => {
-      const rbacPath = path.join(process.cwd(), 'src', 'lib', 'rbac.ts');
+      const rbacPath = path.join(
+        process.cwd(),
+        '../../packages/shared/src/index.ts'
+      );
       expect(fs.existsSync(rbacPath)).toBe(true);
     });
 

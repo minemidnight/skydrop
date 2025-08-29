@@ -1,18 +1,39 @@
-import { Outlet, Navigate } from 'react-router-dom';
+import {
+  Outlet,
+  redirect,
+  useRouteLoaderData,
+  type LoaderFunctionArgs,
+} from 'react-router-dom';
 
 import { RouteErrorBoundary } from '~/components/ErrorBoundary';
 import { LoadingPage } from '~/components/ui/loading';
-import { useAuth } from '~/lib/auth';
 
-export default function ProtectedLayout() {
-  const { user, isLoading } = useAuth();
+// This loader function runs on the server before rendering the route.
+export async function loader({ context }: LoaderFunctionArgs) {
+  // React Router's context allows us to access data from parent loaders.
+  // We get the session promise that was initiated in the root loader.
+  const { session } = context.rootLoaderData as {
+    session: Promise<{ user: any | null }>;
+  };
 
-  if (isLoading) {
-    return <LoadingPage text="Authenticating..." />;
+  const { user } = await session;
+
+  // If there is no user, perform a server-side redirect to the login page.
+  // The protected UI is never sent to the browser.
+  if (!user) {
+    return redirect('/login');
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
+  // If the user is authenticated, allow rendering to proceed.
+  return null;
+}
+
+export default function ProtectedLayout() {
+  // We can still show a loading state while child route data loads.
+  const { state } = useRouteLoaderData('routes/_protected');
+
+  if (state === 'loading') {
+    return <LoadingPage />;
   }
 
   return <Outlet />;

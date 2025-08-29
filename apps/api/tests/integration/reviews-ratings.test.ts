@@ -5,9 +5,8 @@
  */
 
 import { PrismaClient, UserRole } from '@prisma/client';
+import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-import { generateId } from '../../src/lib/auth';
 
 const prisma = new PrismaClient();
 

@@ -1,19 +1,13 @@
 import { zValidator } from '@hono/zod-validator';
 import { prisma } from '@skydrop/db';
+import { Argon2id } from 'oslo/password';
+import { TimeSpan, createDate } from 'oslo';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { setCookie, getCookie, deleteCookie } from 'hono/cookie';
 
-import {
-  generateId,
-  hashPassword,
-  createSession,
-  createSessionCookie,
-  createBlankSessionCookie,
-  readSessionCookie,
-  validateSession,
-  invalidateSession,
-  createDate,
-} from '../lib/auth';
+import { oslo, generateId, SESSION_COOKIE_NAME } from '../lib/auth';
+import logger from '../lib/logger';
 
 const authRoutes = new Hono();
 
@@ -24,90 +18,121 @@ const emailSchema = z.object({
 // 1. Generate and send magic link
 authRoutes.post('/magic-link', zValidator('json', emailSchema), async c => {
   const { email } = c.req.valid('json');
+  const lowercaseEmail = email.toLowerCase();
 
-  let user = await prisma.user.findUnique({ where: { email } });
-  user ??= await prisma.user.create({
-    data: { id: generateId(15), email, name: email.split('@')[0] ?? null },
-  });
+  try {
+    let user = await prisma.user.findUnique({
+      where: { email: lowercaseEmail },
+    });
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          id: generateId(15),
+          email: lowercaseEmail,
+          name: lowercaseEmail.split('@')[0] ?? null,
+        },
+      });
+    }
 
-  const token = generateId();
-  const tokenHash = await hashPassword(token);
+    const token = generateId(40);
+    const tokenHash = await new Argon2id().hash(token);
 
-  await prisma.magicLinkToken.create({
-    data: {
-      userId: user.id,
-      tokenHash,
-      expiresAt: createDate({ amount: 15, unit: 'm' }), // 15 minutes
-    },
-  });
+    await prisma.magicLinkToken.create({
+      data: {
+        userId: user.id,
+        tokenHash,
+        expiresAt: createDate(new TimeSpan(15, 'm')), // 15 minutes
+      },
+    });
 
-  // const verificationLink = `${process.env.APP_URL}/verify-email?token=${token}`;
+    const verificationLink = `${
+      process.env.VITE_APP_URL ?? 'http://localhost:47200'
+    }/verify-email?token=${token}&email=${encodeURIComponent(lowercaseEmail)}`;
 
-  // In a real app, we would send an email here.
-  // Development: logger.info({ email, verificationLink }, 'Magic link generated');
+    logger.info({ verificationLink }, 'Magic link generated for development');
 
-  return c.json({
-    message: 'Verification link sent. Please check your email.',
-  });
+    return c.json({
+      success: true,
+      message: 'Verification link sent. Please check your email.',
+    });
+  } catch (error) {
+    logger.error({ err: error, email }, 'Failed to process magic link');
+    return c.json({ error: 'Could not process magic link request.' }, 500);
+  }
 });
 
 // 2. Verify the token and create a session
-authRoutes.get('/verify', async c => {
-  const token = c.req.query('token');
-  if (!token) {
-    return c.json({ error: 'Invalid token' }, 400);
+authRoutes.get('/verify-email', async c => {
+  const { token, email } = c.req.query();
+
+  if (!token || !email) {
+    return c.json({ error: 'Invalid verification link.' }, 400);
   }
 
-  const tokenHash = await hashPassword(token);
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user) {
+    return c.json({ error: 'User not found.' }, 400);
+  }
 
-  const magicLink = await prisma.magicLinkToken.findUnique({
-    where: { tokenHash },
+  const validTokens = await prisma.magicLinkToken.findMany({
+    where: {
+      userId: user.id,
+      expiresAt: {
+        gt: new Date(),
+      },
+    },
   });
 
-  if (!magicLink || magicLink.expiresAt < new Date()) {
-    return c.json({ error: 'Invalid or expired token' }, 400);
+  if (validTokens.length === 0) {
+    return c.json({ error: 'Invalid or expired token.' }, 400);
   }
 
-  // Invalidate the token
-  await prisma.magicLinkToken.delete({ where: { id: magicLink.id } });
+  const argon2 = new Argon2id();
+  const matchingToken = validTokens.find(dbToken =>
+    argon2.verify(dbToken.tokenHash, token)
+  );
 
-  const session = await createSession(magicLink.userId);
-  const sessionCookie = createSessionCookie(session.id, session.expiresAt);
+  if (!matchingToken) {
+    return c.json({ error: 'Invalid or expired token.' }, 400);
+  }
 
-  c.header('Set-Cookie', sessionCookie);
-  return c.redirect(process.env.APP_URL ?? '/', 302);
+  await prisma.magicLinkToken.deleteMany({ where: { userId: user.id } });
+
+  const session = await oslo.createSession(user.id);
+  setCookie(c, SESSION_COOKIE_NAME, session.id, {
+    path: '/',
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    maxAge: 60 * 60 * 24 * 30, // 30 days
+    sameSite: 'Lax',
+  });
+
+  return c.redirect(process.env.VITE_APP_URL ?? '/', 302);
 });
 
+// 3. Get current session info
 authRoutes.get('/session', async c => {
-  const sessionId = readSessionCookie(c.req.header('Cookie') ?? '');
+  const sessionId = getCookie(c, SESSION_COOKIE_NAME);
   if (!sessionId) {
     return c.json({ user: null, session: null });
   }
 
-  const result = await validateSession(sessionId);
+  const { session, user } = await oslo.validateSession(sessionId);
 
-  if (!result.session) {
-    const sessionCookie = createBlankSessionCookie();
-    c.header('Set-Cookie', sessionCookie);
-    return c.json({ user: null, session: null });
+  if (!session) {
+    deleteCookie(c, SESSION_COOKIE_NAME, { path: '/' });
   }
 
-  const sessionCookie = createSessionCookie(
-    result.session.id,
-    result.session.expiresAt
-  );
-  c.header('Set-Cookie', sessionCookie);
-
-  return c.json({ user: result.user, session: result.session });
+  return c.json({ user, session });
 });
 
+// 4. Logout
 authRoutes.post('/logout', async c => {
-  const sessionId = readSessionCookie(c.req.header('Cookie') ?? '');
+  const sessionId = getCookie(c, SESSION_COOKIE_NAME);
   if (sessionId) {
-    await invalidateSession(sessionId);
+    await oslo.invalidateSession(sessionId);
   }
-  const sessionCookie = createBlankSessionCookie();
-  c.header('Set-Cookie', sessionCookie);
+  deleteCookie(c, SESSION_COOKIE_NAME, { path: '/' });
   return c.json({ message: 'Logged out' });
 });
 

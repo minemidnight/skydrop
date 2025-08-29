@@ -1,75 +1,57 @@
-# SkydivingApp Web Application
+# SkyDrop Web Application
 
-A Next.js web application for discovering and booking skydiving experiences worldwide.
+This is the frontend for the SkyDrop project, a modern web application for discovering and reviewing skydiving dropzones worldwide.
 
 ## Features
 
-- 🗺️ Interactive map with dropzone locations
-- 🔍 Advanced search and filtering
-- 💰 Price comparison across different jump types
-- ⭐ Reviews and ratings system
-- 📱 Mobile-responsive design
-- 🎨 Modern UI with Tailwind CSS
-
-## Quick Start
-
-```bash
-# Install dependencies
-pnpm install
-
-# Start development server (http://localhost:47200)
-pnpm run dev
-
-# Build for production
-pnpm run build
-
-# Start production server
-pnpm run start
-```
+- 🗺️ Interactive map with dropzone locations powered by React Leaflet
+- 🔍 Advanced search and filtering capabilities
+- ⭐ User reviews and ratings system
+- 📱 Fully responsive, Progressive Web App (PWA) for a native-like experience
+- 🎨 Modern UI built with Tailwind CSS v4 and Radix UI
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 with App Router
-- **Styling**: Tailwind CSS 4.1
-- **Authentication**: NextAuth.js v5 (beta)
-- **Database**: Prisma with PostgreSQL
+- **Framework**: React 19 with React Router v7
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS v4 with Radix UI
+- **Authentication**: Client-side integration with the Hono API's Lucia Auth (Passwordless & Passkeys)
 - **Maps**: React Leaflet
-- **UI Components**: Custom components built with Radix UI patterns
 - **Language**: TypeScript
-- **Package Manager**: pnpm
+- **Testing**: Vitest for unit/integration tests, Playwright for E2E tests
+
+## Getting Started
+
+All development commands should be run from the monorepo root.
+
+```fish
+# From the monorepo root...
+
+# Start the development server for the web app
+pnpm --filter @skydrop/web dev
+
+# Build the web app for production
+pnpm --filter @skydrop/web build
+
+# Run all tests for the web app
+pnpm --filter @skydrop/web test
+```
 
 ## Project Structure
 
 ```
-src/
-├── app/                 # Next.js App Router pages
-│   ├── api/            # API routes
-│   ├── dropzone/       # Dropzone detail pages
-│   ├── layout.tsx      # Root layout
-│   └── page.tsx        # Home page
-├── components/         # React components
-│   ├── ui/            # Reusable UI components
-│   ├── DropzoneCard.tsx
-│   ├── DropzoneList.tsx
-│   ├── DropzoneMap.tsx
-│   ├── Map.tsx
-│   └── SearchFilters.tsx
-├── lib/               # Utility functions
-│   └── utils.ts
-├── styles/            # Global styles
-│   └── globals.css
-└── types/             # TypeScript type definitions
-    └── index.ts
+app/
+├── components/    # Reusable React components
+├── lib/           # Core logic, hooks, and utilities
+├── routes/        # Route components and loaders/actions
+└── root.tsx       # The root layout of the application
+tests/
+├── integration/   # Integration tests for routes and features
+└── unit/          # Unit tests for individual components/functions
 ```
 
 ## Environment Variables
 
-Copy `.env.example` to `.env.local` and update the values:
+The web application sources its environment variables from the root `.env` file, which is generated from 1Password. All client-side variables must be prefixed with `VITE_`.
 
-```env
-# Database
-DATABASE_URL="postgresql://user:password@localhost:5432/skydiving_app"
-
-# NextAuth.js
-AUTH_URL="https://app.local.skydrop.zone"
-```
+See the root `README.md` for instructions on generating the environment file.

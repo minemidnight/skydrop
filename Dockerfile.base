@@ -1,27 +1,48 @@
 # SkyDrop Base Dockerfile - Shared layers for API and Web services
+
+# -----------------------------------------------------------------------------
+# Stage 1: Base with Node.js and pnpm
+# -----------------------------------------------------------------------------
 FROM node:24-slim AS base
 
 # Enable corepack for pnpm management
 RUN corepack enable
-
-# Install dependencies only when needed
-FROM base AS deps
 WORKDIR /app
 
-# Copy workspace files
-COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml turbo.json ./
+# -----------------------------------------------------------------------------
+# Stage 2: Monorepo-aware dependency installation
+# This stage installs ALL dependencies (dev included) required for building.
+# -----------------------------------------------------------------------------
+FROM base AS deps
+
+# Copy only the necessary files to install dependencies
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/web/package.json ./apps/web/
+COPY packages/db/package.json ./packages/db/
+COPY packages/ui/package.json ./packages/ui/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/utils/package.json ./packages/utils/
+COPY packages/types/package.json ./packages/types/
+COPY packages/i18n/package.json ./packages/i18n/
+COPY packages/eslint-config/package.json ./packages/eslint-config/
+COPY packages/tsconfig/package.json ./packages/tsconfig/
+COPY packages/content/package.json ./packages/content/
+COPY packages/secrets/package.json ./packages/secrets/
+COPY packages/cli/package.json ./packages/cli/
 
-# Install dependencies
+# Install ALL dependencies (including dev dependencies for building)
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --ignore-scripts
+    pnpm install --frozen-lockfile --prod=false
 
-# Production base with common setup
+# -----------------------------------------------------------------------------
+# Stage 3: Production base image
+# A lean base for our final runner images.
+# -----------------------------------------------------------------------------
 FROM base AS prod-base
-WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Create a non-root user group
+# Create a non-root user for security
 RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 skydrop --gid 1001

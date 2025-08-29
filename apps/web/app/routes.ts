@@ -2,6 +2,7 @@ import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
 export default [
   index('routes/home.tsx'),
+  route('health', 'routes/health.ts'), // Add the new health check route
   route('dropzone/:id', 'routes/dropzone.$id.tsx'),
   route('for-dropzones', 'routes/for-dropzones.tsx'),
   route('submit', 'routes/submit.tsx'),

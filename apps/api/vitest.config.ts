@@ -5,7 +5,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    setupFiles: ['./tests/setup.ts'],
+    // Use global setup and teardown for safe, automated test DB management.
+    globalSetup: ['./tests/globalSetup.ts'],
+    globalTeardown: ['./tests/globalTeardown.ts'],
+    // The old setup file is no longer needed.
+    setupFiles: [],
     include: ['tests/**/*.{test,spec}.ts'],
     coverage: {
       provider: 'v8',

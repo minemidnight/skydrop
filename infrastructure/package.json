@@ -19,8 +19,8 @@
     "@types/fs-extra": "^11.0.4",
     "@types/inquirer": "^9.0.7",
     "@types/node": "24.3.0",
-    "eslint": "^9.33.0",
-    "tsx": "^4.20.4",
+    "eslint": "^9.34.0",
+    "tsx": "^4.20.5",
     "typescript": "5.9.2"
   },
   "engines": {
