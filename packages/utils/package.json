@@ -3,7 +3,9 @@
   "description": "Shared utility functions for SkyDrop",
   "version": "1.0.0",
   "dependencies": {
-    "nanoid": "^5.1.5"
+    "clsx": "^2.1.1",
+    "nanoid": "^5.1.5",
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",

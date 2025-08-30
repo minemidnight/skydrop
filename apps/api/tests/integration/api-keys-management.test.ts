@@ -2,12 +2,11 @@
  * Tests API key generation, validation, rate limiting, and security measures
  */
 
-import { PrismaClient } from '@prisma/client';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { generateApiKey, hashApiKey } from '~/lib/api-keys';
+import { prisma } from '../test-db';
 
-const prisma = new PrismaClient();
+import { generateApiKey, hashApiKey } from '~/lib/api-keys';
 
 describe('API Keys Management', () => {
   let testPartner1: any;

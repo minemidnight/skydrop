@@ -1,7 +1,6 @@
 // Main schema file for the SkyDrop project.
 // This file defines the datasource and generator for Prisma.
-// All models and enums are defined in separate files within the ./models/ directory
-// and are automatically included by Prisma's schema discovery mechanism.
+// Models and enums are defined in separate files within the ./models/ directory.
 
 datasource db {
   provider = "postgresql"

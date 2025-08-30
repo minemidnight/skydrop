@@ -1,12 +1,12 @@
 import { serve } from '@hono/node-server';
 import { prometheus } from '@hono/prometheus';
 import { prisma } from '@skydrop/db';
+import logger from '@skydrop/shared/logger';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { nanoid } from 'nanoid';
 import pinoHttp from 'pino-http';
 
-import logger from './lib/logger';
 import adminRoutes from './routes/admin';
 import authRoutes from './routes/auth';
 import dropzoneRoutes from './routes/dropzones';
@@ -47,7 +47,7 @@ const httpLogger = pinoHttp({
   customErrorMessage: (req, res, err) =>
     `[${res.statusCode}] ${req.method} ${req.url} - ${err.message}`,
 });
-app.use('*', (c, next) => httpLogger(c.req.raw, c.res));
+app.use('*', c => httpLogger(c.req.raw, c.res));
 
 // 2. Prometheus Metrics
 app.use('*', registerMetrics);

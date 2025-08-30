@@ -1,6 +1,7 @@
 # SkyDrop Web Application
 
-This is the frontend for the SkyDrop project, a modern web application for discovering and reviewing skydiving dropzones worldwide.
+This is the frontend for the SkyDrop project, a modern web application for discovering and reviewing
+skydiving dropzones worldwide.
 
 ## Features
 
@@ -15,7 +16,8 @@ This is the frontend for the SkyDrop project, a modern web application for disco
 - **Framework**: React 19 with React Router v7
 - **Build Tool**: Vite
 - **Styling**: Tailwind CSS v4 with Radix UI
-- **Authentication**: Client-side integration with the Hono API's Lucia Auth (Passwordless & Passkeys)
+- **Authentication**: Client-side integration with the Hono API's Lucia Auth (Passwordless &
+  Passkeys)
 - **Maps**: React Leaflet
 - **Language**: TypeScript
 - **Testing**: Vitest for unit/integration tests, Playwright for E2E tests
@@ -52,6 +54,7 @@ tests/
 
 ## Environment Variables
 
-The web application sources its environment variables from the root `.env` file, which is generated from 1Password. All client-side variables must be prefixed with `VITE_`.
+The web application sources its environment variables from the root `.env` file, which is generated
+from 1Password. All client-side variables must be prefixed with `VITE_`.
 
 See the root `README.md` for instructions on generating the environment file.

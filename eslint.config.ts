@@ -20,6 +20,7 @@ export default tseslint.config(
       '**/.claude/**',
       'docs/.vitepress/cache/**',
       'docs/.vitepress/dist/**',
+      '**/vitest.config.ts',
     ],
   },
 

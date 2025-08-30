@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { testClient } from 'hono/testing';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
+
 import dropzoneRoutes from './dropzones';
 
 // Mock the database
@@ -28,7 +29,7 @@ vi.mock('../lib/logger', () => ({
 const { prisma } = await import('@skydrop/db');
 
 describe('Dropzone Routes', () => {
-  const client = testClient(dropzoneRoutes);
+  const client = testClient(dropzoneRoutes) as any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -42,7 +43,7 @@ describe('Dropzone Routes', () => {
         { country: 'Canada', region: 'Ontario', _count: { id: 5 } },
       ];
 
-      (prisma.dropzone.groupBy as any).mockResolvedValue(mockLocations);
+      (prisma.dropzone.groupBy as Mock).mockResolvedValue(mockLocations);
 
       const res = await client.locations.$get();
       const data = await res.json();
@@ -58,7 +59,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('handles empty locations', async () => {
-      (prisma.dropzone.groupBy as any).mockResolvedValue([]);
+      (prisma.dropzone.groupBy as Mock).mockResolvedValue([]);
 
       const res = await client.locations.$get();
       const data = await res.json();
@@ -68,7 +69,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('handles database errors', async () => {
-      (prisma.dropzone.groupBy as any).mockRejectedValue(new Error('DB Error'));
+      (prisma.dropzone.groupBy as Mock).mockRejectedValue(new Error('DB Error'));
 
       const res = await client.locations.$get();
       const data = await res.json();
@@ -84,7 +85,7 @@ describe('Dropzone Routes', () => {
         { country: null, region: 'Ontario', _count: { id: 2 } },
       ];
 
-      (prisma.dropzone.groupBy as any).mockResolvedValue(mockLocations);
+      (prisma.dropzone.groupBy as Mock).mockResolvedValue(mockLocations);
 
       const res = await client.locations.$get();
       const data = await res.json();
@@ -122,7 +123,7 @@ describe('Dropzone Routes', () => {
     ];
 
     beforeEach(() => {
-      (prisma.$transaction as any).mockResolvedValue([mockDropzones, 2]);
+      (prisma.$transaction as Mock).mockResolvedValue([mockDropzones, 2]);
     });
 
     it('returns dropzones with default pagination', async () => {
@@ -325,7 +326,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('handles database errors', async () => {
-      (prisma.$transaction as any).mockRejectedValue(new Error('DB Error'));
+      (prisma.$transaction as Mock).mockRejectedValue(new Error('DB Error'));
 
       const res = await client.index.$get();
       const data = await res.json();
@@ -335,7 +336,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('calculates hasMore correctly', async () => {
-      (prisma.$transaction as any).mockResolvedValue([mockDropzones, 25]);
+      (prisma.$transaction as Mock).mockResolvedValue([mockDropzones, 25]);
 
       const res = await client.index.$get({
         query: { limit: '10', offset: '0' },
@@ -364,7 +365,7 @@ describe('Dropzone Routes', () => {
     };
 
     it('returns dropzone with reviews', async () => {
-      (prisma.dropzone.findUnique as any).mockResolvedValue(mockDropzone);
+      (prisma.dropzone.findUnique as Mock).mockResolvedValue(mockDropzone);
 
       const res = await client[':id'].$get({ param: { id: 'dz1' } });
       const data = await res.json();
@@ -390,7 +391,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('returns 404 for non-existent dropzone', async () => {
-      (prisma.dropzone.findUnique as any).mockResolvedValue(null);
+      (prisma.dropzone.findUnique as Mock).mockResolvedValue(null);
 
       const res = await client[':id'].$get({ param: { id: 'nonexistent' } });
       const data = await res.json();
@@ -400,7 +401,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('handles database errors', async () => {
-      (prisma.dropzone.findUnique as any).mockRejectedValue(
+      (prisma.dropzone.findUnique as Mock).mockRejectedValue(
         new Error('DB Error')
       );
 
@@ -420,11 +421,11 @@ describe('Dropzone Routes', () => {
         ],
       };
 
-      (prisma.dropzone.findUnique as any).mockResolvedValue(
+      (prisma.dropzone.findUnique as Mock).mockResolvedValue(
         dropzoneWithMixedReviews
       );
 
-      const res = await client[':id'].$get({ param: { id: 'dz1' } });
+      const _res = await client[':id'].$get({ param: { id: 'dz1' } });
 
       expect(prisma.dropzone.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -463,7 +464,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('coerces string numbers to integers', async () => {
-      (prisma.$transaction as any).mockResolvedValue([[], 0]);
+      (prisma.$transaction as Mock).mockResolvedValue([[], 0]);
 
       const res = await client.index.$get({
         query: { limit: '15', offset: '30', maxPrice: '250' },
@@ -483,7 +484,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('coerces boolean strings', async () => {
-      (prisma.$transaction as any).mockResolvedValue([[], 0]);
+      (prisma.$transaction as Mock).mockResolvedValue([[], 0]);
 
       const res = await client.index.$get({
         query: { hasAff: 'true', isYearRound: 'false' },
@@ -503,7 +504,7 @@ describe('Dropzone Routes', () => {
 
   describe('Performance and Edge Cases', () => {
     it('handles empty search results', async () => {
-      (prisma.$transaction as any).mockResolvedValue([[], 0]);
+      (prisma.$transaction as Mock).mockResolvedValue([[], 0]);
 
       const res = await client.index.$get({
         query: { search: 'nonexistent' },
@@ -517,7 +518,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('handles special characters in search', async () => {
-      (prisma.$transaction as any).mockResolvedValue([[], 0]);
+      (prisma.$transaction as Mock).mockResolvedValue([[], 0]);
 
       const res = await client.index.$get({
         query: { search: 'São Paulo & Co.' },
@@ -552,7 +553,7 @@ describe('Dropzone Routes', () => {
     });
 
     it('handles maximum limit', async () => {
-      (prisma.$transaction as any).mockResolvedValue([[], 0]);
+      (prisma.$transaction as Mock).mockResolvedValue([[], 0]);
 
       const res = await client.index.$get({
         query: { limit: '1000' },

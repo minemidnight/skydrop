@@ -4,10 +4,10 @@
  * Tests dropzone submission forms, validation, and approval workflows
  */
 
-import { PrismaClient, SubmissionStatus } from '@prisma/client';
+import { SubmissionStatus } from '@prisma/client';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('Operator Submissions', () => {
   beforeEach(async () => {

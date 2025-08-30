@@ -4,11 +4,11 @@
  * Tests review CRUD operations, rating validation, and moderation system
  */
 
-import { PrismaClient, UserRole } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('Reviews & Ratings', () => {
   let testUser: any;

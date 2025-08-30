@@ -25,9 +25,9 @@ const config: Linter.Config[] = [
     },
     plugins: {
       '@typescript-eslint': tseslint.plugin,
-      'import': eslintPluginImport,
+      import: eslintPluginImport,
       'jsx-a11y': eslintPluginJsxA11y,
-      'react': eslintPluginReact,
+      react: eslintPluginReact,
       'react-hooks': eslintPluginReactHooks,
       'react-compiler': eslintPluginReactCompiler,
     },

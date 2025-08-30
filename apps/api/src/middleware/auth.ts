@@ -1,9 +1,9 @@
-import { UserRole, hasPermission, Permission } from '@skydrop/shared';
-import { createMiddleware } from 'hono/factory';
-import { getCookie, deleteCookie } from 'hono/cookie';
 import type { Session, User } from '@prisma/client';
+import { UserRole, hasPermission, Permission } from '@skydrop/shared';
+import { getCookie, deleteCookie } from 'hono/cookie';
+import { createMiddleware } from 'hono/factory';
 
-import { oslo, SESSION_COOKIE_NAME } from '../lib/auth';
+import { auth, SESSION_COOKIE_NAME } from '../lib/auth';
 
 export type AppContext = {
   Variables: {
@@ -20,7 +20,7 @@ export const authMiddleware = createMiddleware<AppContext>(async (c, next) => {
     return c.json({ error: 'Unauthorized: No session provided' }, 401);
   }
 
-  const { session, user } = await oslo.validateSession(sessionId);
+  const { session, user } = await auth.validateSession(sessionId);
 
   if (!session) {
     deleteCookie(c, SESSION_COOKIE_NAME, { path: '/' });

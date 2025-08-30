@@ -8,6 +8,7 @@
 import { execSync } from 'child_process';
 import { existsSync } from 'fs';
 import { join } from 'path';
+import { fileURLToPath } from 'url';
 
 interface BuildOptions {
   environment: 'local' | 'dev' | 'staging' | 'prod';
@@ -38,8 +39,7 @@ class ImageBuilder {
 
   private log(message: string, level: 'info' | 'warn' | 'error' = 'info') {
     const timestamp = new Date().toISOString();
-    const prefix =
-      level === 'error' ? '❌' : level === 'warn' ? '⚠️' : '✅';
+    const prefix = level === 'error' ? '❌' : level === 'warn' ? '⚠️' : '✅';
     console.log(`${prefix} [${timestamp}] ${message}`);
   }
 
@@ -73,7 +73,10 @@ class ImageBuilder {
     this.log('Base images built successfully.');
   }
 
-  private buildServiceImage(service: 'web' | 'api', options: BuildOptions): void {
+  private buildServiceImage(
+    service: 'web' | 'api',
+    options: BuildOptions
+  ): void {
     const imageName = `skydrop-${service}:${options.tag ?? options.environment}`;
     const fullImageName = this.getFullImageName(service, options);
     const dockerfilePath = join(this.projectRoot, `apps/${service}/Dockerfile`);
@@ -92,7 +95,7 @@ class ImageBuilder {
     if (options.registry) {
       buildArgs.push('-t', fullImageName);
     }
-    
+
     if (!options.cache) {
       buildArgs.push('--no-cache');
     }
@@ -116,7 +119,10 @@ class ImageBuilder {
       });
       this.log(`Successfully imported ${imageName} to k3d`);
     } catch (error) {
-      this.log(`Failed to import ${imageName} to k3d. Is the cluster running?`, 'error');
+      this.log(
+        `Failed to import ${imageName} to k3d. Is the cluster running?`,
+        'error'
+      );
       throw error;
     }
   }
@@ -242,6 +248,9 @@ Examples:
   await builder.build(options);
 }
 
-if (import.meta.url.startsWith('file://') && process.argv[1] === fileURLToPath(import.meta.url)) {
+if (
+  import.meta.url.startsWith('file://') &&
+  process.argv[1] === fileURLToPath(import.meta.url)
+) {
   main();
 }

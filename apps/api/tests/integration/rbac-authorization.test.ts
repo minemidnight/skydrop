@@ -4,18 +4,17 @@
  * Tests role-based access control, permissions, and authorization logic
  */
 
-import { PrismaClient, AuditAction } from '@prisma/client';
+import { AuditAction } from '@prisma/client';
 import {
   hasPermission,
   getPermissionsForRole,
   PERMISSIONS,
   UserRole,
 } from '@skydrop/shared';
+import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { generateId } from '../../src/lib/auth';
-
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('RBAC & Authorization', () => {
   let adminUser: any;
@@ -223,9 +222,9 @@ describe('RBAC & Authorization', () => {
     });
 
     it('should handle invalid permissions gracefully', () => {
-      expect(
-        hasPermission(UserRole.ADMIN, 'INVALID_PERMISSION' as any)
-      ).toBe(false);
+      expect(hasPermission(UserRole.ADMIN, 'INVALID_PERMISSION' as any)).toBe(
+        false
+      );
     });
 
     it('should handle null/undefined roles safely', () => {

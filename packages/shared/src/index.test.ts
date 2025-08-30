@@ -1,9 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
+
 import {
   UserRole,
   PERMISSIONS,
   getPermissionsForRole,
   hasPermission,
+  type Permission,
 } from './index';
 
 // Mock the logger to avoid console output during tests
@@ -259,7 +261,10 @@ describe('hasPermission', () => {
 
     it('should handle invalid permission gracefully', async () => {
       const mockLogger = await import('./logger.js');
-      const result = hasPermission(UserRole.USER, 'invalid:permission' as any);
+      const result = hasPermission(
+        UserRole.USER,
+        'invalid:permission' as Permission
+      );
 
       expect(result).toBe(false);
       expect(mockLogger.default.warn).toHaveBeenCalledWith(

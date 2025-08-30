@@ -2,10 +2,9 @@
  * Verification: Weather & Seasonality Tests
  */
 
-import { PrismaClient } from '@prisma/client';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('Weather & Seasonality', () => {
   let testDropzone: any;

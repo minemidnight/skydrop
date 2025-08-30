@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitepress';
+import { defineConfig } from 'vitepress'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -13,10 +13,10 @@ export default defineConfig({
     plugins: [],
   },
   buildEnd: async ({ outDir }) => {
-    const { execa } = await import('execa');
+    const { execa } = await import('execa')
     await execa('npx', ['pagefind', '--site', outDir], {
       stdio: 'inherit',
-    });
+    })
   },
 
   themeConfig: {
@@ -82,4 +82,4 @@ export default defineConfig({
       copyright: 'Copyright © 2025-present SkyDrop',
     },
   },
-});
+})

@@ -1,8 +1,7 @@
 import { AlertTriangle, Home, ArrowLeft } from 'lucide-react';
 import { useRouteError, isRouteErrorResponse, Link } from 'react-router-dom';
 
-import { Button } from '~/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 
 export function RouteErrorBoundary() {
   const error = useRouteError();

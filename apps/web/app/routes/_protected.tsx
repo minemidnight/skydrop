@@ -7,13 +7,14 @@ import {
 
 import { RouteErrorBoundary } from '~/components/ErrorBoundary';
 import { LoadingPage } from '~/components/ui/loading';
+import type { User } from '~/lib/auth';
 
 // This loader function runs on the server before rendering the route.
 export async function loader({ context }: LoaderFunctionArgs) {
   // React Router's context allows us to access data from parent loaders.
   // We get the session promise that was initiated in the root loader.
   const { session } = context.rootLoaderData as {
-    session: Promise<{ user: any | null }>;
+    session: Promise<{ user: User | null }>;
   };
 
   const { user } = await session;

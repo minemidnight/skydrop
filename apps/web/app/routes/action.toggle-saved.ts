@@ -1,15 +1,40 @@
-import { redirect, type ActionFunctionArgs } from 'react-router-dom';
+import { json, type ActionFunctionArgs } from 'react-router-dom';
+
+import { env } from '~/lib/env';
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
-  const dropzoneId = formData.get('dropzoneId') as string;
+  const dropzoneId = formData.get('dropzoneId');
 
-  if (!dropzoneId) {
-    throw new Error('Dropzone ID is required');
+  if (!dropzoneId || typeof dropzoneId !== 'string') {
+    return json({ error: 'Dropzone ID is required.' }, { status: 400 });
   }
 
-  // This would typically integrate with your saved dropzones API
-  // For now, just redirect back to the referring page
-  const referer = request.headers.get('referer');
-  return redirect(referer ?? '/');
+  try {
+    const response = await fetch(`${env.VITE_API_URL}/api/saved/toggle`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Forward the user's session cookie to the API
+        Cookie: request.headers.get('Cookie') ?? '',
+      },
+      body: JSON.stringify({ dropzoneId }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      return json(
+        { error: errorData.error ?? 'Failed to toggle saved status.' },
+        { status: response.status }
+      );
+    }
+
+    const data = await response.json();
+    return json({ saved: data.saved });
+  } catch {
+    return json(
+      { error: 'A network error occurred. Please try again.' },
+      { status: 500 }
+    );
+  }
 }

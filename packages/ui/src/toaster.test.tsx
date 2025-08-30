@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import * as React from 'react';
 import { Toaster } from './toaster';
 import { useToastStore } from './use-toast';
 
@@ -67,7 +66,6 @@ describe('Toaster Component', () => {
         {
           id: 'action-toast',
           title: 'Toast with Action',
-          action: { altText: 'Undo action' },
         },
       ],
     });

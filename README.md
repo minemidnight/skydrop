@@ -5,7 +5,8 @@ availability, year-round operation, and more — with an interactive map.
 
 ## 🚀 Documentation
 
-**The complete documentation for architecture, development, and deployment is available on our documentation site.**
+**The complete documentation for architecture, development, and deployment is available on our
+documentation site.**
 
 - **[Read the SkyDrop Documentation](https://your-docs-url.com)** (Once deployed)
 - To run the documentation site locally, run `pnpm --filter @skydrop/docs dev`.

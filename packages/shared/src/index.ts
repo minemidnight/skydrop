@@ -1,5 +1,8 @@
 export * from './domains.js';
+
+// Import and re-export logger
 import logger from './logger.js';
+export { logger };
 
 // Centralized Role-Based Access Control
 

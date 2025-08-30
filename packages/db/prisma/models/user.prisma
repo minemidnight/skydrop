@@ -7,8 +7,12 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  // Relations required for Lucia Auth
   sessions      Session[]
   keys          Key[]
+  magicLinkTokens MagicLinkToken[]
+
+  // Other application-specific relations
   reviews       Review[]
   auditLogs     AuditLog[]
   savedDropzones SavedDropzone[]

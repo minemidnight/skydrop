@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+
 import { SKYDROP_DOMAINS, HOSTS_MARKER, type SkyDropDomain } from './domains';
 
 describe('SKYDROP_DOMAINS', () => {
@@ -57,10 +58,10 @@ describe('SKYDROP_DOMAINS', () => {
 
     // This will actually succeed in JS, but TypeScript should prevent it
     try {
-      (SKYDROP_DOMAINS as any).push('test.domain.com');
+      (SKYDROP_DOMAINS as unknown as string[]).push('test.domain.com');
       // If it succeeds, clean up to not affect other tests
-      (SKYDROP_DOMAINS as any).pop();
-    } catch (error) {
+      (SKYDROP_DOMAINS as unknown as string[]).pop();
+    } catch {
       // If it throws, that's good for immutability
     }
 

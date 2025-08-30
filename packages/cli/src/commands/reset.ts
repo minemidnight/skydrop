@@ -11,11 +11,7 @@ interface ResetOptions {
   certs?: boolean;
 }
 
-interface Answers {
-  understand: boolean;
-  confirmData?: boolean;
-  typeConfirm: string;
-}
+
 
 async function performSafetyChecks(options: ResetOptions): Promise<void> {
   if (options.confirm) {
@@ -36,18 +32,27 @@ async function performSafetyChecks(options: ResetOptions): Promise<void> {
   }
 
   // Multiple confirmations for safety
-  const questions: any[] = [
-    {
-      type: 'confirm',
-      name: 'understand',
-      message: 'Do you understand this is a DESTRUCTIVE operation?',
-      default: false,
-    },
-  ];
+  const answers: {
+    understand: boolean;
+    confirmData?: boolean;
+    typeConfirm: string;
+  } = {
+    understand: false,
+    typeConfirm: '',
+  };
+
+  // First confirmation
+  const { understand } = await inquirer.prompt({
+    type: 'confirm',
+    name: 'understand',
+    message: 'Do you understand this is a DESTRUCTIVE operation?',
+    default: false,
+  });
+  answers.understand = understand;
 
   // Additional confirmation for data destruction
   if (options.data) {
-    questions.push({
+    const { confirmData } = await inquirer.prompt({
       type: 'confirm',
       name: 'confirmData',
       message: chalk.red.bold(
@@ -55,17 +60,17 @@ async function performSafetyChecks(options: ResetOptions): Promise<void> {
       ),
       default: false,
     });
+    answers.confirmData = confirmData;
   }
 
   // Final confirmation
-  questions.push({
+  const { typeConfirm } = await inquirer.prompt({
     type: 'input',
     name: 'typeConfirm',
     message: `Type "${chalk.red('DESTROY')}" to confirm:`,
     default: '',
   });
-
-  const answers = await inquirer.prompt<Answers>(questions);
+  answers.typeConfirm = typeConfirm;
 
   if (
     !answers.understand ||

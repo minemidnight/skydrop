@@ -1,20 +1,71 @@
 import { execSync } from 'child_process';
+import { rmSync } from 'fs';
 import { join } from 'path';
 
 // This function is executed once before all tests suites.
 export default async function setup() {
-  console.log('\nSetting up ephemeral test database...');
+  console.warn('\nSetting up ephemeral test database...');
 
-  // Define a unique, file-based SQLite database for this test run.
+  // Define paths
   const dbUrl = `file:${join(__dirname, './test.db')}`;
-  process.env.DATABASE_URL = dbUrl;
-
-  // Find the monorepo root to correctly execute the pnpm command.
+  const testSchemaPath = join(__dirname, './test-schema.prisma');
   const projectRoot = join(__dirname, '../../..');
 
-  // Execute the 'prisma db push' command against the test database.
-  // This is a non-interactive command that syncs the schema.
-  execSync(`pnpm --filter @skydrop/db db:push`, {
+  // Clean up any existing test files
+  rmSync(testSchemaPath, { force: true });
+  rmSync(join(__dirname, './test.db'), { force: true });
+  rmSync(join(__dirname, './test.db-journal'), { force: true });
+
+  process.env.DATABASE_URL = dbUrl;
+
+  // Create test schema with SQLite and copy all model files
+  const fs = require('fs');
+  let testSchema = `// Test schema - uses existing multi-file models
+datasource db {
+  provider = "sqlite"
+  url      = "${dbUrl}"
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+// Models from existing schema files
+`;
+
+  // Copy all model files content
+  const modelFiles = [
+    'base.prisma',
+    'user.prisma',
+    'session.prisma',
+    'saved-dropzone.prisma',
+    'dropzone.prisma',
+    'review.prisma',
+    'listing.prisma',
+    'submission.prisma',
+    'external-data.prisma',
+    'api.prisma',
+    'key.prisma',
+    'audit-log.prisma',
+    'subscription.prisma'
+  ];
+
+  for (const modelFile of modelFiles) {
+    const modelPath = join(projectRoot, 'packages/db/prisma/models', modelFile);
+    if (fs.existsSync(modelPath)) {
+      const content = fs.readFileSync(modelPath, 'utf8');
+      testSchema += '\n\n' + content;
+    }
+  }
+
+  // Write the test schema
+  fs.writeFileSync(testSchemaPath, testSchema);
+
+  console.warn('Created test schema with model file references');
+
+  // Generate Prisma client for the test schema
+  execSync(`npx prisma generate --schema=${testSchemaPath}`, {
     cwd: projectRoot,
     env: {
       ...process.env,
@@ -23,5 +74,17 @@ export default async function setup() {
     stdio: 'inherit',
   });
 
-  console.log('Test database setup complete.');
+  console.warn('Generated Prisma client for test schema');
+
+  // Push the schema to create the SQLite database
+  execSync(`npx prisma db push --schema=${testSchemaPath} --accept-data-loss`, {
+    cwd: projectRoot,
+    env: {
+      ...process.env,
+      DATABASE_URL: dbUrl,
+    },
+    stdio: 'inherit',
+  });
+
+  console.warn('Test database setup complete.');
 }

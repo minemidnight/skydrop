@@ -4,10 +4,9 @@
  * Tests currency conversion accuracy and price normalization
  */
 
-import { PrismaClient } from '@prisma/client';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('Currency & Pricing Normalization', () => {
   beforeEach(async () => {

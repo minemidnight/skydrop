@@ -1,4 +1,3 @@
-
 # Local Development Setup
 
 Getting SkyDrop running locally is a streamlined process designed for a superior developer experience. The entire environment runs within a local Kubernetes cluster managed by k3d.
@@ -21,15 +20,18 @@ The fastest way to get started is by using our integrated CLI tool.
 
 1.  **Install Dependencies:**
     From the monorepo root, install all project dependencies.
+
     ```fish
     pnpm install
     ```
 
 2.  **Set Up Environment Variables:**
     SkyDrop uses 1Password for secure secret management. Generate your local `.env` file.
+
     ```fish
     pnpm env:generate dev
     ```
+
     This requires you to have a "SkyDrop-Development" vault in 1Password.
 
 3.  **Run the Setup Command:**

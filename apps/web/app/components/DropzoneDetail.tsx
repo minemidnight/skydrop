@@ -1,11 +1,11 @@
 import {
-  Badge,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   cn,
 } from '@skydrop/ui';
+import { formatPrice } from '@skydrop/utils';
 import {
   CheckCircle,
   DollarSign,
@@ -17,13 +17,12 @@ import {
   Plane,
   Star,
   Users,
-  Wind,
 } from 'lucide-react';
 
 import { MapLeafletDynamic } from './MapLeafletDynamic';
 import { ReviewForm } from './ReviewForm';
+
 import { useAuth } from '~/lib/auth';
-import { formatPrice } from '~/lib/utils';
 
 // --- Type Definitions ---
 interface Aircraft {
@@ -50,7 +49,7 @@ interface Dropzone {
   rating?: number | null;
   altitudeMeters?: number | null;
   aircraft?: Aircraft[] | null;
-  facilities?: Record<string, any> | null;
+  facilities?: Record<string, boolean> | null;
   hasAccommodation?: boolean;
   hasRestaurant?: boolean;
   hasEquipmentRental?: boolean;
@@ -162,7 +161,7 @@ function ReviewItem({ review }: { review: Review }) {
         -{' '}
         {review.isAnonymous
           ? 'Anonymous Skydiver'
-          : review.user?.name ?? 'A Skydiver'}
+          : (review.user?.name ?? 'A Skydiver')}
       </p>
     </div>
   );

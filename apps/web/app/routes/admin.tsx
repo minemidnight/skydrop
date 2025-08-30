@@ -17,7 +17,7 @@ import {
   type LoaderFunctionArgs,
 } from 'react-router-dom';
 
-import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import { env } from '~/lib/env';
 
 interface AdminStats {

@@ -1,10 +1,9 @@
 import { zValidator } from '@hono/zod-validator';
 import { SubmissionStatus } from '@prisma/client';
-import prisma from '@skydrop/db';
+import { prisma } from '@skydrop/db';
+import logger from '@skydrop/shared/logger';
 import { Hono } from 'hono';
 import { z } from 'zod';
-
-import logger from '../lib/logger';
 
 const submissionRoutes = new Hono();
 

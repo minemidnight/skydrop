@@ -7,11 +7,11 @@
 import fs from 'fs';
 import path from 'path';
 
-import { PrismaClient, AuditAction } from '@prisma/client';
+import { AuditAction } from '@prisma/client';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('Monitoring & Observability', () => {
   let testUser: any;

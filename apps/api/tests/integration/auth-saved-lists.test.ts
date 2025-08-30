@@ -1,9 +1,8 @@
-import { PrismaClient } from '@prisma/client';
 import { generateId } from '@skydrop/utils';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Argon2id } from 'oslo/password';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-const prisma = new PrismaClient();
+import { prisma } from '../test-db';
 
 describe('Authentication & Saved Lists', () => {
   const cleanup = async () => {

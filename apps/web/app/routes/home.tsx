@@ -1,10 +1,12 @@
 import { Button, Card, cn } from '@skydrop/ui';
 import { List, Map as MapIcon } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import {
   Await,
   defer,
+  Link,
   useLoaderData,
+  useSearchParams,
   type LoaderFunctionArgs,
 } from 'react-router-dom';
 
@@ -40,7 +42,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function Home() {
   const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
-  const [view, setView] = useState<'list' | 'map'>('list');
+  const [searchParams] = useSearchParams();
+  const view = searchParams.get('view') === 'map' ? 'map' : 'list';
+
+  // Helper to preserve existing search params when changing view
+  const getToggleLink = (newView: 'list' | 'map') => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('view', newView);
+    return `?${newParams.toString()}`;
+  };
 
   return (
     <>
@@ -66,30 +76,34 @@ export default function Home() {
         <div className="flex justify-end mb-4">
           <div className="inline-flex items-center rounded-md bg-gray-100 p-1">
             <Button
+              asChild
               variant={view === 'list' ? 'secondary' : 'ghost'}
               size="sm"
-              onClick={() => setView('list')}
               className="px-4"
             >
-              <List className="h-4 w-4 mr-2" />
-              List
+              <Link to={getToggleLink('list')} replace>
+                <List className="h-4 w-4 mr-2" />
+                List
+              </Link>
             </Button>
             <Button
+              asChild
               variant={view === 'map' ? 'secondary' : 'ghost'}
               size="sm"
-              onClick={() => setView('map')}
               className="px-4"
             >
-              <MapIcon className="h-4 w-4 mr-2" />
-              Map
+              <Link to={getToggleLink('map')} replace>
+                <MapIcon className="h-4 w-4 mr-2" />
+                Map
+              </Link>
             </Button>
           </div>
         </div>
 
         <div
           className={cn(
-            'grid grid-cols-1 lg:grid-cols-3 gap-8',
-            view === 'map' && 'lg:grid-cols-1'
+            'grid grid-cols-1',
+            view === 'list' && 'lg:grid-cols-3 gap-8'
           )}
         >
           <div

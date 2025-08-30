@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import * as React from 'react';
+import { describe, it, expect, vi } from 'vitest';
 import {
   Toast,
   ToastAction,
@@ -10,6 +9,11 @@ import {
   ToastTitle,
   ToastViewport,
 } from './toast';
+
+// Mock the toast store
+vi.mock('../../use-toast', () => ({
+  useToastStore: vi.fn(),
+}));
 
 describe('Toast Components', () => {
   describe('ToastProvider', () => {

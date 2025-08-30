@@ -2,10 +2,10 @@ import { zValidator } from '@hono/zod-validator';
 import { AuditAction, Dropzone, Prisma } from '@prisma/client';
 import { prisma } from '@skydrop/db';
 import { hasPermission, UserRole, PERMISSIONS } from '@skydrop/shared';
+import logger from '@skydrop/shared/logger';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import logger from '../lib/logger';
 import { authMiddleware, AppContext } from '../middleware/auth';
 
 const adminRoutes = new Hono<AppContext>();

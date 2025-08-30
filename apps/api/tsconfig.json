@@ -8,6 +8,6 @@
     },
     "types": ["@cloudflare/workers-types", "node", "vitest/globals"]
   },
-  "include": ["src/**/*", "tests/**/*.ts", "vitest.config.ts"],
+  "include": ["src/**/*", "tests/**/*"],
   "exclude": ["node_modules", "dist"]
 }

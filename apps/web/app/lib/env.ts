@@ -21,7 +21,7 @@ const envSchema = z.object({
 const parsedResult = envSchema.safeParse(import.meta.env);
 
 if (!parsedResult.success) {
-  // eslint-disable-next-line no-console -- Build-time error logging is appropriate
+   
   console.error(
     '❌ Invalid environment variables:',
     parsedResult.error.flatten().fieldErrors

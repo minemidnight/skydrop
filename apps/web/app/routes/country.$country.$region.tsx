@@ -1,9 +1,8 @@
+import { unslugify } from '@skydrop/utils';
 import {
   defer,
   useLoaderData,
-  useParams,
   type LoaderFunctionArgs,
-  type MetaFunction,
 } from 'react-router-dom';
 
 import { LocationPage } from '~/components/LocationPage';
@@ -12,42 +11,52 @@ import {
   loadMarkers,
   loadSavedDropzoneIds,
 } from '~/lib/data-loaders';
-import { unslugify } from '~/lib/utils';
 
-export const meta: MetaFunction = ({ params }) => {
-  const countryName = params.country ? unslugify(params.country) : '';
-  const regionName = params.region ? unslugify(params.region) : '';
+export function meta({
+  params,
+}: {
+  params: { country?: string; region?: string };
+}) {
+  const countryName = params.country ? unslugify(params.country) : 'Country';
+  const regionName = params.region ? unslugify(params.region) : 'Region';
   return [
     { title: `Skydiving in ${regionName}, ${countryName} | SkyDrop` },
     {
       name: 'description',
-      content: `Find the best skydiving dropzones in ${regionName}, ${countryName}. Compare prices, facilities, and reviews.`,
+      content: `Find and compare skydiving dropzones in ${regionName}, ${countryName}.`,
     },
   ];
-};
+}
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-  const country = params.country ? unslugify(params.country) : '';
-  const region = params.region ? unslugify(params.region) : '';
-  const searchParams = new URLSearchParams({ country, region });
+  const { country, region } = params;
+  if (!country || !region) {
+    throw new Response('Not Found', { status: 404 });
+  }
+
+  const countryName = unslugify(country);
+  const regionName = unslugify(region);
+
+  const searchParams = new URLSearchParams();
+  searchParams.set('country', countryName);
+  searchParams.set('region', regionName);
 
   return defer({
     dropzones: loadDropzones(searchParams),
     markers: loadMarkers(searchParams),
     savedDropzoneIds: loadSavedDropzoneIds(request),
+    countryName,
+    regionName,
   });
 }
 
 export default function RegionPage() {
   const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
-  const { country, region } = useParams();
-  const countryName = country ? unslugify(country) : '';
-  const regionName = region ? unslugify(region) : '';
 
   return (
     <LocationPage
-      title={`Dropzones in ${regionName}, ${countryName}`}
-      description={`Discover and compare skydiving centers across ${regionName}.`}
+      title={`Skydiving in ${data.regionName}`}
+      description={`Discover the best dropzones in the ${data.regionName} region of ${data.countryName}.`}
       data={data}
     />
   );

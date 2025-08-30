@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { prisma } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 describe('Simple Database Test', () => {
   let testUser: any;

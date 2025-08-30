@@ -2,7 +2,7 @@ import { type RouteConfig, index, route } from '@react-router/dev/routes';
 
 export default [
   index('routes/home.tsx'),
-  route('health', 'routes/health.ts'), // Add the new health check route
+  route('health', 'routes/health.ts'),
   route('dropzone/:id', 'routes/dropzone.$id.tsx'),
   route('for-dropzones', 'routes/for-dropzones.tsx'),
   route('submit', 'routes/submit.tsx'),
@@ -23,11 +23,14 @@ export default [
     route('profile', 'routes/profile.tsx', [
       index('routes/profile.index.tsx'),
       route('saved', 'routes/profile.saved.tsx'),
+      route('history', 'routes/profile.history.tsx'),
+      route('settings', 'routes/profile.settings.tsx'),
     ]),
     // Corrected Admin routing structure
     route('admin', 'routes/admin.tsx', [
       index('routes/admin.index.tsx'),
       route('reviews', 'routes/admin.reviews.tsx'),
+      route('submissions', 'routes/admin.submissions.tsx'),
     ]),
   ]),
 ] satisfies RouteConfig;

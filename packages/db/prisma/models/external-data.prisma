@@ -14,7 +14,7 @@ model CurrencyRate {
 
 model WeatherData {
   id             String   @id @default(cuid())
-  dropzoneId     String   @unique
+  dropzoneId     String
   month          Int
   avgTempCelsius Float
   avgWindSpeedKmh Float

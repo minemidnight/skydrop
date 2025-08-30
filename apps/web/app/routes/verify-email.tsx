@@ -16,20 +16,25 @@ export default function VerifyEmailPage() {
 
   useEffect(() => {
     if (!token || !email) {
-      navigate('/login?error=invalid_token');
+      // If the token or email is missing, redirect to login with an error.
+      navigate('/login?error=invalid_link');
       return;
     }
 
-    // The API endpoint handles the verification and sets the cookie.
-    // We just need to redirect the user after the API call is complete.
-    // The API itself will redirect on success, but we add a client-side
-    // fallback redirect in case of issues.
-    window.location.href = `${env.VITE_API_URL}/api/auth/verify-email?token=${token}&email=${email}`;
+    // The API endpoint handles the verification, sets the session cookie,
+    // and performs a server-side redirect to the application's base URL.
+    // This client-side redirect is a fallback mechanism.
+    const verificationUrl = `${
+      env.VITE_API_URL
+    }/api/auth/verify-email?token=${token}&email=${encodeURIComponent(email)}`;
 
-    // Fallback redirect after a short delay
+    window.location.href = verificationUrl;
+
+    // In case the server-side redirect fails, navigate to the profile page
+    // after a delay, assuming the cookie was set.
     const timer = setTimeout(() => {
       navigate('/profile');
-    }, 3000);
+    }, 5000); // Increased delay to ensure API has time to respond
 
     return () => clearTimeout(timer);
   }, [token, email, navigate]);

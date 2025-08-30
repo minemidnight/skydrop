@@ -29,10 +29,10 @@ describe('ID generation', () => {
 
 describe('Date utilities', () => {
   describe('formatDate', () => {
-    it('should format a valid date to ISO date string', () => {
+    it('should format a valid date to human-readable string', () => {
       const date = new Date('2023-12-25T10:30:00Z');
       const result = formatDate(date);
-      expect(result).toBe('2023-12-25');
+      expect(result).toBe('December 25, 2023');
     });
 
     it('should throw error for invalid date', () => {

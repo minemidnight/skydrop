@@ -14,9 +14,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@skydrop/ui';
+import { slugify } from '@skydrop/utils';
 import {
   ChevronDown,
-  Loader2,
   LogOut,
   MapPin,
   Shield,
@@ -25,7 +25,6 @@ import {
 import { Form, Link, useLocation } from 'react-router-dom';
 
 import { useAuth } from '~/lib/auth';
-import { slugify } from '~/lib/utils';
 
 interface HeaderProps {
   locations: Record<string, { name: string; count: number }[]>;
@@ -33,7 +32,7 @@ interface HeaderProps {
 
 export function Header({ locations }: HeaderProps) {
   const location = useLocation();
-  const { user, isLoading } = useAuth();
+  const { user } = useAuth();
 
   const isActive = (path: string) => {
     if (path === '/' && location.pathname === '/') return true;
@@ -47,14 +46,12 @@ export function Header({ locations }: HeaderProps) {
       : 'text-gray-500 hover:text-gray-900';
 
   const renderAuthControls = () => {
-    if (isLoading) {
-      return <Loader2 className="h-6 w-6 animate-spin text-gray-500" />;
-    }
-
+    // The loading state is now handled at the root, so we can remove the spinner here.
     if (user) {
-      const canModerate =
-        Boolean(hasPermission(user.role, PERMISSIONS.MODERATE_REVIEWS)) ||
-        Boolean(hasPermission(user.role, PERMISSIONS.MODERATE_SUBMISSIONS));
+      const canModerate = [
+        hasPermission(user.role, PERMISSIONS.MODERATE_REVIEWS),
+        hasPermission(user.role, PERMISSIONS.MODERATE_SUBMISSIONS),
+      ].some(Boolean);
 
       return (
         <DropdownMenu>
