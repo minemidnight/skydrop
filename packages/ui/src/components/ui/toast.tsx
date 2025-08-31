@@ -42,7 +42,9 @@ const toastVariants = cva(
 const Toast = React.forwardRef<
   React.ComponentRef<typeof ToastPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> &
-    VariantProps<typeof toastVariants>
+    VariantProps<typeof toastVariants> & {
+      'data-testid'?: string;
+    }
 >(({ className, variant, ...props }, ref) => {
   return (
     <ToastPrimitives.Root
@@ -80,6 +82,7 @@ const ToastClose = React.forwardRef<
       className
     )}
     toast-close=""
+    aria-label="Close"
     {...props}
   >
     <X className="h-4 w-4" />

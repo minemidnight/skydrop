@@ -11,16 +11,17 @@ export default async function setup() {
   const testSchemaPath = join(__dirname, './test-schema.prisma');
   const projectRoot = join(__dirname, '../../..');
 
-  // Clean up any existing test files
-  rmSync(testSchemaPath, { force: true });
+  // Clean up any existing test files except the schema
   rmSync(join(__dirname, './test.db'), { force: true });
   rmSync(join(__dirname, './test.db-journal'), { force: true });
 
   process.env.DATABASE_URL = dbUrl;
 
-  // Create test schema with SQLite and copy all model files
+  // Check if test schema already exists with content
   const fs = require('fs');
-  let testSchema = `// Test schema - uses existing multi-file models
+  if (!fs.existsSync(testSchemaPath) || fs.readFileSync(testSchemaPath, 'utf8').trim().length === 0) {
+    // Create test schema with SQLite and copy all model files
+    let testSchema = `// Test schema - uses existing multi-file models
 datasource db {
   provider = "sqlite"
   url      = "${dbUrl}"
@@ -34,33 +35,40 @@ generator client {
 // Models from existing schema files
 `;
 
-  // Copy all model files content
-  const modelFiles = [
-    'base.prisma',
-    'user.prisma',
-    'session.prisma',
-    'saved-dropzone.prisma',
-    'dropzone.prisma',
-    'review.prisma',
-    'listing.prisma',
-    'submission.prisma',
-    'external-data.prisma',
-    'api.prisma',
-    'key.prisma',
-    'audit-log.prisma',
-    'subscription.prisma'
-  ];
+    // Copy all model files content
+    const modelFiles = [
+      'base.prisma',
+      'user.prisma',
+      'session.prisma',
+      'magic-link.prisma',
+      'saved-dropzone.prisma',
+      'dropzone.prisma',
+      'review.prisma',
+      'listing.prisma',
+      'submission.prisma',
+      'external-data.prisma',
+      'api.prisma',
+      'key.prisma',
+      'audit-log.prisma',
+      'subscription.prisma'
+    ];
 
-  for (const modelFile of modelFiles) {
-    const modelPath = join(projectRoot, 'packages/db/prisma/models', modelFile);
-    if (fs.existsSync(modelPath)) {
-      const content = fs.readFileSync(modelPath, 'utf8');
-      testSchema += '\n\n' + content;
+    for (const modelFile of modelFiles) {
+      const modelPath = join(projectRoot, 'packages/db/prisma/models', modelFile);
+      if (fs.existsSync(modelPath)) {
+        const content = fs.readFileSync(modelPath, 'utf8');
+        testSchema += '\n\n' + content;
+      }
     }
-  }
 
-  // Write the test schema
-  fs.writeFileSync(testSchemaPath, testSchema);
+    // Write the test schema
+    fs.writeFileSync(testSchemaPath, testSchema);
+  } else {
+    // Update the database URL in existing schema
+    let existingSchema = fs.readFileSync(testSchemaPath, 'utf8');
+    existingSchema = existingSchema.replace(/url\s*=\s*"[^"]*"/, `url = "${dbUrl}"`);
+    fs.writeFileSync(testSchemaPath, existingSchema);
+  }
 
   console.warn('Created test schema with model file references');
 

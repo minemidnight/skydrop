@@ -1,7 +1,7 @@
 import { prisma } from '@skydrop/db';
-import logger from '@skydrop/shared/logger';
-import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { logger } from '@skydrop/shared';
 import { Context } from 'hono';
+import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 
 import { BaseRoute, createWithLogging, emailSchema } from '../lib';
@@ -44,18 +44,22 @@ class AuthRoutes extends BaseRoute {
 
     try {
       // Find or create user
-      const user = await prisma.user.findUnique({
+      let user = await prisma.user.findUnique({
         where: { email: lowercaseEmail },
-      }) ?? await createWithLogging(
-        prisma.user,
-        {
-          id: generateId(15),
-          email: lowercaseEmail,
-          name: lowercaseEmail.split('@')[0] ?? null,
-        },
-        undefined,
-        `User created for magic link: ${lowercaseEmail}`
-      );
+      });
+
+      if (!user) {
+        user = await createWithLogging(
+          prisma.user,
+          {
+            id: generateId(15),
+            email: lowercaseEmail,
+            name: lowercaseEmail.split('@')[0] ?? null,
+          },
+          undefined,
+          `User created for magic link: ${lowercaseEmail}`
+        );
+      }
 
       // Create magic link token
       const token = auth.generateToken(40);
@@ -64,27 +68,27 @@ class AuthRoutes extends BaseRoute {
       await createWithLogging(
         prisma.magicLinkToken,
         {
-          userId: user.id,
+          userId: user!.id,
           tokenHash,
           expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
         },
         undefined,
-        `Magic link token created for user: ${user.id}`
+        `Magic link token created for user: ${user!.id}`
       );
 
       const verificationLink = `${
         process.env.VITE_APP_URL
       }/verify-email?token=${token}&email=${encodeURIComponent(lowercaseEmail)}`;
 
-      logger.info('Magic link generated for development', {
+      logger.info({
         verificationLink,
-      });
+      }, 'Magic link generated for development');
 
       return this.sendSuccess(c, {
         message: 'Verification link sent. Please check your email.',
       });
     } catch (error) {
-      logger.error('Failed to process magic link:', { error, email });
+      logger.error({ error, email }, 'Failed to process magic link');
       return this.sendError(c, 'Could not process magic link request.');
     }
   }
@@ -142,7 +146,7 @@ class AuthRoutes extends BaseRoute {
 
       return c.redirect(process.env.VITE_APP_URL ?? '/', 302);
     } catch (error) {
-      logger.error('Failed to verify email:', { error, email });
+      logger.error({ error, email }, 'Failed to verify email');
       return this.sendError(c, 'Failed to verify email token.');
     }
   }
@@ -162,7 +166,7 @@ class AuthRoutes extends BaseRoute {
 
       return this.sendSuccess(c, { user, session });
     } catch (error) {
-      logger.error('Failed to get session:', { error });
+      logger.error({ error }, 'Failed to get session');
       return this.sendError(c, 'Failed to retrieve session.');
     }
   }
@@ -177,7 +181,7 @@ class AuthRoutes extends BaseRoute {
 
       return this.sendSuccess(c, { message: 'Logged out successfully' });
     } catch (error) {
-      logger.error('Failed to logout:', { error });
+      logger.error({ error }, 'Failed to logout');
       return this.sendError(c, 'Failed to logout.');
     }
   }

@@ -1,7 +1,7 @@
 // Test schema - uses existing multi-file models
 datasource db {
   provider = "sqlite"
-  url      = "file:/home/john/skydivingapp/apps/api/tests/test.db"
+  url = "file:/home/john/skydivingapp/apps/api/tests/test.db"
 }
 
 generator client {
@@ -85,7 +85,7 @@ enum ListingStatus {
 }
 
 model User {
-  id        String    @id
+  id        String    @id @default(cuid())
   email     String    @unique
   name      String?
   role      UserRole  @default(USER)
@@ -127,6 +127,7 @@ model MagicLinkToken {
 
   @@index([userId])
 }
+
 
 model SavedDropzone {
   id         String   @id @default(cuid())

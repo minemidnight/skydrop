@@ -42,9 +42,11 @@ describe('Toast Components', () => {
     it('renders with default variant', () => {
       render(
         <ToastProvider>
-          <Toast data-testid="toast">
-            <ToastTitle>Test Toast</ToastTitle>
-          </Toast>
+          <ToastViewport>
+            <Toast data-testid="toast">
+              <ToastTitle>Test Toast</ToastTitle>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -56,9 +58,11 @@ describe('Toast Components', () => {
     it('renders with destructive variant', () => {
       render(
         <ToastProvider>
-          <Toast variant="destructive" data-testid="toast">
-            <ToastTitle>Error Toast</ToastTitle>
-          </Toast>
+          <ToastViewport>
+            <Toast variant="destructive" data-testid="toast">
+              <ToastTitle>Error Toast</ToastTitle>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -69,9 +73,11 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <Toast className="custom-toast" data-testid="toast">
-            <ToastTitle>Custom Toast</ToastTitle>
-          </Toast>
+          <ToastViewport>
+            <Toast className="custom-toast" data-testid="toast">
+              <ToastTitle>Custom Toast</ToastTitle>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -84,9 +90,11 @@ describe('Toast Components', () => {
     it('renders as button with correct attributes', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastAction altText="Undo action">Undo</ToastAction>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastAction altText="Undo action">Undo</ToastAction>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -98,11 +106,13 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastAction altText="Custom action" className="custom-action">
-              Action
-            </ToastAction>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastAction altText="Custom action" className="custom-action">
+                Action
+              </ToastAction>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -115,9 +125,11 @@ describe('Toast Components', () => {
     it('renders close button', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastClose />
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastClose />
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -129,9 +141,11 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastClose className="custom-close" />
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastClose className="custom-close" />
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -144,9 +158,11 @@ describe('Toast Components', () => {
     it('renders title text', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastTitle>Toast Title</ToastTitle>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastTitle>Toast Title</ToastTitle>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -156,9 +172,11 @@ describe('Toast Components', () => {
     it('applies correct styling classes', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastTitle data-testid="toast-title">Toast Title</ToastTitle>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastTitle data-testid="toast-title">Toast Title</ToastTitle>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -169,9 +187,11 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastTitle className="custom-title">Toast Title</ToastTitle>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastTitle className="custom-title">Toast Title</ToastTitle>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -184,9 +204,11 @@ describe('Toast Components', () => {
     it('renders description text', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastDescription>Toast description content</ToastDescription>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastDescription>Toast description content</ToastDescription>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -196,11 +218,13 @@ describe('Toast Components', () => {
     it('applies correct styling classes', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastDescription data-testid="toast-description">
-              Description
-            </ToastDescription>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastDescription data-testid="toast-description">
+                Description
+              </ToastDescription>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -211,11 +235,13 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastDescription className="custom-description">
-              Description
-            </ToastDescription>
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastDescription className="custom-description">
+                Description
+              </ToastDescription>
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -240,11 +266,11 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <ToastViewport className="custom-viewport" />
+          <ToastViewport data-testid="toast-viewport" className="custom-viewport" />
         </ToastProvider>
       );
 
-      const viewport = screen.getByRole('region');
+      const viewport = screen.getByTestId('toast-viewport');
       expect(viewport).toHaveClass('custom-viewport');
     });
   });
@@ -253,17 +279,18 @@ describe('Toast Components', () => {
     it('renders complete toast with all components', () => {
       render(
         <ToastProvider>
-          <Toast data-testid="complete-toast">
-            <div className="grid gap-1">
-              <ToastTitle>Complete Toast</ToastTitle>
-              <ToastDescription>
-                This is a complete toast with all components
-              </ToastDescription>
-            </div>
-            <ToastAction altText="Undo the action">Undo</ToastAction>
-            <ToastClose />
-          </Toast>
-          <ToastViewport />
+          <ToastViewport>
+            <Toast data-testid="complete-toast">
+              <div className="grid gap-1">
+                <ToastTitle>Complete Toast</ToastTitle>
+                <ToastDescription>
+                  This is a complete toast with all components
+                </ToastDescription>
+              </div>
+              <ToastAction altText="Undo the action">Undo</ToastAction>
+              <ToastClose />
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -272,19 +299,22 @@ describe('Toast Components', () => {
         screen.getByText('This is a complete toast with all components')
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: /close/i })
-      ).toBeInTheDocument();
+      const closeButton = screen.getAllByRole('button').find(btn =>
+        btn.getAttribute('aria-label') === 'Close'
+      );
+      expect(closeButton).toBeInTheDocument();
     });
 
     it('renders destructive toast variant', () => {
       render(
         <ToastProvider>
-          <Toast variant="destructive" data-testid="destructive-toast">
-            <ToastTitle>Error</ToastTitle>
-            <ToastDescription>Something went wrong</ToastDescription>
-            <ToastClose />
-          </Toast>
+          <ToastViewport>
+            <Toast variant="destructive" data-testid="destructive-toast">
+              <ToastTitle>Error</ToastTitle>
+              <ToastDescription>Something went wrong</ToastDescription>
+              <ToastClose />
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 
@@ -317,10 +347,12 @@ describe('Toast Components', () => {
     it('close button has proper accessibility', () => {
       render(
         <ToastProvider>
-          <Toast>
-            <ToastTitle>Toast with close</ToastTitle>
-            <ToastClose />
-          </Toast>
+          <ToastViewport>
+            <Toast>
+              <ToastTitle>Toast with close</ToastTitle>
+              <ToastClose />
+            </Toast>
+          </ToastViewport>
         </ToastProvider>
       );
 

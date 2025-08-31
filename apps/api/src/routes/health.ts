@@ -1,4 +1,4 @@
-import prisma from '@skydrop/db';
+import { prisma } from '@skydrop/db';
 import { Hono } from 'hono';
 
 export const healthRoutes = new Hono();

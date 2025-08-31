@@ -10,7 +10,7 @@ describe('Authentication & Saved Lists', () => {
       where: { email: { contains: 'test-auth' } },
       select: { id: true },
     });
-    const userIds = testUsers.map(u => u.id);
+    const userIds = testUsers.map((u: { id: string }) => u.id);
 
     if (userIds.length > 0) {
       await prisma.magicLinkToken.deleteMany({

@@ -35,7 +35,7 @@ export function successResponse<T>(
     response.meta = meta;
   }
 
-  return c.json(response, status);
+  return c.json(response, status as any);
 }
 
 /**
@@ -50,10 +50,10 @@ export function errorResponse(
   const errorMessage = error instanceof Error ? error.message : error;
 
   if (logError) {
-    logger.error(`API Error ${status}: ${errorMessage}`);
+    logger.error({ status, error: errorMessage }, 'API Error');
   }
 
-  return c.json({ error: errorMessage }, status);
+  return c.json({ error: errorMessage }, status as any);
 }
 
 /**

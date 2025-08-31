@@ -1,11 +1,10 @@
 import { serve } from '@hono/node-server';
 import { prometheus } from '@hono/prometheus';
 import { prisma } from '@skydrop/db';
-import logger from '@skydrop/shared/logger';
+import { logger } from '@skydrop/shared';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { nanoid } from 'nanoid';
-import pinoHttp from 'pino-http';
 
 import adminRoutes from './routes/admin';
 import authRoutes from './routes/auth';
@@ -22,32 +21,35 @@ const { printMetrics, registerMetrics } = prometheus();
 // --- Core Middleware ---
 
 // 1. Structured Logging with Request IDs
-const httpLogger = pinoHttp({
-  logger,
-  genReqId: () => nanoid(),
-  serializers: {
-    req: req => ({
-      id: req.id,
-      method: req.method,
-      url: req.url,
-      headers: {
-        ...req.headers,
-        authorization: undefined,
-        cookie: undefined,
-      },
-      remoteAddress: req.remoteAddress,
-    }),
-    res: res => ({
-      statusCode: res.statusCode,
-      headers: res.getHeaders(),
-    }),
-  },
-  customSuccessMessage: (req, res) =>
-    `[${res.statusCode}] ${req.method} ${req.url} - ${res.responseTime}ms`,
-  customErrorMessage: (req, res, err) =>
-    `[${res.statusCode}] ${req.method} ${req.url} - ${err.message}`,
-});
-app.use('*', c => httpLogger(c.req.raw, c.res));
+const requestLogger = async (c: any, next: any) => {
+  const start = Date.now();
+  const requestId = nanoid();
+
+  // Add request ID to context for use in routes
+  c.set('requestId', requestId);
+
+  logger.info({
+    requestId,
+    method: c.req.method,
+    url: c.req.url,
+    userAgent: c.req.header('User-Agent'),
+    ip: c.req.header('CF-Connecting-IP') || c.req.header('X-Forwarded-For') || 'unknown',
+  }, 'Request started');
+
+  await next();
+
+  const duration = Date.now() - start;
+
+  logger.info({
+    requestId,
+    method: c.req.method,
+    url: c.req.url,
+    status: c.res.status,
+    duration: `${duration}ms`,
+  }, 'Request completed');
+};
+
+app.use('*', requestLogger);
 
 // 2. Prometheus Metrics
 app.use('*', registerMetrics);
@@ -81,7 +83,7 @@ app.get('/metrics', printMetrics);
 app.get('/', c => c.json({ message: 'SkyDrop API Server', version: '1.0.0' }));
 
 // --- Global Error Handler ---
-app.onError((err, c) => c.json({ error: 'Internal Server Error' }, 500));
+app.onError((_err, c) => c.json({ error: 'Internal Server Error' }, 500));
 
 // --- Server Initialization and Shutdown ---
 const port = parseInt(process.env.PORT ?? '47201', 10);

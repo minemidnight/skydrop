@@ -1,8 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { AuditAction, Dropzone, Prisma } from '@prisma/client';
 import { prisma } from '@skydrop/db';
-import { hasPermission, UserRole, PERMISSIONS } from '@skydrop/shared';
-import logger from '@skydrop/shared/logger';
+import { hasPermission, UserRole, PERMISSIONS , logger } from '@skydrop/shared';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -21,7 +20,7 @@ adminRoutes.use('*', authMiddleware, async (c, next) => {
   ) {
     return c.json({ error: 'Forbidden: Insufficient permissions' }, 403);
   }
-  await next();
+  return await next();
 });
 
 // GET /api/admin/stats - Now includes pending reviews and recent reviews
@@ -110,14 +109,14 @@ adminRoutes.post(
       const [, updatedSubmission] = await prisma.$transaction(async tx => {
         const dropzone = await tx.dropzone.upsert({
           where: { id: submission.dropzoneId ?? `__new__${submission.id}` },
-          update: { ...payload },
+          update: payload as Prisma.DropzoneUpdateInput,
           create: { ...(payload as Prisma.DropzoneCreateInput) },
         });
         const updatedSub = await tx.dropzoneSubmission.update({
           where: { id: submissionId },
           data: {
             status: 'APPROVED',
-            decisionNote,
+            decisionNote: decisionNote || null,
             decidedAt: new Date(),
             dropzoneId: dropzone.id,
           },
@@ -159,7 +158,7 @@ adminRoutes.post(
     try {
       const updatedSubmission = await prisma.dropzoneSubmission.update({
         where: { id: submissionId, status: 'PENDING' },
-        data: { status: 'REJECTED', decisionNote, decidedAt: new Date() },
+        data: { status: 'REJECTED', decisionNote: decisionNote || null, decidedAt: new Date() },
       });
       await prisma.auditLog.create({
         data: {

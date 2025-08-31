@@ -94,7 +94,7 @@ describe('Monitoring & Observability', () => {
       });
 
       expect(userAudits.length).toBeGreaterThanOrEqual(3);
-      expect(userAudits.every(audit => audit.userId === testUser.id)).toBe(
+      expect(userAudits.every((audit: { userId: string | null }) => audit.userId === testUser.id)).toBe(
         true
       );
     });

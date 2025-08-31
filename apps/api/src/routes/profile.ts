@@ -1,4 +1,4 @@
-import prisma from '@skydrop/db';
+import { prisma } from '@skydrop/db';
 import { Hono } from 'hono';
 
 import { authMiddleware, AppContext } from '../middleware/auth';

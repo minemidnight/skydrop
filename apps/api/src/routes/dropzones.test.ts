@@ -1,9 +1,7 @@
 import { testClient } from 'hono/testing';
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 
-import dropzoneRoutes from './dropzones';
-
-// Mock the database
+// Mock the database BEFORE importing
 vi.mock('@skydrop/db', () => ({
   prisma: {
     dropzone: {
@@ -26,7 +24,8 @@ vi.mock('../lib/logger', () => ({
   },
 }));
 
-const { prisma } = await import('@skydrop/db');
+import dropzoneRoutes from './dropzones';
+import { prisma } from '@skydrop/db';
 
 describe('Dropzone Routes', () => {
   const client = testClient(dropzoneRoutes) as any;
@@ -425,7 +424,7 @@ describe('Dropzone Routes', () => {
         dropzoneWithMixedReviews
       );
 
-      const _res = await client[':id'].$get({ param: { id: 'dz1' } });
+      await client[':id'].$get({ param: { id: 'dz1' } });
 
       expect(prisma.dropzone.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({

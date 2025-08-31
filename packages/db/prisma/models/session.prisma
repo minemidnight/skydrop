@@ -8,13 +8,3 @@ model Session {
 
   @@index([userId])
 }
-
-model MagicLinkToken {
-  id        String   @id @default(cuid())
-  tokenHash String   @unique
-  userId    String
-  expiresAt DateTime
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}

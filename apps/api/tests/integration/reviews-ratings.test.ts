@@ -217,7 +217,7 @@ describe('Reviews & Ratings', () => {
       });
 
       const avgRating =
-        reviews.reduce((sum, review) => sum + review.rating, 0) /
+        reviews.reduce((sum: number, review: { rating: number }) => sum + review.rating, 0) /
         reviews.length;
       expect(avgRating).toBe(4.2); // (5+4+3+5+4)/5 = 4.2
 

@@ -1,7 +1,7 @@
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import { Inbox, MessageSquare } from 'lucide-react';
 import { useRouteLoaderData, Link } from 'react-router-dom';
 
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 
 interface Submission {
   id: string;

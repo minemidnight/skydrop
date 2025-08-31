@@ -29,7 +29,7 @@ export const authMiddleware = createMiddleware<AppContext>(async (c, next) => {
 
   c.set('user', user);
   c.set('session', session);
-  await next();
+  return await next();
 });
 
 export const permissionMiddleware = (requiredPermission: Permission) => {
@@ -43,6 +43,6 @@ export const permissionMiddleware = (requiredPermission: Permission) => {
       return c.json({ error: 'Forbidden: Insufficient permissions' }, 403);
     }
 
-    await next();
+    return await next();
   });
 };

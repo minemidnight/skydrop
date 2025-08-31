@@ -518,7 +518,7 @@ describe('Database Schema Validation', () => {
         ORDER BY name
       `;
 
-      const tableNames = tables.map(t => t.name);
+      const tableNames = tables.map((t: { name: string }) => t.name);
       const expectedTables = [
         'ApiKey',
         'ApiKeyRateLimit',

@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { SubmissionStatus } from '@prisma/client';
 import { prisma } from '@skydrop/db';
-import logger from '@skydrop/shared/logger';
+import { logger } from '@skydrop/shared';
 import { Hono } from 'hono';
 import { z } from 'zod';
 

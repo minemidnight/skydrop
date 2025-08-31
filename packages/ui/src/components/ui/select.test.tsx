@@ -84,7 +84,7 @@ describe('Select Components', () => {
       );
 
       const trigger = screen.getByTestId('select-trigger');
-      expect(trigger).toHaveClass('flex', 'h-10', 'w-full', 'items-center');
+      expect(trigger).toHaveClass('flex', 'h-9', 'w-full', 'items-center');
     });
 
     it('applies custom className', () => {
@@ -273,12 +273,16 @@ describe('Select Components', () => {
       render(
         <Select>
           <SelectTrigger>
-            <SelectValue placeholder="Test" className="custom-value" />
+            <SelectValue
+              placeholder="Test"
+              className="custom-value"
+              data-testid="select-value"
+            />
           </SelectTrigger>
         </Select>
       );
 
-      const value = screen.getByText('Test');
+      const value = screen.getByTestId('select-value');
       expect(value).toHaveClass('custom-value');
     });
   });

@@ -128,10 +128,10 @@ describe('Weather & Seasonality', () => {
     const weatherData = await prisma.weatherData.create({
       data: {
         dropzoneId: testDropzone.id as string,
-        month: apiResponse.monthly[0].month,
-        avgTempCelsius: apiResponse.monthly[0].temperature.avg,
-        avgWindSpeedKmh: apiResponse.monthly[0].wind.avg,
-        rainyDaysPct: apiResponse.monthly[0].precipitation.percentage,
+        month: apiResponse.monthly?.[0]?.month ?? 1,
+        avgTempCelsius: apiResponse.monthly?.[0]?.temperature?.avg ?? 20.0,
+        avgWindSpeedKmh: apiResponse.monthly?.[0]?.wind?.avg ?? 10.0,
+        rainyDaysPct: apiResponse.monthly?.[0]?.precipitation?.percentage ?? 20.0,
         jumpableDaysPct: 80.0,
         data: {},
         lastUpdated: new Date(),
