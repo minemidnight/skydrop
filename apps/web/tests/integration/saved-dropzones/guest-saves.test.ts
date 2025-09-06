@@ -3,11 +3,9 @@
  * Tests anonymous user session-based dropzone saving functionality
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-const prisma = new PrismaClient();
 
 describe('Guest User Saved Dropzones', () => {
   let testDropzone: any;
@@ -98,7 +96,7 @@ describe('Guest User Saved Dropzones', () => {
       });
 
       expect(savedDropzones).toHaveLength(1);
-      expect(savedDropzones[0].dropzone.name).toBe('Guest Test Dropzone');
+      expect(savedDropzones[0]?.dropzone.name).toBe('Guest Test Dropzone');
     });
 
     it('should handle duplicate saves for same session-dropzone combination', async () => {
@@ -229,8 +227,8 @@ describe('Guest User Saved Dropzones', () => {
       });
 
       expect(savedDropzones).toHaveLength(2);
-      expect(savedDropzones[0].dropzone.name).toBe('Guest Test Dropzone');
-      expect(savedDropzones[1].dropzone.name).toBe('Guest Test Dropzone 2');
+      expect(savedDropzones[0]?.dropzone.name).toBe('Guest Test Dropzone');
+      expect(savedDropzones[1]?.dropzone.name).toBe('Guest Test Dropzone 2');
 
       // Cleanup additional dropzone
       await prisma.dropzone.delete({ where: { id: testDropzone2.id } });

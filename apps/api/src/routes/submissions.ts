@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
-import { SubmissionStatus } from '@prisma/client';
 import { prisma } from '@skydrop/db';
 import { logger } from '@skydrop/shared';
+import { SubmissionStatus } from '@skydrop/types';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
@@ -13,8 +13,8 @@ const submissionSchema = z.object({
   country: z.string().min(2, 'Country is required.'),
   city: z.string().optional(),
   description: z.string().optional(),
-  website: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
-  submitterEmail: z.string().email('A valid email is required.'),
+  website: z.url('Must be a valid URL.').optional().or(z.literal('')),
+  submitterEmail: z.email('A valid email is required.'),
 });
 
 submissionRoutes.post('/', zValidator('json', submissionSchema), async c => {

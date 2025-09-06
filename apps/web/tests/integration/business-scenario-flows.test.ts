@@ -62,7 +62,7 @@ describe('Business Scenario Flows', () => {
       const request = new Request('http://localhost/?maxPrice=300&hasAff=true');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
       const markers = await data.markers;
 
@@ -103,7 +103,7 @@ describe('Business Scenario Flows', () => {
       const request = new Request('http://localhost/?isYearRound=true');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
 
       expect(dropzones).toHaveLength(2);
@@ -139,7 +139,7 @@ describe('Business Scenario Flows', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
 
       expect(dropzones).toHaveLength(1);
@@ -181,7 +181,7 @@ describe('Business Scenario Flows', () => {
       const request = new Request('http://localhost/?q=California');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
 
       expect(dropzones).toHaveLength(2);
@@ -206,7 +206,7 @@ describe('Business Scenario Flows', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
       const markers = await data.markers;
 
@@ -226,7 +226,7 @@ describe('Business Scenario Flows', () => {
 
       try {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as any;
         await data.dropzones;
         expect.fail('Should have thrown an error');
       } catch (error) {
@@ -257,7 +257,7 @@ describe('Business Scenario Flows', () => {
 
       try {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as any;
 
         // Dropzones should fail
         await expect(data.dropzones).rejects.toBeInstanceOf(Response);
@@ -287,7 +287,7 @@ describe('Business Scenario Flows', () => {
       const request = new Request('http://localhost/?q=United+States');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
       const markers = await data.markers;
 
@@ -327,7 +327,7 @@ describe('Business Scenario Flows', () => {
       const request = new Request('http://localhost/?q=Europe');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const dropzones = await data.dropzones;
 
       expect(dropzones).toHaveLength(2);

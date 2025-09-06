@@ -8,6 +8,31 @@ declare global {
   var window: Window & typeof globalThis;
 }
 
+export interface MockDropzone {
+  id: string;
+  name: string;
+  description: string;
+  country: string;
+  region: string;
+  city: string | null;
+  latitude: number;
+  longitude: number;
+  currency: string;
+  priceTandem: number | null;
+  priceAff: number | null;
+  hasAff: boolean;
+  isYearRound: boolean;
+  indoorTunnel: boolean;
+  email: string;
+  website: string;
+  phone: string;
+  createdAt: Date;
+  updatedAt: Date;
+  altitude?: number;
+  averageRating?: number;
+  reviewCount?: number;
+}
+
 /**
  * Mocks the global fetch API for testing.
  * It can handle both simple URL strings and full Request objects.
@@ -37,7 +62,9 @@ export const resetMocks = () => {
 /**
  * Create mock dropzone data
  */
-export const createMockDropzone = (overrides = {}) => ({
+export const createMockDropzone = (
+  overrides: Partial<MockDropzone> = {}
+): MockDropzone => ({
   id: 'test-dropzone-1',
   name: 'Test Dropzone',
   description: 'A great place for skydiving adventures.',

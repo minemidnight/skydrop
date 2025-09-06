@@ -1,12 +1,14 @@
-import { Prisma } from '@prisma/client';
-import { prisma } from '@skydrop/db';
+import { Prisma , prisma } from '@skydrop/db';
 import { logger } from '@skydrop/shared';
 
 /**
  * Generic paginated query helper
  */
-export async function findManyWithPagination(
-  model: any,
+export async function findManyWithPagination<T = unknown>(
+  model: {
+    findMany: (args: any) => Promise<T[]>;
+    count: (args: { where?: any }) => Promise<number>;
+  },
   options: {
     where?: any;
     orderBy?: any;
@@ -32,7 +34,13 @@ export async function findManyWithPagination(
  * Generic find unique helper with error handling
  */
 export async function findUniqueOrThrow<T>(
-  model: any,
+  model: {
+    findUnique: (args: {
+      where: any;
+      include?: any;
+      select?: any;
+    }) => Promise<T | null>;
+  },
   where: any,
   options?: {
     include?: any;
@@ -55,8 +63,10 @@ export async function findUniqueOrThrow<T>(
 /**
  * Generic create helper with logging
  */
-export async function createWithLogging<T>(
-  model: any,
+export async function createWithLogging<T extends { id: string | number }>(
+  model: {
+    create: (args: { data: any; include?: any; select?: any }) => Promise<T>;
+  },
   data: any,
   options?: {
     include?: any;
@@ -144,10 +154,7 @@ export async function withTransaction<T>(
 /**
  * Build where clause for case-insensitive text search
  */
-export function buildSearchWhere(
-  searchFields: string[],
-  query: string
-): Prisma.DropzoneWhereInput {
+export function buildSearchWhere(searchFields: string[], query: string): any {
   if (!query) return {};
 
   return {

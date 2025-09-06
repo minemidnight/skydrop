@@ -1,9 +1,12 @@
 import { zValidator } from '@hono/zod-validator';
-import { AuditAction, Dropzone, Prisma } from '@prisma/client';
-import { prisma } from '@skydrop/db';
-import { hasPermission, UserRole, PERMISSIONS , logger } from '@skydrop/shared';
+import { Prisma, prisma } from '@skydrop/db';
+import { hasPermission, UserRole, PERMISSIONS, logger } from '@skydrop/shared';
+import { AuditAction } from '@skydrop/types';
 import { Hono } from 'hono';
 import { z } from 'zod';
+
+type Dropzone = any;
+type TransactionClient = any;
 
 import { authMiddleware, AppContext } from '../middleware/auth';
 
@@ -106,32 +109,34 @@ adminRoutes.post(
         );
       }
       const payload = submission.payload as Partial<Dropzone>;
-      const [, updatedSubmission] = await prisma.$transaction(async tx => {
-        const dropzone = await tx.dropzone.upsert({
-          where: { id: submission.dropzoneId ?? `__new__${submission.id}` },
-          update: payload as Prisma.DropzoneUpdateInput,
-          create: { ...(payload as Prisma.DropzoneCreateInput) },
-        });
-        const updatedSub = await tx.dropzoneSubmission.update({
-          where: { id: submissionId },
-          data: {
-            status: 'APPROVED',
-            decisionNote: decisionNote || null,
-            decidedAt: new Date(),
-            dropzoneId: dropzone.id,
-          },
-        });
-        await tx.auditLog.create({
-          data: {
-            action: AuditAction.SUBMISSION_APPROVED,
-            userId: adminUser.id,
-            resourceType: 'DropzoneSubmission',
-            resourceId: submissionId,
-            details: { dropzoneId: dropzone.id, adminNote: decisionNote },
-          },
-        });
-        return [dropzone, updatedSub];
-      });
+      const [, updatedSubmission] = await prisma.$transaction(
+        async (tx: TransactionClient) => {
+          const dropzone = await tx.dropzone.upsert({
+            where: { id: submission.dropzoneId ?? `__new__${submission.id}` },
+            update: payload as Prisma.DropzoneUpdateInput,
+            create: { ...(payload as Prisma.DropzoneCreateInput) },
+          });
+          const updatedSub = await tx.dropzoneSubmission.update({
+            where: { id: submissionId },
+            data: {
+              status: 'APPROVED',
+              decisionNote: decisionNote ?? null,
+              decidedAt: new Date(),
+              dropzoneId: dropzone.id,
+            },
+          });
+          await tx.auditLog.create({
+            data: {
+              action: AuditAction.SUBMISSION_APPROVED,
+              userId: adminUser.id,
+              resourceType: 'DropzoneSubmission',
+              resourceId: submissionId,
+              details: { dropzoneId: dropzone.id, adminNote: decisionNote },
+            },
+          });
+          return [dropzone, updatedSub];
+        }
+      );
       return c.json(updatedSubmission);
     } catch (error) {
       logger.error(
@@ -158,7 +163,11 @@ adminRoutes.post(
     try {
       const updatedSubmission = await prisma.dropzoneSubmission.update({
         where: { id: submissionId, status: 'PENDING' },
-        data: { status: 'REJECTED', decisionNote: decisionNote || null, decidedAt: new Date() },
+        data: {
+          status: 'REJECTED',
+          decisionNote: decisionNote ?? null,
+          decidedAt: new Date(),
+        },
       });
       await prisma.auditLog.create({
         data: {

@@ -13,11 +13,7 @@ const SelectValue = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Value>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Value>
 >(({ className, ...props }, ref) => (
-  <SelectPrimitive.Value
-    ref={ref}
-    className={cn(className)}
-    {...props}
-  />
+  <SelectPrimitive.Value ref={ref} className={cn(className)} {...props} />
 ));
 SelectValue.displayName = SelectPrimitive.Value.displayName;
 

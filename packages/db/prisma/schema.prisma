@@ -1,6 +1,5 @@
 // Main schema file for the SkyDrop project.
-// This file defines the datasource and generator for Prisma.
-// Models and enums are defined in separate files within the ./models/ directory.
+// This file contains the datasource and generator for Prisma.
 
 datasource db {
   provider = "postgresql"
@@ -10,4 +9,6 @@ datasource db {
 generator client {
   provider      = "prisma-client-js"
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  // Generate the client into a predictable location within our package
+  output        = "../src/generated/client"
 }

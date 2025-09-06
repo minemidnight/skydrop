@@ -1,10 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  cn,
-} from '@skydrop/ui';
+import { Card, CardContent, CardHeader, CardTitle, cn } from '@skydrop/ui';
 import { formatPrice } from '@skydrop/utils';
 import {
   CheckCircle,

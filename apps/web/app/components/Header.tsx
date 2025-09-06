@@ -15,13 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@skydrop/ui';
 import { slugify } from '@skydrop/utils';
-import {
-  ChevronDown,
-  LogOut,
-  MapPin,
-  Shield,
-  User,
-} from 'lucide-react';
+import { ChevronDown, LogOut, MapPin, Shield, User } from 'lucide-react';
 import { Form, Link, useLocation } from 'react-router-dom';
 
 import { useAuth } from '~/lib/auth';

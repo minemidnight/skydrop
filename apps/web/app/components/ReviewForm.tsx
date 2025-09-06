@@ -1,4 +1,4 @@
-import { Button, Label, Textarea, Input, Switch, useToast } from '@skydrop/ui';
+import { Button, Label, Textarea, Input, Switch, useToastStore } from '@skydrop/ui';
 import { Send } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useFetcher } from 'react-router-dom';
@@ -11,7 +11,7 @@ interface ActionData {
 export function ReviewForm({ dropzoneId }: { dropzoneId: string }) {
   const fetcher = useFetcher<ActionData>();
   const formRef = useRef<HTMLFormElement>(null);
-  const { toast } = useToast();
+  const toast = useToastStore(state => state.toast);
   const isSubmitting = fetcher.state === 'submitting';
   const hasSubmitted = useRef(false);
 

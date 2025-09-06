@@ -198,7 +198,7 @@ describe('Toaster Component', () => {
   });
 
   it('handles toast updates reactively', () => {
-    const { rerender } = render(<Toaster />);
+    render(<Toaster />);
 
     act(() => {
       useToastStore.setState({

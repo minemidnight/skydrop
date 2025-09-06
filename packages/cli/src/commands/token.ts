@@ -2,7 +2,7 @@ import { Command } from 'commander';
 import { execa } from 'execa';
 import ora from 'ora';
 
-import logger from '../lib/logger';
+import logger from '../lib/logger.js';
 
 interface TokenOptions {
   copy?: boolean;

@@ -1,0 +1,8 @@
+# This file is referenced in kustomization.yaml to remove the incorrect network policy.
+# We are creating it because it does not exist.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - network-policies/allow-api-egress.yaml
+  - network-policies/allow-ingress.yaml
+  - network-policies/default-deny.yaml

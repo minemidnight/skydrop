@@ -266,7 +266,10 @@ describe('Toast Components', () => {
     it('applies custom className', () => {
       render(
         <ToastProvider>
-          <ToastViewport data-testid="toast-viewport" className="custom-viewport" />
+          <ToastViewport
+            data-testid="toast-viewport"
+            className="custom-viewport"
+          />
         </ToastProvider>
       );
 
@@ -299,9 +302,9 @@ describe('Toast Components', () => {
         screen.getByText('This is a complete toast with all components')
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /undo/i })).toBeInTheDocument();
-      const closeButton = screen.getAllByRole('button').find(btn =>
-        btn.getAttribute('aria-label') === 'Close'
-      );
+      const closeButton = screen
+        .getAllByRole('button')
+        .find(btn => btn.getAttribute('aria-label') === 'Close');
       expect(closeButton).toBeInTheDocument();
     });
 

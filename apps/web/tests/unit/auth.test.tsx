@@ -5,6 +5,7 @@ import {
   useRouteLoaderData,
 } from 'react-router-dom';
 import { vi } from 'vitest';
+import React from 'react';
 
 import { AuthProvider, useAuth } from '~/lib/auth';
 
@@ -17,16 +18,14 @@ vi.mock('react-router-dom', async importOriginal => {
   };
 });
 
-const mockUseRouteLoaderData = useRouteLoaderData as vi.Mock;
+const mockUseRouteLoaderData = useRouteLoaderData as any;
 
 // A wrapper component that includes the necessary Router and AuthProvider context
 const createWrapper = () => {
   // A minimal router setup is needed for context providers to function
-  const router = createMemoryRouter([{ path: '/', element: <AuthProvider /> }]);
-  return ({ children }: { children: React.ReactNode }) => (
-    <RouterProvider router={router}>
-      <AuthProvider>{children}</AuthProvider>
-    </RouterProvider>
+  const router = createMemoryRouter([{ path: '/', element: <AuthProvider><div /></AuthProvider> }]);
+  return (_props: { children: React.ReactNode }) => (
+    <RouterProvider router={router} />
   );
 };
 

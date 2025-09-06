@@ -1,10 +1,10 @@
-import { json, type ActionFunctionArgs } from 'react-router-dom';
+import { type ActionFunctionArgs } from 'react-router-dom';
 import { z } from 'zod';
 
 import { env } from '~/lib/env';
 
 const reviewSchema = z.object({
-  dropzoneId: z.string().cuid(),
+  dropzoneId: z.cuid2(),
   rating: z.coerce.number().int().min(1).max(5),
   title: z.string().min(3).max(100).optional(),
   content: z.string().min(10).max(2000).optional(),
@@ -21,10 +21,10 @@ export async function action({ request }: ActionFunctionArgs) {
   const validationResult = reviewSchema.safeParse(submissionData);
 
   if (!validationResult.success) {
-    return json(
+    return Response.json(
       {
         error: 'Invalid submission.',
-        fieldErrors: validationResult.error.format().fieldErrors,
+        fieldErrors: (z.treeifyError(validationResult.error) as any).fieldErrors,
       },
       { status: 400 }
     );
@@ -42,15 +42,15 @@ export async function action({ request }: ActionFunctionArgs) {
 
     if (!response.ok) {
       const errorData = await response.json();
-      return json(
+      return Response.json(
         { error: errorData.error ?? 'Failed to submit review.' },
         { status: response.status }
       );
     }
 
-    return json({ success: true });
+    return Response.json({ success: true });
   } catch {
-    return json(
+    return Response.json(
       { error: 'A network error occurred. Please try again.' },
       { status: 500 }
     );

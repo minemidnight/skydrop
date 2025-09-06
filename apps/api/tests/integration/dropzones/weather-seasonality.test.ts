@@ -4,7 +4,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { prisma } from '../test-db';
+import { prisma } from '../../test-db';
 
 describe('Weather & Seasonality', () => {
   let testDropzone: any;
@@ -108,7 +108,7 @@ describe('Weather & Seasonality', () => {
     });
 
     expect(seasonalData).toHaveLength(4);
-    expect(seasonalData[1].jumpableDaysPct).toBe(85.0); // Summer peak (index 1 = month 6)
+    expect(seasonalData[1]?.jumpableDaysPct).toBe(85.0); // Summer peak (index 1 = month 6)
   });
 
   it('should handle weather API integration patterns', async () => {
@@ -131,7 +131,8 @@ describe('Weather & Seasonality', () => {
         month: apiResponse.monthly?.[0]?.month ?? 1,
         avgTempCelsius: apiResponse.monthly?.[0]?.temperature?.avg ?? 20.0,
         avgWindSpeedKmh: apiResponse.monthly?.[0]?.wind?.avg ?? 10.0,
-        rainyDaysPct: apiResponse.monthly?.[0]?.precipitation?.percentage ?? 20.0,
+        rainyDaysPct:
+          apiResponse.monthly?.[0]?.precipitation?.percentage ?? 20.0,
         jumpableDaysPct: 80.0,
         data: {},
         lastUpdated: new Date(),

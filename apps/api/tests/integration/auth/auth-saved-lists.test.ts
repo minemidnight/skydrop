@@ -1,8 +1,9 @@
+import { Dropzone, User } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
-import { Argon2id } from 'oslo/password';
+import argon2 from 'argon2';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { prisma } from '../test-db';
+import { prisma } from '../../test-db';
 
 describe('Authentication & Saved Lists', () => {
   const cleanup = async () => {
@@ -36,7 +37,7 @@ describe('Authentication & Saved Lists', () => {
         data: { id: generateId(15), email },
       });
       const token = generateId(40);
-      const tokenHash = await new Argon2id().hash(token);
+      const tokenHash = await argon2.hash(token, { type: argon2.argon2id });
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
       const magicLink = await prisma.magicLinkToken.create({
@@ -136,8 +137,8 @@ describe('Authentication & Saved Lists', () => {
   });
 
   describe('Saved Dropzones Functionality', () => {
-    let testUser: any;
-    let testDropzone: any;
+    let testUser: User;
+    let testDropzone: Dropzone;
 
     beforeEach(async () => {
       testUser = await prisma.user.create({

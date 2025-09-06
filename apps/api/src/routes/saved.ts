@@ -37,7 +37,7 @@ class SavedRoutes extends BaseRoute {
 
       return this.sendSuccess(
         c,
-        savedDropzones.map(s => s.dropzone)
+        savedDropzones.map((s: { dropzone: any }) => s.dropzone)
       );
     } catch (error) {
       console.error('Failed to get saved dropzones:', {
@@ -58,10 +58,13 @@ class SavedRoutes extends BaseRoute {
     // Validate request body
     const bodyValidation = await this.validateBody(c, toggleSavedSchema);
     if (!bodyValidation.success) {
-      return bodyValidation.response;
+      return (bodyValidation as { success: false; response: Response })
+        .response;
     }
 
-    const { dropzoneId } = bodyValidation.data;
+    const { dropzoneId } = (
+      bodyValidation as { success: true; data: { dropzoneId: string } }
+    ).data;
 
     try {
       const existing = await prisma.savedDropzone.findUnique({

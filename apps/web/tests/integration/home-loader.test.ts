@@ -1,4 +1,4 @@
-import { defer } from 'react-router-dom';
+
 
 import { createMockDropzone, mockFetch } from '@/test-utils';
 import { loader as homeLoader } from '~/routes/home';
@@ -30,9 +30,9 @@ describe('Home Route Loader', () => {
       request: new Request('http://localhost/'),
       params: {},
       context: {},
-    })) as ReturnType<typeof defer>;
+    })) as any;
 
-    const data = response.data as any;
+    const data = response as any;
 
     // Check that the loader returns promises
     expect(data.dropzones).toBeInstanceOf(Promise);
@@ -65,7 +65,7 @@ describe('Home Route Loader', () => {
       request: new Request('http://localhost/'),
       params: {},
       context: {},
-    })) as ReturnType<typeof defer>;
+    })) as any;
 
     const data = response.data as { dropzones: Promise<unknown> };
 

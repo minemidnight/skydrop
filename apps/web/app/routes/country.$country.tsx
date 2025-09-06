@@ -1,9 +1,9 @@
 import { unslugify } from '@skydrop/utils';
 import {
-  defer,
   useLoaderData,
   type LoaderFunctionArgs,
 } from 'react-router-dom';
+
 
 import { LocationPage } from '~/components/LocationPage';
 import {
@@ -33,12 +33,12 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const searchParams = new URLSearchParams();
   searchParams.set('country', countryName);
 
-  return defer({
-    dropzones: loadDropzones(searchParams),
-    markers: loadMarkers(searchParams),
-    savedDropzoneIds: loadSavedDropzoneIds(request),
+  return {
+    dropzones: await loadDropzones(searchParams),
+    markers: await loadMarkers(searchParams),
+    savedDropzoneIds: await loadSavedDropzoneIds(request),
     countryName,
-  });
+  };
 }
 
 export default function CountryPage() {

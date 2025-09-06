@@ -1,8 +1,6 @@
 import { Card } from '@skydrop/ui';
-import { Suspense } from 'react';
-import { Await } from 'react-router-dom';
 
-import { DropzoneList, DropzoneListSkeleton } from './DropzoneList';
+import { DropzoneList } from './DropzoneList';
 import { MapLeafletDynamic } from './MapLeafletDynamic';
 
 interface Dropzone {
@@ -27,9 +25,11 @@ interface LocationPageProps {
   title: string;
   description: string;
   data: {
-    dropzones: Promise<Dropzone[]>;
-    markers: Promise<Marker[]>;
-    savedDropzoneIds: Promise<string[]>;
+    dropzones: Dropzone[];
+    markers: Marker[];
+    savedDropzoneIds: string[];
+    countryName?: string;
+    regionName?: string;
   };
 }
 
@@ -46,30 +46,14 @@ export function LocationPage({ title, description, data }: LocationPageProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 h-[60vh]">
           <Card className="h-full">
-            <Suspense
-              fallback={
-                <div className="h-full bg-gray-200 rounded-lg animate-pulse" />
-              }
-            >
-              <Await resolve={data.markers}>
-                {markers => <MapLeafletDynamic markers={markers} />}
-              </Await>
-            </Suspense>
+            <MapLeafletDynamic markers={data.markers} />
           </Card>
         </div>
         <div className="lg:col-span-1">
-          <Suspense fallback={<DropzoneListSkeleton />}>
-            <Await
-              resolve={Promise.all([data.dropzones, data.savedDropzoneIds])}
-            >
-              {([dropzones, savedDropzoneIds]) => (
-                <DropzoneList
-                  dropzones={dropzones}
-                  savedDropzoneIds={savedDropzoneIds}
-                />
-              )}
-            </Await>
-          </Suspense>
+          <DropzoneList
+            dropzones={data.dropzones}
+            savedDropzoneIds={data.savedDropzoneIds}
+          />
         </div>
       </div>
     </div>

@@ -3,21 +3,22 @@
   "description": "Shared utilities and constants for SkyDrop",
   "version": "1.0.0",
   "dependencies": {
-    "pino": "^9.9.0"
+    "pino": "^9.9.0",
+    "pino-pretty": "13.1.1"
   },
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
-    "@types/node": "24.3.0",
+    "@skydrop/types": "workspace:*",
+    "@types/node": "24.3.1",
     "@vitest/coverage-v8": "^3.2.4",
-    "eslint": "^9.34.0",
+    "eslint": "^9.35.0",
     "typescript": "5.9.2",
     "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=20.0.0"
   },
-
   "keywords": [
     "shared",
     "skydrop",

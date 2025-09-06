@@ -7,11 +7,11 @@
 import fs from 'fs';
 import path from 'path';
 
-import { AuditAction } from '@prisma/client';
+import { AuditAction } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { prisma } from '../test-db';
+import { prisma } from '../../test-db';
 
 describe('Monitoring & Observability', () => {
   let testUser: any;
@@ -94,9 +94,11 @@ describe('Monitoring & Observability', () => {
       });
 
       expect(userAudits.length).toBeGreaterThanOrEqual(3);
-      expect(userAudits.every((audit: { userId: string | null }) => audit.userId === testUser.id)).toBe(
-        true
-      );
+      expect(
+        userAudits.every(
+          (audit: { userId: string | null }) => audit.userId === testUser.id
+        )
+      ).toBe(true);
     });
 
     it('should have RBAC utilities for audit logging', () => {
@@ -254,11 +256,11 @@ describe('Monitoring & Observability', () => {
       // Create test API key
       const apiKey = await prisma.partnerApiKey.create({
         data: {
+          partnerId: `partner-${Date.now()}`,
           name: 'Monitor Test Key',
           keyHash: `test-monitor-hash-${Date.now()}`,
           keyPrefix: 'monitor_',
-          partnerEmail: 'monitor@test.com',
-          rateLimitPerDay: 1000,
+          rateLimit: 1000,
           totalRequests: 0,
         },
       });

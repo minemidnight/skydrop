@@ -2,7 +2,6 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import { AlertTriangle, Home, ArrowLeft } from 'lucide-react';
 import { useRouteError, isRouteErrorResponse, Link } from 'react-router-dom';
 
-
 export function RouteErrorBoundary() {
   const error = useRouteError();
 
@@ -36,7 +35,7 @@ export function RouteErrorBoundary() {
           <p className="text-gray-600 mb-6">{message}</p>
           <div className="flex space-x-3 justify-center">
             <Button asChild variant="outline">
-              <Link to={-1 as const}>
+              <Link to={-1 as any}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Go Back
               </Link>

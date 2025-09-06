@@ -129,7 +129,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=United+States');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(4);
@@ -151,7 +151,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=California');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(1);
@@ -171,7 +171,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=Miami');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(1);
@@ -192,7 +192,7 @@ describe('Dropzone Search - Business Scenarios', () => {
         context: {},
       });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(4);
@@ -206,14 +206,14 @@ describe('Dropzone Search - Business Scenarios', () => {
     it('should filter dropzones by maximum tandem price', async () => {
       // User sets max price to $300
       const affordableDropzones = mockDropzones.filter(
-        dz => dz.priceTandem <= 300
+        dz => (dz.priceTandem ?? 0) <= 300
       );
       mockFetch({ data: affordableDropzones });
 
       const request = new Request('http://localhost/?maxPrice=300');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(2);
@@ -227,13 +227,13 @@ describe('Dropzone Search - Business Scenarios', () => {
 
     it('should find budget-friendly options under $200', async () => {
       // User looking for very affordable options
-      const budgetDropzones = mockDropzones.filter(dz => dz.priceTandem < 200);
+      const budgetDropzones = mockDropzones.filter(dz => (dz.priceTandem ?? 0) < 200);
       mockFetch({ data: budgetDropzones });
 
       const request = new Request('http://localhost/?maxPrice=200');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(1);
@@ -244,14 +244,14 @@ describe('Dropzone Search - Business Scenarios', () => {
     it('should show premium options when high budget is set', async () => {
       // User sets max price to $500 (premium range)
       const premiumDropzones = mockDropzones.filter(
-        dz => dz.priceTandem <= 500
+        dz => (dz.priceTandem ?? 0) <= 500
       );
       mockFetch({ data: premiumDropzones });
 
       const request = new Request('http://localhost/?maxPrice=500');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(5); // All dropzones should be included
@@ -270,7 +270,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?hasAff=true');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(4);
@@ -290,7 +290,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?indoorTunnel=true');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(2);
@@ -311,7 +311,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?isYearRound=true');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(4);
@@ -342,7 +342,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(1);
@@ -363,7 +363,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(0);
@@ -381,7 +381,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const filteredDropzones = mockDropzones.filter(
         dz =>
           dz.country === 'United States' &&
-          dz.priceTandem <= 300 &&
+          (dz.priceTandem ?? 0) <= 300 &&
           dz.hasAff &&
           dz.isYearRound
       );
@@ -393,7 +393,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(2);
@@ -428,7 +428,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(2);
@@ -442,7 +442,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       // User wants: Under $200, with tunnel, AFF, year-round (very restrictive)
       const restrictiveDropzones = mockDropzones.filter(
         dz =>
-          dz.priceTandem < 200 && dz.indoorTunnel && dz.hasAff && dz.isYearRound
+          (dz.priceTandem ?? 0) < 200 && dz.indoorTunnel && dz.hasAff && dz.isYearRound
       );
 
       mockFetch({ data: restrictiveDropzones });
@@ -452,7 +452,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(0); // No dropzones meet all criteria
@@ -468,7 +468,7 @@ describe('Dropzone Search - Business Scenarios', () => {
 
       await expect(async () => {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as any;
         await data.dropzones;
       }).rejects.toBeInstanceOf(Response);
     });
@@ -482,7 +482,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=test');
 
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as any;
 
       // Test that the promises reject properly
       await expect(data.dropzones).rejects.toThrow('Network timeout');
@@ -500,7 +500,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=nonexistent');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(0);
@@ -517,7 +517,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       const response = await homeLoader({ request, params: {}, context: {} });
 
       // Should still work, invalid params should be ignored by API
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -536,7 +536,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(0);
@@ -553,7 +553,7 @@ describe('Dropzone Search - Business Scenarios', () => {
       );
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as any;
       const resolvedDropzones = await data.dropzones;
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -580,7 +580,7 @@ describe('Dropzone Search - Business Scenarios', () => {
 
       expect(responses).toHaveLength(3);
       responses.forEach(response => {
-        expect(response.data).toBeDefined();
+        expect(response).toBeDefined();
       });
     });
   });

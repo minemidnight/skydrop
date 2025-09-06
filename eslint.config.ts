@@ -21,6 +21,7 @@ export default tseslint.config(
       'docs/.vitepress/cache/**',
       'docs/.vitepress/dist/**',
       '**/vitest.config.ts',
+      'packages/db/src/generated/**',
     ],
   },
 
@@ -39,6 +40,7 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/prefer-nullish-coalescing': 'warn',
       '@typescript-eslint/prefer-optional-chain': 'warn',
+      '@typescript-eslint/no-deprecated': 'error',
     },
   },
 

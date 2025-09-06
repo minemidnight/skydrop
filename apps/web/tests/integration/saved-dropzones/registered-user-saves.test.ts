@@ -3,11 +3,9 @@
  * Tests authenticated user database persistence for saved dropzones
  */
 
-import { PrismaClient, UserRole } from '@prisma/client';
+import { UserRole, prisma } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-const prisma = new PrismaClient();
 
 describe('Registered User Saved Dropzones', () => {
   let testUser: any;
@@ -106,8 +104,8 @@ describe('Registered User Saved Dropzones', () => {
       });
 
       expect(savedDropzones).toHaveLength(2);
-      expect(savedDropzones[0].dropzone.name).toBe('Secondary Test Dropzone');
-      expect(savedDropzones[1].dropzone.name).toBe(
+      expect(savedDropzones[0]?.dropzone.name).toBe('Secondary Test Dropzone');
+      expect(savedDropzones[1]?.dropzone.name).toBe(
         'Registered User Test Dropzone'
       );
     });
@@ -220,7 +218,7 @@ describe('Registered User Saved Dropzones', () => {
       });
 
       expect(savedDropzones).toHaveLength(1);
-      expect(savedDropzones[0].dropzone.name).toBe(
+      expect(savedDropzones[0]?.dropzone.name).toBe(
         'Registered User Test Dropzone'
       );
 
@@ -253,7 +251,7 @@ describe('Registered User Saved Dropzones', () => {
       });
 
       expect(savedDropzones).toHaveLength(1);
-      expect(savedDropzones[0].dropzone.name).toBe(
+      expect(savedDropzones[0]?.dropzone.name).toBe(
         'Registered User Test Dropzone'
       );
     });
@@ -321,16 +319,16 @@ describe('Registered User Saved Dropzones', () => {
         });
 
         expect(userSaves).toHaveLength(1);
-        expect(userSaves[0].dropzone.name).toBe(
+        expect(userSaves[0]?.dropzone.name).toBe(
           'Registered User Test Dropzone'
         );
 
         expect(otherUserSaves).toHaveLength(1);
-        expect(otherUserSaves[0].dropzone.name).toBe('Secondary Test Dropzone');
+        expect(otherUserSaves[0]?.dropzone.name).toBe('Secondary Test Dropzone');
 
         // Verify no cross-contamination
-        expect(userSaves[0].userId).toBe(testUser.id);
-        expect(otherUserSaves[0].userId).toBe(otherUser.id);
+        expect(userSaves[0]?.userId).toBe(testUser.id);
+        expect(otherUserSaves[0]?.userId).toBe(otherUser.id);
       } finally {
         // Cleanup other user
         await prisma.savedDropzone.deleteMany({

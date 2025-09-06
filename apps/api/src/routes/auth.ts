@@ -36,10 +36,13 @@ class AuthRoutes extends BaseRoute {
     // Validate request body
     const bodyValidation = await this.validateBody(c, magicLinkSchema);
     if (!bodyValidation.success) {
-      return bodyValidation.response;
+      return (bodyValidation as { success: false; response: Response })
+        .response;
     }
 
-    const { email } = bodyValidation.data;
+    const { email } = (
+      bodyValidation as { success: true; data: { email: string } }
+    ).data;
     const lowercaseEmail = email.toLowerCase();
 
     try {
@@ -80,9 +83,12 @@ class AuthRoutes extends BaseRoute {
         process.env.VITE_APP_URL
       }/verify-email?token=${token}&email=${encodeURIComponent(lowercaseEmail)}`;
 
-      logger.info({
-        verificationLink,
-      }, 'Magic link generated for development');
+      logger.info(
+        {
+          verificationLink,
+        },
+        'Magic link generated for development'
+      );
 
       return this.sendSuccess(c, {
         message: 'Verification link sent. Please check your email.',
@@ -97,10 +103,16 @@ class AuthRoutes extends BaseRoute {
     // Validate query parameters
     const queryValidation = await this.validateQuery(c, verifyEmailSchema);
     if (!queryValidation.success) {
-      return queryValidation.response;
+      return (queryValidation as { success: false; response: Response })
+        .response;
     }
 
-    const { token, email } = queryValidation.data;
+    const { token, email } = (
+      queryValidation as {
+        success: true;
+        data: { token: string; email: string };
+      }
+    ).data;
 
     try {
       const user = await prisma.user.findUnique({ where: { email } });
@@ -124,7 +136,7 @@ class AuthRoutes extends BaseRoute {
       // Verify token hash
       const tokenHash = auth.hashToken(token);
       const matchingToken = validTokens.find(
-        dbToken => dbToken.tokenHash === tokenHash
+        (dbToken: { tokenHash: string }) => dbToken.tokenHash === tokenHash
       );
 
       if (!matchingToken) {

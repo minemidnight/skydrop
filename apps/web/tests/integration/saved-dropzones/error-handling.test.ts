@@ -3,12 +3,9 @@
  * Tests comprehensive error scenarios and data integrity for saved dropzones
  */
 
-import { PrismaClient, UserRole } from '@prisma/client';
+import { UserRole, prisma } from '@skydrop/db';
+import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-import { generateId } from '../../../src/lib/auth';
-
-const prisma = new PrismaClient();
 
 describe('Error Handling and Data Consistency', () => {
   let testUser: any;
@@ -203,21 +200,19 @@ describe('Error Handling and Data Consistency', () => {
             },
           });
 
-          // Nested transaction that should fail
-          await tx.$transaction(async nestedTx => {
-            await nestedTx.savedDropzone.create({
-              data: {
-                userId: testUser.id,
-                dropzoneId: testDropzone2.id,
-              },
-            });
-
-            // Force failure
-            throw new Error('Simulated failure');
+          // Create a record that should fail
+          await tx.savedDropzone.create({
+            data: {
+              userId: testUser.id,
+              dropzoneId: testDropzone2.id,
+            },
           });
+
+          // Force failure
+          throw new Error('Simulated failure');
         });
       } catch (error) {
-        expect(error.message).toBe('Simulated failure');
+        expect((error as Error).message).toBe('Simulated failure');
       }
 
       // All changes should be rolled back
@@ -309,7 +304,7 @@ describe('Error Handling and Data Consistency', () => {
       });
 
       expect(saves).toHaveLength(1);
-      expect(saves[0].session).toBeTruthy();
+      expect(saves[0]?.session).toBeTruthy();
     });
 
     it('should handle invalid user roles during saves', async () => {

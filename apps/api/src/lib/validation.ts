@@ -50,10 +50,10 @@ export const locationFilterSchema = z.object({
  * Combined dropzone query schema (replaces the inline one in dropzones.ts)
  */
 export const dropzoneQuerySchema = paginationSchema
-  .merge(searchSchema)
-  .merge(booleanFilterSchema)
-  .merge(priceFilterSchema)
-  .merge(locationFilterSchema);
+  .extend(searchSchema.shape)
+  .extend(booleanFilterSchema.shape)
+  .extend(priceFilterSchema.shape)
+  .extend(locationFilterSchema.shape);
 
 /**
  * User role enum validation
@@ -63,7 +63,7 @@ export const userRoleSchema = z.enum(['USER', 'ADMIN', 'MODERATOR']);
 /**
  * Email validation schema
  */
-export const emailSchema = z.string().email('Invalid email format');
+export const emailSchema = z.email('Invalid email format');
 
 /**
  * Password validation schema
@@ -87,7 +87,7 @@ export const ratingSchema = z
  * Generic validation helper with error handling
  */
 export function validateWithSchema<T>(
-  schema: z.ZodSchema<T>,
+  schema: z.ZodType<T>,
   data: unknown
 ): { success: true; data: T } | { success: false; error: z.ZodError } {
   const result = schema.safeParse(data);

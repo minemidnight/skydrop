@@ -8,7 +8,7 @@ export default defineConfig({
     // Use global setup and teardown for safe, automated test DB management.
     globalSetup: ['./tests/globalSetup.ts'],
     globalTeardown: ['./tests/globalTeardown.ts'],
-    setupFiles: [],
+    setupFiles: ['./tests/setup.ts'],
     // Include tests within the src directory as well as the top-level tests directory
     include: ['src/**/*.test.ts', 'tests/**/*.{test,spec}.ts'],
     coverage: {
@@ -35,9 +35,18 @@ export default defineConfig({
   resolve: {
     alias: {
       '~': path.resolve(__dirname, './src'),
-      '@skydrop/db': path.resolve(__dirname, '../../packages/db/dist/src/index.js'),
-      '@skydrop/utils': path.resolve(__dirname, '../../packages/utils/dist/index.js'),
-      '@skydrop/shared': path.resolve(__dirname, '../../packages/shared/dist/index.js'),
+      '@skydrop/db': path.resolve(
+        __dirname,
+        '../../packages/db/dist/src/index.js'
+      ),
+      '@skydrop/utils': path.resolve(
+        __dirname,
+        '../../packages/utils/dist/index.js'
+      ),
+      '@skydrop/shared': path.resolve(
+        __dirname,
+        '../../packages/shared/dist/index.js'
+      ),
     },
   },
 });

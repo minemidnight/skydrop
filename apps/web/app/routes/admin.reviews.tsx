@@ -13,14 +13,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  useToast,
+  useToastStore,
 } from '@skydrop/ui';
 import { Check, Eye, Inbox, Star, X } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import {
   Await,
-  defer,
-  json,
   useFetcher,
   useLoaderData,
   type ActionFunctionArgs,
@@ -52,7 +50,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   });
   if (!response.ok) throw response;
   const reviews = await response.json();
-  return defer({ reviews });
+  return { reviews };
 }
 
 export async function action({
@@ -62,7 +60,7 @@ export async function action({
   const { reviewId, intent } = Object.fromEntries(formData);
 
   if (typeof reviewId !== 'string' || typeof intent !== 'string') {
-    return json({ error: 'Invalid request' }, { status: 400 });
+    return Response.json({ error: 'Invalid request' }, { status: 400 });
   }
 
   const endpoint = `${env.VITE_API_URL}/api/admin/reviews/${reviewId}/${intent}`;
@@ -77,7 +75,7 @@ export async function action({
 
   if (!response.ok) {
     const res = await response.json();
-    return json(
+    return Response.json(
       {
         error: `Failed to ${intent} review: ${res.error ?? 'Unknown error'}`,
       },
@@ -85,14 +83,14 @@ export async function action({
     );
   }
 
-  return json({ success: true, intent, reviewId });
+  return Response.json({ success: true, intent, reviewId });
 }
 
 function ReviewsTable({ reviews: initialReviews }: { reviews: Review[] }) {
   const [reviews, setReviews] = useState(initialReviews);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const fetcher = useFetcher<ActionData>();
-  const { toast } = useToast();
+  const toast = useToastStore(state => state.toast);
 
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data) {
@@ -103,7 +101,7 @@ function ReviewsTable({ reviews: initialReviews }: { reviews: Review[] }) {
           }`,
           description: 'The review has been processed successfully.',
         });
-        setReviews(prev => prev.filter(r => r.id !== fetcher.data.reviewId));
+        setReviews(prev => prev.filter(r => r.id !== fetcher.data?.reviewId));
       } else if (fetcher.data.error) {
         toast({
           variant: 'destructive',

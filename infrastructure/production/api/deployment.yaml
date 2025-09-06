@@ -5,6 +5,11 @@ metadata:
 spec:
   replicas: 2
   template:
+    metadata:
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "47201"
     spec:
       securityContext:
         runAsNonRoot: true
@@ -13,7 +18,7 @@ spec:
         fsGroup: 1001
       containers:
         - name: api
-          image: ghcr.io/skydrop/skydrop-api:latest # Production image
+          image: ghcr.io/skydrop/skydrop-api:dev # Kustomize will override this tag
           imagePullPolicy: Always
           ports:
             - name: http

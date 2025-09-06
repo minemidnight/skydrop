@@ -12,7 +12,6 @@ import {
   Form,
   useActionData,
   useNavigation,
-  json,
   type ActionFunctionArgs,
 } from 'react-router-dom';
 import { z } from 'zod';
@@ -35,16 +34,14 @@ const submissionSchema = z.object({
   country: z.string().min(2, 'Country is required.'),
   city: z.string().optional(),
   description: z.string().optional(),
-  website: z.string().url('Must be a valid URL.').optional().or(z.literal('')),
-  submitterEmail: z.string().email('A valid email is required.'),
+  website: z.url('Must be a valid URL.').optional().or(z.literal('')),
+  submitterEmail: z.email('A valid email is required.'),
 });
 
 interface ActionData {
   success?: boolean;
   error?: string;
-  fieldErrors?: z.ZodFormattedError<
-    z.infer<typeof submissionSchema>
-  >['fieldErrors'];
+  fieldErrors?: Record<string, { _errors: string[] }>;
 }
 
 export async function action({
@@ -56,10 +53,10 @@ export async function action({
   const validationResult = submissionSchema.safeParse(submissionData);
 
   if (!validationResult.success) {
-    return json(
+    return Response.json(
       {
         error: 'Invalid submission. Please check the fields.',
-        fieldErrors: validationResult.error.format().fieldErrors,
+        fieldErrors: (z.treeifyError(validationResult.error) as any).fieldErrors,
       },
       { status: 400 }
     );
@@ -75,7 +72,7 @@ export async function action({
 
     if (!response.ok) {
       const res = await response.json();
-      return json(
+      return Response.json(
         {
           error:
             res.error ?? 'Submission failed on the server. Please try again.',
@@ -84,9 +81,9 @@ export async function action({
       );
     }
 
-    return json({ success: true });
+    return Response.json({ success: true });
   } catch {
-    return json(
+    return Response.json(
       { error: 'A network error occurred. Please try again.' },
       { status: 500 }
     );

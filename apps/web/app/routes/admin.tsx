@@ -1,4 +1,4 @@
-import { cn , Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
+import { cn, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import {
   FileText,
   LayoutDashboard,
@@ -7,10 +7,7 @@ import {
   Shield,
   Users,
 } from 'lucide-react';
-import { Suspense } from 'react';
 import {
-  Await,
-  defer,
   NavLink,
   Outlet,
   useLoaderData,
@@ -107,25 +104,9 @@ function StatsGrid({ stats }: { stats: AdminStats }) {
   );
 }
 
-function StatsSkeleton() {
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {[...Array(4)].map((_, i) => (
-        <Card key={i} className="animate-pulse">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <div className="h-4 bg-gray-200 rounded w-2/3" />
-          </CardHeader>
-          <CardContent>
-            <div className="h-8 bg-gray-200 rounded w-1/2" />
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  );
-}
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  return defer({ stats: loadAdminStats(request) });
+  return { stats: await loadAdminStats(request) };
 }
 
 export default function AdminLayout() {
@@ -138,11 +119,7 @@ export default function AdminLayout() {
         <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
       </div>
 
-      <Suspense fallback={<StatsSkeleton />}>
-        <Await resolve={data.stats}>
-          {stats => <StatsGrid stats={stats} />}
-        </Await>
-      </Suspense>
+      <StatsGrid stats={data.stats} />
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-5 mt-8">
         <aside className="py-6 px-2 sm:px-6 lg:py-0 lg:px-0 lg:col-span-3">

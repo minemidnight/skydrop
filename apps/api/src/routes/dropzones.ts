@@ -1,130 +1,216 @@
-import { Prisma } from '@prisma/client';
-import { prisma } from '@skydrop/db';
+import { createRoute, z, OpenAPIHono } from '@hono/zod-openapi';
+import { Prisma, prisma } from '@skydrop/db';
 import { Context } from 'hono';
 
 import {
   BaseRoute,
-  dropzoneQuerySchema,
-  idParamSchema,
-  buildSearchWhere,
   buildBooleanFilters,
+  buildSearchWhere,
+  dropzoneQuerySchema,
   findManyWithPagination,
   findUniqueOrThrow,
+  idParamSchema,
 } from '../lib';
 
-class DropzoneRoutes extends BaseRoute {
+const DropzoneResponseSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  country: z.string(),
+  region: z.string().nullable(),
+  city: z.string().nullable(),
+  latitude: z.number(),
+  longitude: z.number(),
+  currency: z.string(),
+  priceTandem: z.number().int().nullable(),
+  priceAff: z.number().int().nullable(),
+  website: z.url().nullable(),
+  phone: z.string().nullable(),
+  email: z.email().nullable(),
+  description: z.string().nullable(),
+  altitudeMeters: z.number().int().nullable(),
+  aircraft: z.any().nullable(),
+  facilities: z.any().nullable(),
+  isYearRound: z.boolean(),
+  indoorTunnel: z.boolean(),
+  hasAff: z.boolean(),
+  rating: z.number().nullable(),
+  openingMonths: z.any().nullable(),
+  logoUrl: z.url().nullable(),
+  photos: z.any().nullable(),
+  hasAccommodation: z.boolean(),
+  hasRestaurant: z.boolean(),
+  hasEquipmentRental: z.boolean(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+const listDropzonesRoute = createRoute({
+  method: 'get',
+  path: '/',
+  summary: 'List Dropzones',
+  description:
+    'Retrieve a paginated list of dropzones with advanced filtering capabilities.',
+  tags: ['Dropzones'],
+  request: {
+    query: dropzoneQuerySchema,
+  },
+  responses: {
+    200: {
+      description: 'A list of dropzones matching the criteria.',
+      content: {
+        'application/json': {
+          schema: z.object({
+            data: z.array(DropzoneResponseSchema),
+            meta: z.object({
+              total: z.number().int(),
+              limit: z.number().int(),
+              offset: z.number().int(),
+              hasMore: z.boolean(),
+            }),
+          }),
+        },
+      },
+    },
+  },
+});
+
+const getDropzoneByIdRoute = createRoute({
+  method: 'get',
+  path: '/{id}',
+  summary: 'Get a Single Dropzone',
+  description:
+    'Retrieve detailed information for a single dropzone by its ID, including approved reviews.',
+  tags: ['Dropzones'],
+  request: {
+    params: idParamSchema,
+  },
+  responses: {
+    200: {
+      description: 'The requested dropzone details.',
+      content: {
+        'application/json': {
+          schema: z.object({
+            data: DropzoneResponseSchema.extend({
+              reviews: z.array(z.any()), // Simplified for now
+            }),
+          }),
+        },
+      },
+    },
+    404: {
+      description: 'Dropzone not found.',
+    },
+  },
+});
+
+const getLocationsRoute = createRoute({
+  method: 'get',
+  path: '/locations',
+  summary: 'Get Dropzone Locations',
+  description:
+    'Retrieve a structured list of all countries and regions where dropzones are located, along with their counts.',
+  tags: ['Dropzones'],
+  responses: {
+    200: {
+      description: 'A map of countries to their regions and dropzone counts.',
+      content: {
+        'application/json': {
+          schema: z.object({
+            data: z.record(
+              z.string(),
+              z.array(z.object({ name: z.string(), count: z.number().int() }))
+            ),
+          }),
+        },
+      },
+    },
+  },
+});
+
+class DropzoneRoutes extends BaseRoute<OpenAPIHono> {
+  constructor() {
+    super('', OpenAPIHono);
+  }
+
   protected setupRoutes(): void {
-    // GET /api/dropzones/locations - Get a structured list of all countries and regions
-    this.addRoute('get', '/locations', this.getLocations.bind(this));
-
-    // GET /api/dropzones - List dropzones with advanced filtering
-    this.addRoute('get', '/', this.getDropzones.bind(this));
-
-    // GET /api/dropzones/:id - Get single dropzone with approved reviews
-    this.addRoute('get', '/:id', this.getDropzone.bind(this));
+    (this.app as any).openapi(getLocationsRoute, this.getLocations.bind(this));
+    (this.app as any).openapi(listDropzonesRoute, this.getDropzones.bind(this));
+    (this.app as any).openapi(
+      getDropzoneByIdRoute,
+      this.getDropzone.bind(this)
+    );
   }
 
   private async getLocations(c: Context) {
     const locations = await prisma.dropzone.groupBy({
       by: ['country', 'region'],
-      _count: {
-        id: true,
-      },
-      where: {
-        region: {
-          not: null,
-        },
-      },
-      orderBy: [
-        {
-          country: 'asc',
-        },
-        {
-          region: 'asc',
-        },
-      ],
+      _count: { id: true },
+      where: { region: { not: null } },
+      orderBy: [{ country: 'asc' }, { region: 'asc' }],
     });
 
-    // Structure the data for easier consumption by the frontend
     const structuredLocations = locations.reduce(
-      (acc, loc) => {
+      (
+        acc: Record<string, { name: string; count: number }[]>,
+        loc: { country: string; region: string | null; _count: { id: number } }
+      ) => {
         if (!loc.country || !loc.region) return acc;
-        const countryKey = loc.country;
-        acc[countryKey] ??= [];
-        acc[countryKey]!.push({
-          name: loc.region,
-          count: loc._count.id,
-        });
+        acc[loc.country] ??= [];
+        acc[loc.country]!.push({ name: loc.region, count: loc._count.id });
         return acc;
       },
-      {} as Record<string, { name: string; count: number }[]>
+      {}
     );
 
     return this.sendSuccess(c, structuredLocations);
   }
 
   private async getDropzones(c: Context) {
-    // Validate query parameters
-    const queryValidation = await this.validateQuery(c, dropzoneQuerySchema);
-    if (!queryValidation.success) {
-      return queryValidation.response;
-    }
+    const query = c.req.query();
+    const country = query.country;
+    const region = query.region;
+    const q = query.q;
+    const limit = query.limit ? parseInt(query.limit) : 20;
+    const offset = query.offset ? parseInt(query.offset) : 0;
+    const maxPrice = query.maxPrice ? parseInt(query.maxPrice) : undefined;
+    const hasAff = query.hasAff ? query.hasAff === 'true' : undefined;
+    const isYearRound = query.isYearRound
+      ? query.isYearRound === 'true'
+      : undefined;
+    const indoorTunnel = query.indoorTunnel
+      ? query.indoorTunnel === 'true'
+      : undefined;
 
-    const {
-      country,
-      region,
-      q,
-      limit,
-      offset,
-      maxPrice,
-      hasAff,
-      isYearRound,
-      indoorTunnel,
-    } = queryValidation.data;
+    const conditions: Prisma.DropzoneWhereInput[] = [];
 
-    // Build where clause
-    const whereConditions: Prisma.DropzoneWhereInput[] = [];
-
-    // Location filters
     if (country) {
-      whereConditions.push({
-        country: { equals: country },
+      conditions.push({
+        country: { equals: country, mode: Prisma.QueryMode.insensitive },
       });
     }
     if (region) {
-      whereConditions.push({
-        region: { equals: region },
+      conditions.push({
+        region: { equals: region, mode: Prisma.QueryMode.insensitive },
       });
     }
-
-    // Search filter
     if (q) {
-      whereConditions.push(
-        buildSearchWhere(['name', 'description', 'city'], q)
-      );
+      conditions.push(buildSearchWhere(['name', 'description', 'city'], q));
     }
-
-    // Price filter
     if (maxPrice) {
-      whereConditions.push({
-        priceTandem: { lte: maxPrice },
-      });
+      conditions.push({ priceTandem: { lte: maxPrice } });
     }
 
-    // Boolean filters
     const booleanFilters = buildBooleanFilters({
       hasAff,
       isYearRound,
       indoorTunnel,
     });
+    Object.entries(booleanFilters).forEach(([key, value]) => {
+      conditions.push({ [key]: value } as Prisma.DropzoneWhereInput);
+    });
 
-    if (Object.keys(booleanFilters).length > 0) {
-      whereConditions.push(booleanFilters);
-    }
-
-    // Create where clause
     const where: Prisma.DropzoneWhereInput =
-      whereConditions.length > 0 ? { AND: whereConditions } : {};
+      conditions.length > 0 ? { AND: conditions } : {};
 
     const { data: dropzones, total } = await findManyWithPagination(
       prisma.dropzone,
@@ -133,17 +219,11 @@ class DropzoneRoutes extends BaseRoute {
       offset
     );
 
-    return this.sendSuccess(c, dropzones, undefined, { total, limit, offset });
+    return this.sendSuccess(c, dropzones, { total, limit, offset });
   }
 
   private async getDropzone(c: Context) {
-    // Validate parameters
-    const paramValidation = await this.validateParams(c, idParamSchema);
-    if (!paramValidation.success) {
-      return paramValidation.response;
-    }
-
-    const { id } = paramValidation.data;
+    const { id } = c.req.param();
 
     const dropzone = await findUniqueOrThrow(
       prisma.dropzone,
@@ -153,13 +233,7 @@ class DropzoneRoutes extends BaseRoute {
           reviews: {
             where: { isApproved: true },
             orderBy: { createdAt: 'desc' },
-            include: {
-              user: {
-                select: {
-                  name: true,
-                },
-              },
-            },
+            include: { user: { select: { name: true } } },
           },
         },
       },

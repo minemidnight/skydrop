@@ -4,10 +4,10 @@
  * Tests dropzone submission forms, validation, and approval workflows
  */
 
-import { SubmissionStatus } from '@prisma/client';
+import { SubmissionStatus } from '@skydrop/db';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { prisma } from '../test-db';
+import { prisma } from '../../test-db';
 
 describe('Operator Submissions', () => {
   beforeEach(async () => {

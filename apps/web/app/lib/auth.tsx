@@ -3,7 +3,7 @@ import { useRouteLoaderData } from 'react-router-dom';
 
 import { env } from './env';
 
-interface User {
+export interface User {
   id: string;
   email: string;
   name: string | null;

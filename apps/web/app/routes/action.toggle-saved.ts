@@ -1,4 +1,4 @@
-import { json, type ActionFunctionArgs } from 'react-router-dom';
+import { type ActionFunctionArgs } from 'react-router-dom';
 
 import { env } from '~/lib/env';
 
@@ -7,7 +7,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const dropzoneId = formData.get('dropzoneId');
 
   if (!dropzoneId || typeof dropzoneId !== 'string') {
-    return json({ error: 'Dropzone ID is required.' }, { status: 400 });
+    return Response.json({ error: 'Dropzone ID is required.' }, { status: 400 });
   }
 
   try {
@@ -23,16 +23,16 @@ export async function action({ request }: ActionFunctionArgs) {
 
     if (!response.ok) {
       const errorData = await response.json();
-      return json(
+      return Response.json(
         { error: errorData.error ?? 'Failed to toggle saved status.' },
         { status: response.status }
       );
     }
 
     const data = await response.json();
-    return json({ saved: data.saved });
+    return Response.json({ saved: data.saved });
   } catch {
-    return json(
+    return Response.json(
       { error: 'A network error occurred. Please try again.' },
       { status: 500 }
     );

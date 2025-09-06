@@ -16,7 +16,7 @@ export const SecretValueSchema = z.object({
 });
 
 export const SecretConfigSchema = z.object({
-  vault: z.string().default('skydrop'),
+  vault: z.string().default('Skydrop'),
   environment: z
     .enum(['development', 'staging', 'production'])
     .default('development'),
@@ -35,7 +35,6 @@ export type SecretConfig = z.infer<typeof SecretConfigSchema>;
 
 export interface SecretManagerOptions {
   config?: Partial<SecretConfig>;
-  opPath?: string; // Path to 1Password CLI
   debug?: boolean;
 }
 

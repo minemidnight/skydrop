@@ -11,8 +11,6 @@ interface ResetOptions {
   certs?: boolean;
 }
 
-
-
 async function performSafetyChecks(options: ResetOptions): Promise<void> {
   if (options.confirm) {
     return; // Skip confirmations if --confirm flag is used

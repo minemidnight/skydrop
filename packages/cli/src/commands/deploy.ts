@@ -13,8 +13,14 @@ async function buildAndImportImages(spinner: Ora): Promise<void> {
   spinner.start('Building and importing local container images...');
   try {
     await execa(
-      'tsx',
-      ['infrastructure/scripts/build-images.ts', 'local', '--service', 'all'],
+      'npx',
+      [
+        'tsx',
+        'infrastructure/scripts/build-images.ts',
+        'local',
+        '--service',
+        'all',
+      ],
       { stdio: 'pipe' }
     );
     spinner.succeed('Container images built and imported to k3d.');

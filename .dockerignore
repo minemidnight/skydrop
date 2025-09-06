@@ -1,0 +1,75 @@
+# Node.js
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build artifacts
+dist
+build
+out
+.next
+.react-router
+.turbo
+.vercel
+
+# Development files
+.env*
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test results
+coverage
+test-results
+playwright-report
+
+# Logs
+*.log
+logs/
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+
+# Documentation
+docs/.vitepress/dist
+docs/.vitepress/cache
+
+# Raw data (large files)
+raw-data/
+
+# Infrastructure
+infrastructure/local/certs/
+infrastructure/local/secrets/local-secrets.yaml
+infrastructure/local/secrets/onepassword-token.yaml
+
+# CLI binaries
+packages/cli/dist/
+
+# Database
+packages/db/prisma/migrations/
+
+# Cache
+.cache
+.parcel-cache
+
+# Temporary files
+tmp/
+temp/
+
+# Backup files
+*.bak
+*.backup

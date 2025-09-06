@@ -5,7 +5,12 @@
 # -----------------------------------------------------------------------------
 FROM node:24-slim AS base
 
+# Install OpenSSL 1.1.x for Prisma compatibility
+RUN apt-get update -y && apt-get install -y openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+
 # Enable corepack for pnpm management
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+ENV CI=true
 RUN corepack enable
 WORKDIR /app
 

@@ -4,27 +4,20 @@ import { z } from 'zod';
 // Vite exposes client-safe variables via `import.meta.env`.
 const envSchema = z.object({
   // Public variables (must be prefixed with VITE_)
-  VITE_API_URL: z
-    .string()
-    .url('VITE_API_URL must be a valid URL')
-    .default('https://api.local.skydrop.zone:47281'),
-  VITE_APP_URL: z
-    .string()
-    .url('VITE_APP_URL must be a valid URL')
-    .default('https://app.local.skydrop.zone:47281'),
+  VITE_API_URL: z.url('VITE_API_URL must be a valid URL').default('https://api.local.skydrop.zone:47281'),
+  VITE_APP_URL: z.url('VITE_APP_URL must be a valid URL').default('https://app.local.skydrop.zone:47281'),
 
   // This is a special variable provided by Vite
   MODE: z.enum(['development', 'production', 'test']).default('development'),
 });
 
 // We use `safeParse` to avoid throwing an error during the initial module load.
-const parsedResult = envSchema.safeParse(import.meta.env);
+const parsedResult = envSchema.safeParse((import.meta as any).env);
 
 if (!parsedResult.success) {
-   
   console.error(
     '❌ Invalid environment variables:',
-    parsedResult.error.flatten().fieldErrors
+    (z.treeifyError(parsedResult.error) as any).fieldErrors
   );
   // This will halt the build process if the environment is not correctly configured.
   throw new Error(

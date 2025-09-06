@@ -3,11 +3,9 @@
  * Tests the saved dropzones API endpoints for functionality, security, and performance
  */
 
-import { PrismaClient, UserRole } from '@prisma/client';
+import { UserRole, prisma } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-const prisma = new PrismaClient();
 
 // Mock Hono app for comprehensive API testing
 function createTestApiApp() {
@@ -402,7 +400,7 @@ describe('API Endpoints for Saved Dropzones', () => {
         where: { id: sessionId },
       });
 
-      expect(session?.expiresAt).toBeLessThan(new Date());
+      expect(session?.expiresAt!.getTime()).toBeLessThan(new Date().getTime());
     });
 
     it('should validate request payload properly', async () => {
@@ -594,7 +592,7 @@ describe('API Endpoints for Saved Dropzones', () => {
       });
 
       expect(finalSaves).toHaveLength(1);
-      expect(finalSaves[0].dropzone.name).toBe('API Test Dropzone 1');
+      expect(finalSaves[0]?.dropzone.name).toBe('API Test Dropzone 1');
     });
 
     it('should handle partial failures gracefully', async () => {
@@ -622,7 +620,7 @@ describe('API Endpoints for Saved Dropzones', () => {
       });
 
       expect(savedDropzones).toHaveLength(1);
-      expect(savedDropzones[0].dropzoneId).toBe(testDropzone.id);
+      expect(savedDropzones[0]?.dropzoneId).toBe(testDropzone.id);
     });
   });
 });

@@ -1,3 +1,4 @@
+import { OpenAPIHono } from '@hono/zod-openapi';
 import { Hono, Context } from 'hono';
 import { z } from 'zod';
 
@@ -13,12 +14,12 @@ import { validateWithSchema } from './validation';
 /**
  * Base route class with common patterns
  */
-export abstract class BaseRoute {
-  protected app: Hono;
+export abstract class BaseRoute<T extends Hono | OpenAPIHono = Hono> {
+  protected app: T;
   protected routePrefix: string;
 
-  constructor(routePrefix = '') {
-    this.app = new Hono();
+  constructor(routePrefix = '', AppClass: new () => T = Hono as any) {
+    this.app = new AppClass();
     this.routePrefix = routePrefix;
     this.setupRoutes();
   }
@@ -29,9 +30,9 @@ export abstract class BaseRoute {
   protected abstract setupRoutes(): void;
 
   /**
-   * Get the configured Hono app
+   * Get the configured app
    */
-  public getApp(): Hono {
+  public getApp(): T {
     return this.app;
   }
 
@@ -43,7 +44,7 @@ export abstract class BaseRoute {
     path: string,
     handler: (c: Context) => Promise<Response>
   ) {
-    this.app[method](path, this.wrapHandler(handler));
+    (this.app as any)[method](path, this.wrapHandler(handler));
   }
 
   /**
@@ -75,19 +76,24 @@ export abstract class BaseRoute {
    */
   protected async validateRequest<T>(
     c: Context,
-    schema: z.ZodSchema<T>,
+    schema: z.ZodType<T>,
     data: unknown
-  ): Promise<{ success: true; data: T } | { success: false; response: Response }> {
+  ): Promise<
+    { success: true; data: T } | { success: false; response: Response }
+  > {
     const result = validateWithSchema(schema, data);
 
     if (!result.success) {
       return {
         success: false,
-        response: validationErrorResponse(c, result.error),
+        response: validationErrorResponse(
+          c,
+          (result as { success: false; error: z.ZodError }).error
+        ),
       };
     }
 
-    return { success: true, data: result.data };
+    return { success: true, data: (result as { success: true; data: T }).data };
   }
 
   /**
@@ -95,9 +101,13 @@ export abstract class BaseRoute {
    */
   protected async validateQuery<T>(
     c: Context,
-    schema: z.ZodSchema<T>
-  ): Promise<{ success: true; data: T } | { success: false; response: Response }> {
-    const query = Object.fromEntries(new URLSearchParams(c.req.url.split('?')[1] || ''));
+    schema: z.ZodType<T>
+  ): Promise<
+    { success: true; data: T } | { success: false; response: Response }
+  > {
+    const query = Object.fromEntries(
+      new URLSearchParams(c.req.url.split('?')[1] ?? '')
+    );
     return this.validateRequest(c, schema, query);
   }
 
@@ -106,8 +116,10 @@ export abstract class BaseRoute {
    */
   protected async validateBody<T>(
     c: Context,
-    schema: z.ZodSchema<T>
-  ): Promise<{ success: true; data: T } | { success: false; response: Response }> {
+    schema: z.ZodType<T>
+  ): Promise<
+    { success: true; data: T } | { success: false; response: Response }
+  > {
     const body = await c.req.json();
     return this.validateRequest(c, schema, body);
   }
@@ -117,8 +129,10 @@ export abstract class BaseRoute {
    */
   protected async validateParams<T>(
     c: Context,
-    schema: z.ZodSchema<T>
-  ): Promise<{ success: true; data: T } | { success: false; response: Response }> {
+    schema: z.ZodType<T>
+  ): Promise<
+    { success: true; data: T } | { success: false; response: Response }
+  > {
     const params = c.req.param();
     return this.validateRequest(c, schema, params);
   }
@@ -129,21 +143,30 @@ export abstract class BaseRoute {
   protected sendSuccess<T>(
     c: Context,
     data: T,
-    status = 200,
-    meta?: { total: number; limit: number; offset: number }
+    metaOrStatus?: { total: number; limit: number; offset: number } | number,
+    status?: number
   ) {
-    const paginationMeta = meta
-      ? createPaginationMeta(meta.total, meta.limit, meta.offset)
+    // Handle overload: sendSuccess(data, status) or sendSuccess(data, meta, status)
+    if (typeof metaOrStatus === 'number') {
+      return successResponse(c, data, undefined, metaOrStatus as any);
+    }
+
+    const paginationMeta = metaOrStatus
+      ? createPaginationMeta(
+          metaOrStatus.total,
+          metaOrStatus.limit,
+          metaOrStatus.offset
+        )
       : undefined;
 
-    return successResponse(c, data, paginationMeta, status);
+    return successResponse(c, data, paginationMeta, status as any);
   }
 
   /**
    * Send error response
    */
-  protected sendError(c: Context, error: string | Error, status = 500) {
-    return errorResponse(c, error, status);
+  protected sendError(c: Context, error: string | Error, status: number = 500) {
+    return errorResponse(c, error, status as any);
   }
 
   /**

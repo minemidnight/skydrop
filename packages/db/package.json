@@ -7,18 +7,20 @@
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
-    "@types/node": "24.3.0",
-    "eslint": "^9.34.0",
+    "@types/node": "24.3.1",
+    "eslint": "^9.35.0",
     "prisma": "^6.13.0",
     "typescript": "5.9.2"
   },
   "main": "dist/src/index.js",
   "private": true,
   "scripts": {
-    "build": "prisma generate && tsc",
-    "db:generate": "prisma generate",
+    "build": "NODE_ENV=production SKYDROP_BUILD_ENV=production DB_PROVIDER=postgresql pnpm db:generate && tsc && cp -r src/generated dist/src/",
+    "db:generate": "prisma generate && pnpm db:generate-enums",
+    "db:generate-enums": "tsx ../../scripts/generate-enums.ts",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push --accept-data-loss",
+    "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "lint": "eslint . --fix",
     "typecheck": "tsc --noEmit"

@@ -105,7 +105,9 @@ export async function apiFetch<T = any>(
   options?: RequestInit
 ): Promise<T> {
   // If URL is relative and API_BASE_URL is set, prepend it
-  const fullUrl = url.startsWith('http') ? url : `${process.env.API_BASE_URL || ''}${url}`;
+  const fullUrl = url.startsWith('http')
+    ? url
+    : `${process.env.API_BASE_URL || ''}${url}`;
 
   const response = await fetch(fullUrl, options);
   if (!response.ok) {

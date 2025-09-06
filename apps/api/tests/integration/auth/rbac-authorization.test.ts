@@ -4,7 +4,7 @@
  * Tests role-based access control, permissions, and authorization logic
  */
 
-import { AuditAction } from '@prisma/client';
+import { AuditAction, User } from '@skydrop/db';
 import {
   hasPermission,
   getPermissionsForRole,
@@ -14,13 +14,13 @@ import {
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-import { prisma } from '../test-db';
+import { prisma } from '../../test-db';
 
 describe('RBAC & Authorization', () => {
-  let adminUser: any;
-  let moderatorUser: any;
-  let regularUser: any;
-  let superAdminUser: any;
+  let adminUser: User;
+  let moderatorUser: User;
+  let regularUser: User;
+  let superAdminUser: User;
 
   beforeEach(async () => {
     adminUser = await prisma.user.create({
@@ -81,12 +81,12 @@ describe('RBAC & Authorization', () => {
     });
 
     it('should have comprehensive permissions matrix', () => {
-      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MANAGE_USERS);
-      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MANAGE_DROPZONES);
-      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MODERATE_REVIEWS);
-      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.VIEW_ANALYTICS);
-      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MODERATE_SUBMISSIONS);
-      expect(PERMISSIONS).toHaveProperty(PERMISSIONS.MANAGE_API_KEYS);
+      expect(PERMISSIONS).toHaveProperty('MANAGE_USERS');
+      expect(PERMISSIONS).toHaveProperty('MANAGE_DROPZONES');
+      expect(PERMISSIONS).toHaveProperty('MODERATE_REVIEWS');
+      expect(PERMISSIONS).toHaveProperty('VIEW_ANALYTICS');
+      expect(PERMISSIONS).toHaveProperty('MODERATE_SUBMISSIONS');
+      expect(PERMISSIONS).toHaveProperty('MANAGE_API_KEYS');
     });
 
     it('should grant super admin full permissions', () => {
@@ -361,10 +361,10 @@ describe('RBAC & Authorization', () => {
       if (hasPermission(UserRole.ADMIN, PERMISSIONS.MANAGE_API_KEYS)) {
         const apiKey = await prisma.partnerApiKey.create({
           data: {
+            partnerId: 'test-partner-id',
             name: 'RBAC Test Key',
             keyHash: 'test-hash-rbac',
             keyPrefix: 'rbac_',
-            partnerEmail: 'rbac-test@example.com',
           },
         });
 
@@ -595,7 +595,7 @@ describe('RBAC & Authorization', () => {
       ];
 
       const results = await Promise.all(updatePromises);
-      const successful = results.filter(r => r !== null);
+      const successful = results.filter((r: any) => r !== null);
 
       expect(successful.length).toBeGreaterThan(0);
 

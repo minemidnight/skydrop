@@ -6,69 +6,55 @@ import { Form, useSearchParams, useSubmit } from 'react-router-dom';
 import { useDebounce } from '~/lib/hooks';
 
 export function SearchFilters() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const submit = useSubmit();
+  const [query, setQuery] = useState(searchParams.get('q') ?? '');
+  const debouncedQuery = useDebounce(query, 300);
 
-  // Local state for the text input to allow for smooth typing before debouncing.
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
-
-  // Local state for switches to control their values
-  const [hasAff, setHasAff] = useState(searchParams.get('hasAff') === 'true');
-  const [isYearRound, setIsYearRound] = useState(
-    searchParams.get('isYearRound') === 'true'
-  );
-  const [indoorTunnel, setIndoorTunnel] = useState(
-    searchParams.get('indoorTunnel') === 'true'
+  const hasActiveFilters = Array.from(searchParams.keys()).some(
+    key => key !== 'view' && searchParams.get(key)
   );
 
-  // Effect to trigger submission when the debounced search query changes.
+  // Effect to submit form when debounced query changes
   useEffect(() => {
-    const newSearchParams = new URLSearchParams(searchParams);
-    if (debouncedSearchQuery) {
-      newSearchParams.set('q', debouncedSearchQuery);
-    } else {
-      newSearchParams.delete('q');
+    const currentQuery = searchParams.get('q') ?? '';
+    if (debouncedQuery !== currentQuery) {
+      setSearchParams(
+        prev => {
+          if (debouncedQuery) {
+            prev.set('q', debouncedQuery);
+          } else {
+            prev.delete('q');
+          }
+          return prev;
+        },
+        { replace: true }
+      );
     }
-    // Only submit if the debounced value is different from the URL state
-    if (newSearchParams.get('q') !== searchParams.get('q')) {
-      submit(newSearchParams, { replace: true });
-    }
-  }, [debouncedSearchQuery, submit, searchParams]);
+  }, [debouncedQuery, searchParams, setSearchParams]);
 
-  // For checkboxes and other inputs, we can submit immediately.
-  const handleImmediateSubmit = (form: HTMLFormElement) => {
+  // Handle immediate changes for switches and price
+  const handleImmediateChange = (form: HTMLFormElement) => {
     submit(form, { replace: true });
   };
 
-  const hasActiveFilters =
-    Boolean(searchParams.has('q')) ||
-    Boolean(searchParams.has('maxPrice')) ||
-    Boolean(searchParams.has('hasAff')) ||
-    Boolean(searchParams.has('isYearRound')) ||
-    Boolean(searchParams.has('indoorTunnel'));
+  const handleClear = () => {
+    const newParams = new URLSearchParams();
+    const view = searchParams.get('view');
+    if (view) {
+      newParams.set('view', view);
+    }
+    setQuery('');
+    setSearchParams(newParams, { replace: true });
+  };
 
   return (
     <Card className="p-6">
       <Form
         role="search"
         onChange={e => {
-          // We only want immediate submission for non-text inputs
-          if (
-            e.target instanceof HTMLInputElement &&
-            e.target.type !== 'text' &&
-            e.target.type !== 'number'
-          ) {
-            handleImmediateSubmit(e.currentTarget);
-          }
-        }}
-        // Handle submission for the price input on blur
-        onBlur={e => {
-          if (
-            e.target instanceof HTMLInputElement &&
-            e.target.type === 'number'
-          ) {
-            handleImmediateSubmit(e.currentTarget);
+          if ((e.target as any).name !== 'q') {
+            handleImmediateChange(e.currentTarget);
           }
         }}
       >
@@ -82,8 +68,8 @@ export function SearchFilters() {
                 type="text"
                 name="q"
                 placeholder="Name, city, or region..."
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                value={query}
+                onChange={e => setQuery(e.target.value)}
                 className="pl-10"
               />
             </div>
@@ -96,6 +82,7 @@ export function SearchFilters() {
               name="maxPrice"
               placeholder="e.g., 300"
               defaultValue={searchParams.get('maxPrice') ?? ''}
+              onBlur={e => handleImmediateChange(e.currentTarget.form!)}
             />
           </div>
         </div>
@@ -105,17 +92,12 @@ export function SearchFilters() {
               id="hasAff"
               name="hasAff"
               value="true"
-              checked={hasAff}
-              onCheckedChange={checked => {
-                setHasAff(checked);
-                const newSearchParams = new URLSearchParams(searchParams);
-                if (checked) {
-                  newSearchParams.set('hasAff', 'true');
-                } else {
-                  newSearchParams.delete('hasAff');
-                }
-                submit(newSearchParams, { replace: true });
-              }}
+              checked={searchParams.get('hasAff') === 'true'}
+              onCheckedChange={() =>
+                handleImmediateChange(
+                  document.querySelector('form[role="search"]')!
+                )
+              }
             />
             <Label htmlFor="hasAff">AFF Program</Label>
           </div>
@@ -124,17 +106,12 @@ export function SearchFilters() {
               id="isYearRound"
               name="isYearRound"
               value="true"
-              checked={isYearRound}
-              onCheckedChange={checked => {
-                setIsYearRound(checked);
-                const newSearchParams = new URLSearchParams(searchParams);
-                if (checked) {
-                  newSearchParams.set('isYearRound', 'true');
-                } else {
-                  newSearchParams.delete('isYearRound');
-                }
-                submit(newSearchParams, { replace: true });
-              }}
+              checked={searchParams.get('isYearRound') === 'true'}
+              onCheckedChange={() =>
+                handleImmediateChange(
+                  document.querySelector('form[role="search"]')!
+                )
+              }
             />
             <Label htmlFor="isYearRound">Open Year-Round</Label>
           </div>
@@ -143,17 +120,12 @@ export function SearchFilters() {
               id="indoorTunnel"
               name="indoorTunnel"
               value="true"
-              checked={indoorTunnel}
-              onCheckedChange={checked => {
-                setIndoorTunnel(checked);
-                const newSearchParams = new URLSearchParams(searchParams);
-                if (checked) {
-                  newSearchParams.set('indoorTunnel', 'true');
-                } else {
-                  newSearchParams.delete('indoorTunnel');
-                }
-                submit(newSearchParams, { replace: true });
-              }}
+              checked={searchParams.get('indoorTunnel') === 'true'}
+              onCheckedChange={() =>
+                handleImmediateChange(
+                  document.querySelector('form[role="search"]')!
+                )
+              }
             />
             <Label htmlFor="indoorTunnel">Indoor Tunnel</Label>
           </div>
@@ -162,14 +134,7 @@ export function SearchFilters() {
               type="button"
               variant="ghost"
               className="ml-auto"
-              onClick={() => {
-                // Clear the search input state and switch states
-                setSearchQuery('');
-                setHasAff(false);
-                setIsYearRound(false);
-                setIndoorTunnel(false);
-                submit(new URLSearchParams(), { replace: true });
-              }}
+              onClick={handleClear}
             >
               <X className="h-4 w-4 mr-2" />
               Clear Filters

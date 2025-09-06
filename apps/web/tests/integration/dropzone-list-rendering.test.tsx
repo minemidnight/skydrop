@@ -139,7 +139,7 @@ describe('DropzoneList Component Rendering', () => {
     });
 
     it('should render singular form for single dropzone', async () => {
-      const singleDropzone = [mockDropzones[0]];
+      const singleDropzone = [mockDropzones[0]!];
       const router = createTestRouter(singleDropzone);
 
       await act(async () => {
@@ -282,7 +282,7 @@ describe('DropzoneList Component Rendering', () => {
       const firstSaveButton = saveButtons[0];
 
       await act(async () => {
-        await user.click(firstSaveButton);
+        await user.click(firstSaveButton!);
       });
 
       // The button state should update (though exact text depends on implementation)
@@ -517,7 +517,7 @@ describe('DropzoneList Component Rendering', () => {
       // User saves a dropzone
       const saveButtons = screen.getAllByRole('button', { name: /save/i });
       await act(async () => {
-        await user.click(saveButtons[0]);
+        await user.click(saveButtons[0]!);
       });
 
       // The interaction should complete without errors
@@ -556,7 +556,7 @@ describe('DropzoneList Component Rendering', () => {
 
       // User refines search to fewer results
       rerender(
-        <RouterProvider router={createTestRouter([mockDropzones[0]])} />
+        <RouterProvider router={createTestRouter([mockDropzones[0]!])} />
       );
 
       expect(screen.getByText('Found 1 dropzone')).toBeInTheDocument();

@@ -1,25 +1,11 @@
-import { Suspense } from 'react';
 import {
-  Await,
-  defer,
   useLoaderData,
   type LoaderFunctionArgs,
 } from 'react-router-dom';
 
 import { DropzoneCard } from '~/components/DropzoneCard';
-import { DropzoneListSkeleton } from '~/components/DropzoneList';
 import { env } from '~/lib/env';
 
-interface Dropzone {
-  id: string;
-  name: string;
-  description: string;
-  country: string;
-  region: string;
-  city: string | null;
-  hasAff: boolean;
-  isYearRound: boolean;
-}
 
 async function loadSavedDropzones(request: Request) {
   const response = await fetch(`${env.VITE_API_URL}/api/saved`, {
@@ -32,7 +18,7 @@ async function loadSavedDropzones(request: Request) {
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  return defer({ savedDropzones: loadSavedDropzones(request) });
+  return { savedDropzones: await loadSavedDropzones(request) };
 }
 
 export default function SavedDropzonesPage() {
@@ -41,30 +27,21 @@ export default function SavedDropzonesPage() {
   return (
     <div>
       <h2 className="text-2xl font-bold mb-6">My Saved Dropzones</h2>
-      <Suspense fallback={<DropzoneListSkeleton />}>
-        <Await resolve={data.savedDropzones}>
-          {(dropzones: Dropzone[]) => {
-            if (dropzones.length === 0) {
-              return (
-                <p className="text-gray-500">
-                  You haven't saved any dropzones yet.
-                </p>
-              );
-            }
-            return (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {dropzones.map(dz => (
-                  <DropzoneCard
-                    key={dz.id}
-                    dropzone={dz}
-                    isInitiallySaved={true}
-                  />
-                ))}
-              </div>
-            );
-          }}
-        </Await>
-      </Suspense>
+      {data.savedDropzones.length === 0 ? (
+        <p className="text-gray-500">
+          You haven't saved any dropzones yet.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {data.savedDropzones.map((dz: any) => (
+            <DropzoneCard
+              key={dz.id}
+              dropzone={dz}
+              isInitiallySaved={true}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

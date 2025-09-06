@@ -5,6 +5,7 @@
  * debouncing, form submission, and user interactions
  */
 
+import { useState } from 'react';
 import {
   render,
   screen,
@@ -26,7 +27,7 @@ vi.mock('react-router-dom', async importOriginal => {
     ...actual,
     Form: ({ children, ...props }: any) => <form {...props}>{children}</form>,
     useSearchParams: () => {
-      const [searchParams, setSearchParams] = React.useState(
+      const [searchParams, setSearchParams] = useState(
         new URLSearchParams()
       );
       return [searchParams, setSearchParams];
@@ -81,6 +82,11 @@ describe('SearchFilters Component Behavior', () => {
 
       await act(async () => {
         render(<RouterProvider router={router} />);
+      });
+
+      // Wait for the component to mount
+      await waitFor(() => {
+        expect(screen.getByText('Search')).toBeInTheDocument();
       });
 
       const searchInput = screen.getByLabelText(/search/i);

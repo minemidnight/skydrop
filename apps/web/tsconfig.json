@@ -21,7 +21,11 @@
       "~/components/*": ["./app/components/*"],
       "~/lib/*": ["./app/lib/*"],
       "~/routes/*": ["./app/routes/*"],
-      "@/test-utils": ["../../tests/utils/unit-test-helpers.ts"]
+      "@/test-utils": ["../../tests/utils/unit-test-helpers.ts"],
+      "@skydrop/ui/*": ["../../packages/ui/src/*"],
+      "@skydrop/utils": ["../../packages/utils/src/index.ts"],
+      "@skydrop/shared": ["../../packages/shared/src/index.ts"],
+      "@skydrop/db": ["../../packages/db/src/index.ts"]
     },
     "types": ["vitest/globals"]
   },

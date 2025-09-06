@@ -1,5 +1,6 @@
 import { logger } from '@skydrop/shared';
 import { Context } from 'hono';
+import { ContentfulStatusCode } from 'hono/utils/http-status';
 import { z } from 'zod';
 
 export interface ApiResponse<T = unknown> {
@@ -27,7 +28,7 @@ export function successResponse<T>(
   c: Context,
   data: T,
   meta?: PaginationMeta,
-  status: number = 200
+  status: ContentfulStatusCode = 200
 ) {
   const response: ApiResponse<T> = { data };
 
@@ -35,7 +36,7 @@ export function successResponse<T>(
     response.meta = meta;
   }
 
-  return c.json(response, status as any);
+  return c.json(response, status);
 }
 
 /**
@@ -44,7 +45,7 @@ export function successResponse<T>(
 export function errorResponse(
   c: Context,
   error: string | Error,
-  status: number = 500,
+  status: ContentfulStatusCode = 500,
   logError = true
 ) {
   const errorMessage = error instanceof Error ? error.message : error;
@@ -53,7 +54,7 @@ export function errorResponse(
     logger.error({ status, error: errorMessage }, 'API Error');
   }
 
-  return c.json({ error: errorMessage }, status as any);
+  return c.json({ error: errorMessage }, status);
 }
 
 /**

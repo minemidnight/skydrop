@@ -15,10 +15,8 @@
  * 8. Error Handling and Data Consistency
  */
 
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@skydrop/db';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-
-const prisma = new PrismaClient();
 
 describe('Saved Dropzones - Complete Integration Test Suite', () => {
   beforeAll(async () => {
@@ -52,7 +50,6 @@ describe('Saved Dropzones - Complete Integration Test Suite', () => {
         ],
       },
     });
-
     await prisma.$disconnect();
   });
 

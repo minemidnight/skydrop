@@ -1,16 +1,14 @@
 import { Button, Card, cn } from '@skydrop/ui';
 import { List, Map as MapIcon } from 'lucide-react';
-import { Suspense } from 'react';
 import {
-  Await,
-  defer,
   Link,
   useLoaderData,
   useSearchParams,
   type LoaderFunctionArgs,
 } from 'react-router-dom';
 
-import { DropzoneList, DropzoneListSkeleton } from '~/components/DropzoneList';
+
+import { DropzoneList } from '~/components/DropzoneList';
 import { MapLeafletDynamic } from '~/components/MapLeafletDynamic';
 import { SearchFilters } from '~/components/SearchFilters';
 import {
@@ -33,11 +31,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = url.searchParams;
 
-  return defer({
-    dropzones: loadDropzones(searchParams),
-    markers: loadMarkers(searchParams),
-    savedDropzoneIds: loadSavedDropzoneIds(request),
-  });
+  return {
+    dropzones: await loadDropzones(searchParams),
+    markers: await loadMarkers(searchParams),
+    savedDropzoneIds: await loadSavedDropzoneIds(request),
+  };
 }
 
 export default function Home() {
@@ -109,35 +107,19 @@ export default function Home() {
           <div
             className={cn(
               'lg:col-span-2',
-              view === 'map' && 'lg:col-span-1 h-[70vh]'
+              view === 'map' && 'lg:col-span-3 h-[70vh]'
             )}
           >
             <Card className="h-full">
-              <Suspense
-                fallback={
-                  <div className="h-full bg-gray-200 rounded-lg animate-pulse" />
-                }
-              >
-                <Await resolve={data.markers}>
-                  {markers => <MapLeafletDynamic markers={markers} />}
-                </Await>
-              </Suspense>
+              <MapLeafletDynamic markers={data.markers} />
             </Card>
           </div>
 
           <div className={cn('lg:col-span-1', view === 'map' && 'hidden')}>
-            <Suspense fallback={<DropzoneListSkeleton />}>
-              <Await
-                resolve={Promise.all([data.dropzones, data.savedDropzoneIds])}
-              >
-                {([dropzones, savedDropzoneIds]) => (
-                  <DropzoneList
-                    dropzones={dropzones}
-                    savedDropzoneIds={savedDropzoneIds}
-                  />
-                )}
-              </Await>
-            </Suspense>
+            <DropzoneList
+              dropzones={data.dropzones}
+              savedDropzoneIds={data.savedDropzoneIds}
+            />
           </div>
         </div>
       </main>

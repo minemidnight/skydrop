@@ -10,7 +10,7 @@ export function createSecretManager(
   const environment = process.env.NODE_ENV ?? 'development';
 
   const defaultConfig = {
-    vault: 'skydrop',
+    vault: 'Skydrop', // Default vault name
     environment: environment as 'development' | 'staging' | 'production',
     cache: {
       enabled: environment !== 'production', // Disable cache in production for security
@@ -25,7 +25,6 @@ export function createSecretManager(
 
   return new SecretManager(
     config,
-    options.opPath ?? process.env.OP_CLI_PATH ?? 'op',
     options.debug ?? process.env.DEBUG === 'true'
   );
 }

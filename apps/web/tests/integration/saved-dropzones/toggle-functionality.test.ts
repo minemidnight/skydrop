@@ -3,11 +3,9 @@
  * Tests migration of guest saved dropzones when user registers or logs in
  */
 
-import { PrismaClient, UserRole } from '@prisma/client';
+import { UserRole, prisma } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-
-const prisma = new PrismaClient();
 
 describe('Session to User Migration', () => {
   let testDropzone: any;
@@ -143,9 +141,9 @@ describe('Session to User Migration', () => {
       });
 
       expect(userSaves).toHaveLength(1);
-      expect(userSaves[0].dropzone.name).toBe('Migration Test Dropzone 1');
-      expect(userSaves[0].userId).toBe(user.id);
-      expect(userSaves[0].sessionId).toBeNull();
+      expect(userSaves[0]?.dropzone.name).toBe('Migration Test Dropzone 1');
+      expect(userSaves[0]?.userId).toBe(user.id);
+      expect(userSaves[0]?.sessionId).toBeNull();
       expect(remainingSessionSaves).toHaveLength(0);
     });
 
@@ -369,7 +367,7 @@ describe('Session to User Migration', () => {
 
       // After cascade delete, should only have valid save
       expect(sessionSaves).toHaveLength(1);
-      expect(sessionSaves[0].dropzoneId).toBe(testDropzone.id);
+      expect(sessionSaves[0]?.dropzoneId).toBe(testDropzone.id);
 
       // Complete migration
       for (const save of sessionSaves) {
@@ -389,7 +387,7 @@ describe('Session to User Migration', () => {
       });
 
       expect(userSaves).toHaveLength(1);
-      expect(userSaves[0].dropzone.name).toBe('Migration Test Dropzone 1');
+      expect(userSaves[0]?.dropzone.name).toBe('Migration Test Dropzone 1');
     });
   });
 
@@ -501,7 +499,7 @@ describe('Session to User Migration', () => {
         prisma.savedDropzone.create({
           data: {
             userId: user.id,
-            dropzoneId: sessionSaves[0].dropzoneId,
+            dropzoneId: sessionSaves[0]?.dropzoneId!,
           },
         })
       ).rejects.toThrow();

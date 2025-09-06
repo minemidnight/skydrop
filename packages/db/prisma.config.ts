@@ -1,5 +1,11 @@
 import path from 'node:path';
 
 export default {
-  schema: path.join('prisma'),
+  schema:
+    process.env.NODE_ENV === 'test'
+      ? path.join('prisma', 'test.prisma')
+      : path.join('prisma'),
+  migrations: {
+    path: path.join('prisma', 'migrations'),
+  },
 };

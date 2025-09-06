@@ -12,7 +12,31 @@ Before you begin, ensure you have the following tools installed:
 - **k3d**: For running a lightweight local Kubernetes cluster.
 - **kubectl**: The Kubernetes command-line tool.
 - **mkcert**: For generating trusted local SSL certificates.
-- **1Password CLI**: (Recommended) For managing secrets.
+- **1Password CLI & Service Account**: (Required) For managing secrets.
+
+## One-Time 1Password Setup
+
+Our local environment uses the 1Password Operator to sync secrets, mirroring production. This requires a one-time setup.
+
+1.  **Create a 1Password Service Account:** Follow the [1Password documentation](https://developer.1password.com/docs/service-accounts) to create a service account with read-only access to your `SkyDrop-Development` vault.
+2.  **Create the Token Secret:** Save your service account token to a file named `1password-credentials.json`. Then, create the Kubernetes secret manifest:
+
+    ```fish
+    # Create the directory if it doesn't exist
+    mkdir -p infrastructure/local/secrets
+
+    # Create the secret manifest (this file is gitignored)
+    echo "apiVersion: v1
+    kind: Secret
+    metadata:
+      name: onepassword-connect-token
+      namespace: skydrop
+    type: Opaque
+    stringData:
+      token: (cat 1password-credentials.json)" > infrastructure/local/secrets/onepassword-token.yaml
+    ```
+
+    **IMPORTANT:** The `onepassword-token.yaml` file is gitignored and must not be committed.
 
 ## Quick Start
 
@@ -25,31 +49,11 @@ The fastest way to get started is by using our integrated CLI tool.
     pnpm install
     ```
 
-2.  **Set Up Environment Variables:**
-    SkyDrop uses 1Password for secure secret management. Generate your local `.env` file.
-
-    ```fish
-    pnpm env:generate dev
-    ```
-
-    This requires you to have a "SkyDrop-Development" vault in 1Password.
-
-3.  **Run the Setup Command:**
+2.  **Run the Setup Command:**
     This command automates the entire setup process: cluster creation, SSL certificate generation, container image builds, and deployment.
     ```fish
     pnpm --filter @skydrop/cli run setup
     ```
-
-## What `setup` Does
-
-The `pnpm --filter @skydrop/cli run setup` command is a powerful script that orchestrates the following:
-
-1.  **Prerequisite Checks**: Verifies that Docker, k3d, kubectl, and mkcert are installed.
-2.  **Cluster Creation**: Spins up a k3d cluster named `skydrop` with an optimized configuration for local development.
-3.  **SSL Certificates**: Generates locally-trusted SSL certificates using `mkcert` for all `*.local.skydrop.zone` domains and installs the root CA.
-4.  **Hosts File Update**: Automatically updates your `/etc/hosts` file to map local domains to `127.0.0.1`. This may require sudo privileges.
-5.  **Image Build**: Builds the Docker images for the `web` and `api` services and imports them into the k3d cluster.
-6.  **Deployment**: Deploys all necessary Kubernetes manifests, including PostgreSQL, the API server, the web application, and Traefik for ingress.
 
 ## Local URLs
 
@@ -57,5 +61,4 @@ Once the setup is complete, your local environment will be accessible at:
 
 - **Main App**: `https://app.local.skydrop.zone:47281`
 - **API**: `https://api.local.skydrop.zone:47281`
-- **Admin**: `https://admin.local.skydrop.zone:47281`
 - **Traefik Dashboard**: `https://traefik.local.skydrop.zone:47281`

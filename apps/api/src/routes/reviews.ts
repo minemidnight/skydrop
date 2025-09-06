@@ -30,10 +30,11 @@ class ReviewRoutes extends BaseRoute {
     // Validate request body
     const bodyValidation = await this.validateBody(c, reviewCreateSchema);
     if (!bodyValidation.success) {
-      return bodyValidation.response;
+      return (bodyValidation as { success: false; response: Response })
+        .response;
     }
 
-    const reviewData = bodyValidation.data;
+    const reviewData = (bodyValidation as { success: true; data: any }).data;
 
     // Check if user has already reviewed this dropzone
     const existingReview = await prisma.review.findFirst({

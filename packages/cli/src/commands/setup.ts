@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync } from 'fs';
 
-import { SKYDROP_DOMAINS, HOSTS_MARKER } from '@skydrop/shared/domains';
+import { SKYDROP_DOMAINS, HOSTS_MARKER } from '@skydrop/shared';
 import { Command } from 'commander';
 import { execa } from 'execa';
 import inquirer from 'inquirer';
@@ -272,7 +272,17 @@ async function deployApps(spinner: ReturnType<typeof ora>): Promise<void> {
 
   try {
     // Build and import the local app image
-    await execa('bash', ['scripts/build-local-image.sh'], { stdio: 'pipe' });
+    await execa(
+      'npx',
+      [
+        'tsx',
+        'infrastructure/scripts/build-images.ts',
+        'local',
+        '--service',
+        'all',
+      ],
+      { stdio: 'pipe' }
+    );
     spinner.succeed('Application image built and imported');
 
     spinner.start('Deploying applications...');
@@ -284,10 +294,11 @@ async function deployApps(spinner: ReturnType<typeof ora>): Promise<void> {
       'infrastructure/local/postgres/postgres-pvc.yaml',
       'infrastructure/local/postgres/postgres-deployment.yaml',
       'infrastructure/local/postgres/postgres-service.yaml',
-      'infrastructure/local/app/app-deployment.yaml',
-      'infrastructure/local/app/app-service.yaml',
+      'infrastructure/local/web/web-deployment.yaml',
+      'infrastructure/local/web/web-service.yaml',
+      'infrastructure/local/api/api-deployment.yaml',
+      'infrastructure/local/api/api-service.yaml',
       'infrastructure/local/traefik/traefik-crds.yaml',
-      'infrastructure/local/traefik/traefik-config.yaml',
       'infrastructure/local/traefik/traefik-deployment.yaml',
       'infrastructure/local/traefik/traefik-service.yaml',
       'infrastructure/local/ingress.yaml',
@@ -328,7 +339,7 @@ async function deployApps(spinner: ReturnType<typeof ora>): Promise<void> {
     // Wait for deployments to be ready
     spinner.text = 'Waiting for applications to start...';
 
-    const deployments = ['postgres', 'skydrop-app', 'traefik'];
+    const deployments = ['postgres', 'skydrop-web', 'skydrop-api', 'traefik'];
     for (const deployment of deployments) {
       await execa(
         'kubectl',

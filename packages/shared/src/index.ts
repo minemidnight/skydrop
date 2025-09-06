@@ -1,19 +1,14 @@
-export * from './domains.js';
+// Import the generated UserRole enum, which is now the single source of truth.
+import { UserRole } from '@skydrop/types';
 
-// Import and re-export logger
 import logger from './logger.js';
+
+// Re-export the enum for consumers of this package.
+export { UserRole };
+export * from './domains.js';
 export { logger };
 
-// Centralized Role-Based Access Control
-
-// This enum must be kept in sync with `UserRole` in `prisma/models/base.prisma`
-export enum UserRole {
-  USER = 'USER',
-  MODERATOR = 'MODERATOR',
-  ADMIN = 'ADMIN',
-  SUPER_ADMIN = 'SUPER_ADMIN',
-}
-
+// The rest of the RBAC logic remains the same but is now powered by the generated enum.
 export const PERMISSIONS = {
   // User Management
   MANAGE_USERS: 'manage:users',

@@ -7,7 +7,11 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-import { mockFetch, resetMocks, createMockDropzone } from '@/test-utils';
+import {
+  mockFetch,
+  resetMocks,
+  createMockDropzone,
+} from '@/test-utils';
 import { loader as countryLoader } from '~/routes/country.$country';
 import { loader as homeLoader } from '~/routes/home';
 
@@ -26,6 +30,12 @@ vi.mock('react-router-dom', async importOriginal => {
 
 // Mock environment variables
 const mockApiUrl = 'https://api.local.skydrop.zone:47281';
+
+interface HomeLoaderData {
+  dropzones: any[];
+  markers: any[];
+  savedDropzoneIds: string[];
+}
 
 describe('API Response Handling', () => {
   beforeEach(() => {
@@ -50,12 +60,12 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(2);
-      expect(resolvedDropzones[0].name).toBe('Test Dropzone 1');
-      expect(resolvedDropzones[1].name).toBe('Test Dropzone 2');
+      expect(resolvedDropzones[0]?.name).toBe('Test Dropzone 1');
+      expect(resolvedDropzones[1]?.name).toBe('Test Dropzone 2');
     });
 
     it('should handle empty successful response', async () => {
@@ -64,7 +74,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=nonexistent');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(0);
@@ -87,12 +97,12 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(1);
-      expect(resolvedDropzones[0].id).toBe('dz-partial');
-      expect(resolvedDropzones[0].name).toBe('Partial Dropzone');
+      expect(resolvedDropzones[0]?.id).toBe('dz-partial');
+      expect(resolvedDropzones[0]?.name).toBe('Partial Dropzone');
     });
 
     it('should handle large API responses efficiently', async () => {
@@ -105,12 +115,12 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toHaveLength(1000);
-      expect(resolvedDropzones[0].name).toBe('Dropzone 0');
-      expect(resolvedDropzones[999].name).toBe('Dropzone 999');
+      expect(resolvedDropzones[0]?.name).toBe('Dropzone 0');
+      expect(resolvedDropzones[999]?.name).toBe('Dropzone 999');
     });
   });
 
@@ -122,7 +132,7 @@ describe('API Response Handling', () => {
 
       await expect(async () => {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as HomeLoaderData;
         await data.dropzones;
       }).rejects.toBeInstanceOf(Response);
     });
@@ -134,7 +144,7 @@ describe('API Response Handling', () => {
 
       await expect(async () => {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as HomeLoaderData;
         await data.dropzones;
       }).rejects.toBeInstanceOf(Response);
     });
@@ -146,7 +156,7 @@ describe('API Response Handling', () => {
 
       await expect(async () => {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as HomeLoaderData;
         await data.dropzones;
       }).rejects.toBeInstanceOf(Response);
     });
@@ -161,7 +171,7 @@ describe('API Response Handling', () => {
 
       await expect(async () => {
         const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response.data as any;
+        const data = response as HomeLoaderData;
         await data.dropzones;
       }).rejects.toBeInstanceOf(Response);
     });
@@ -171,7 +181,7 @@ describe('API Response Handling', () => {
 
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       await expect(data.dropzones).rejects.toThrow('Network error');
       await expect(data.markers).rejects.toThrow('Network error');
@@ -193,7 +203,7 @@ describe('API Response Handling', () => {
 
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       await expect(data.dropzones).rejects.toThrow('Request timeout');
       await expect(data.markers).rejects.toThrow('Request timeout');
@@ -215,7 +225,7 @@ describe('API Response Handling', () => {
 
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       await expect(data.dropzones).rejects.toThrow('Invalid JSON');
       await expect(data.markers).rejects.toThrow('Invalid JSON');
@@ -234,7 +244,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       // Should default to empty array when data field is missing
@@ -247,7 +257,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(resolvedDropzones).toEqual([]);
@@ -266,7 +276,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       // Should include the entire array as returned by API
@@ -290,7 +300,7 @@ describe('API Response Handling', () => {
         const request = new Request(`http://localhost/${params}`);
         const response = await homeLoader({ request, params: {}, context: {} });
 
-        const data = response.data as any;
+        const data = response as HomeLoaderData;
         const resolvedDropzones = await data.dropzones;
 
         expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -307,7 +317,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedMarkers = await data.markers;
 
       expect(Array.isArray(resolvedMarkers)).toBe(true);
@@ -334,7 +344,7 @@ describe('API Response Handling', () => {
         context: {},
       });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -353,7 +363,7 @@ describe('API Response Handling', () => {
       });
 
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       // Should attempt to load saved dropzone IDs
       const resolvedSavedIds = await data.savedDropzoneIds;
@@ -366,7 +376,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/'); // No auth headers
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedSavedIds = await data.savedDropzoneIds;
 
       expect(resolvedSavedIds).toEqual([]);
@@ -394,7 +404,7 @@ describe('API Response Handling', () => {
       });
 
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       // Dropzones should still load
       const resolvedDropzones = await data.dropzones;
@@ -427,7 +437,7 @@ describe('API Response Handling', () => {
       expect(responses).toHaveLength(3);
 
       for (const response of responses) {
-        const data = response.data as any;
+        const data = response as HomeLoaderData;
         const resolvedDropzones = await data.dropzones;
         expect(Array.isArray(resolvedDropzones)).toBe(true);
       }
@@ -463,7 +473,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       // Both should resolve successfully regardless of order
       const [resolvedDropzones, resolvedMarkers] = await Promise.all([
@@ -500,7 +510,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -512,7 +522,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -529,7 +539,7 @@ describe('API Response Handling', () => {
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
 
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
       const resolvedDropzones = await data.dropzones;
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -541,7 +551,7 @@ describe('API Response Handling', () => {
 
       const request = new Request('http://localhost/?q=test');
       const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response.data as any;
+      const data = response as HomeLoaderData;
 
       await expect(data.dropzones).rejects.toThrow();
       await expect(data.markers).rejects.toThrow();

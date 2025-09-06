@@ -1,7 +1,15 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label } from '@skydrop/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+} from '@skydrop/ui';
 import {
   Form,
-  json,
   useActionData,
   useNavigation,
   type ActionFunctionArgs,
@@ -15,13 +23,13 @@ export function meta() {
 }
 
 const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address.'),
+  email: z.email('Please enter a valid email address.'),
 });
 
 interface ActionData {
   success?: boolean;
   error?: string;
-  fieldErrors?: z.ZodFormattedError<z.infer<typeof loginSchema>>['fieldErrors'];
+  fieldErrors?: Record<string, { _errors: string[] }>;
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -31,8 +39,8 @@ export async function action({ request }: ActionFunctionArgs) {
   const validationResult = loginSchema.safeParse({ email });
 
   if (!validationResult.success) {
-    return json(
-      { fieldErrors: validationResult.error.format().fieldErrors },
+    return Response.json(
+      { fieldErrors: (z.treeifyError(validationResult.error) as any).fieldErrors },
       { status: 400 }
     );
   }
@@ -47,15 +55,15 @@ export async function action({ request }: ActionFunctionArgs) {
 
     if (!response.ok) {
       const res = await response.json();
-      return json(
+      return Response.json(
         { error: res.error ?? 'Failed to send magic link.' },
         { status: response.status }
       );
     }
 
-    return json({ success: true });
+    return Response.json({ success: true });
   } catch {
-    return json(
+    return Response.json(
       { error: 'A network error occurred. Please try again.' },
       { status: 500 }
     );

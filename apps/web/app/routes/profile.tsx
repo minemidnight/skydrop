@@ -1,9 +1,6 @@
 import { Card, CardContent, cn } from '@skydrop/ui';
 import { User, Heart, Settings } from 'lucide-react';
-import { Suspense } from 'react';
 import {
-  Await,
-  defer,
   useLoaderData,
   Outlet,
   NavLink,
@@ -27,7 +24,7 @@ async function loadUserProfile(request: Request) {
 }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  return defer({ profile: loadUserProfile(request) });
+  return { profile: await loadUserProfile(request) };
 }
 
 function ProfileSidebar({ profile }: { profile: Profile }) {
@@ -68,22 +65,6 @@ function ProfileSidebar({ profile }: { profile: Profile }) {
   );
 }
 
-function ProfileSidebarSkeleton() {
-  return (
-    <Card className="animate-pulse">
-      <CardContent className="p-6 text-center">
-        <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto mb-4" />
-        <div className="h-6 bg-gray-200 rounded w-3/4 mx-auto mb-2" />
-        <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto" />
-      </CardContent>
-      <div className="p-4 space-y-2">
-        <div className="h-8 bg-gray-200 rounded" />
-        <div className="h-8 bg-gray-200 rounded" />
-        <div className="h-8 bg-gray-200 rounded" />
-      </div>
-    </Card>
-  );
-}
 
 export default function ProfileLayout() {
   const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
@@ -92,11 +73,7 @@ export default function ProfileLayout() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         <div className="lg:col-span-1">
-          <Suspense fallback={<ProfileSidebarSkeleton />}>
-            <Await resolve={data.profile}>
-              {profile => <ProfileSidebar profile={profile} />}
-            </Await>
-          </Suspense>
+          <ProfileSidebar profile={data.profile} />
         </div>
         <div className="lg:col-span-3">
           <Outlet />

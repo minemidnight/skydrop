@@ -75,3 +75,6 @@ claude-flow
 claude-flow.bat
 claude-flow.ps1
 hive-mind-prompt-*.txt
+
+# 1Password Connect token for local development
+infrastructure/local/secrets/onepassword-token.yaml

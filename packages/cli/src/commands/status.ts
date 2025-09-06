@@ -4,7 +4,7 @@ import chalk from 'chalk';
 import { Command } from 'commander';
 import { execa } from 'execa';
 
-import logger from '../lib/logger';
+import logger from '../lib/logger.js';
 
 interface StatusResult {
   component: string;
@@ -266,6 +266,7 @@ async function checkApplications(): Promise<StatusResult[]> {
 
   return results;
 }
+
 
 async function checkIngress(): Promise<StatusResult> {
   try {

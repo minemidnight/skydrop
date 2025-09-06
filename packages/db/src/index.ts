@@ -1,6 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from './generated/client/index.js';
 
-export * from '@prisma/client';
+// Export all types and enums from the generated client
+export * from './generated/client/index.js';
+
+// Re-export the Prisma namespace for convenience
+export { Prisma } from './generated/client/index.js';
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
