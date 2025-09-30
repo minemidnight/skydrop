@@ -16,14 +16,14 @@ documentation site.**
 Get SkyDrop running locally using Kubernetes in under 5 minutes:
 
 ```bash
-# Install dependencies
-pnpm install
+# Install dependencies through Domavia
+pnpm domavia ci bootstrap
 
 # Generate environment from 1Password (recommended)
 pnpm env:generate dev
 
 # Build and start Kubernetes cluster
-pnpm --filter @skydrop/cli run setup
+pnpm domavia setup
 
 # Visit the application
 open https://app.local.skydrop.zone:47281

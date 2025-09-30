@@ -4,7 +4,10 @@
     "outDir": "dist",
     "rootDir": "src",
     "module": "ESNext",
-    "target": "ES2022"
+    "target": "ES2022",
+    "paths": {
+      "@skydrop/*": ["../*/dist/index.d.ts", "../*/dist/index.js"]
+    }
   },
   "include": ["src/**/*"],
   "exclude": ["dist", "node_modules"]

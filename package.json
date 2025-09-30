@@ -8,6 +8,7 @@
     }
   },
   "devDependencies": {
+    "@skydrop/cli": "workspace:*",
     "@babel/core": "^7.28.4",
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
@@ -80,18 +81,18 @@
   },
   "private": true,
   "scripts": {
-    "audit": "audit-ci --config audit-ci.json",
-    "audit:fix": "pnpm audit --fix",
-    "build": "turbo run build",
+    "audit": "domavia ci audit",
+    "audit:fix": "domavia ci audit --fix",
+    "build": "domavia ci build",
     "commit": "git-cz",
     "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
-    "dev": "turbo run dev",
+    "dev": "domavia ci dev",
     "env:copy": "tsx scripts/env-manager.ts copy",
     "env:generate": "tsx scripts/env-manager.ts generate",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "turbo run lint",
-    "lint:fix": "eslint . --fix",
+    "format": "domavia ci format",
+    "format:check": "domavia ci format --check",
+    "lint": "domavia ci lint",
+    "lint:fix": "domavia ci lint --fix",
     "prisma:generate": "pnpm --filter @skydrop/web prisma:generate",
     "prisma:migrate": "pnpm --filter @skydrop/web prisma:migrate",
     "prisma:seed": "pnpm --filter @skydrop/web seed",
@@ -99,11 +100,11 @@
     "start": "turbo run start",
     "syncpack:check": "syncpack list-mismatches",
     "syncpack:fix": "syncpack fix-mismatches",
-    "test": "turbo run test",
-    "test:all": "turbo run test",
-    "test:e2e": "turbo run test:e2e",
-    "test:integration": "turbo run test:integration",
-    "test:unit": "turbo run test:unit",
-    "typecheck": "turbo run typecheck"
+    "test": "domavia ci test",
+    "test:all": "domavia ci test",
+    "test:e2e": "domavia ci test --suite e2e",
+    "test:integration": "domavia ci test --suite integration",
+    "test:unit": "domavia ci test --suite unit",
+    "typecheck": "domavia ci typecheck"
   }
 }

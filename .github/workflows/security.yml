@@ -29,24 +29,17 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm domavia ci bootstrap
 
-      - name: Run npm audit
-        run: pnpm audit --audit-level moderate
-        continue-on-error: true
-
-      - name: Run audit-ci
-        run: pnpm run audit
-        continue-on-error: true
+      - name: Run consolidated dependency audit
+        run: pnpm domavia ci audit --report-only
 
       - name: Upload audit results
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: security-audit-results
-          path: |
-            audit-results.json
-            npm-audit.json
+          path: .ci/artifacts/*.json
           retention-days: 30
 
   dependency-review:
@@ -99,10 +92,10 @@ jobs:
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm domavia ci bootstrap
 
       - name: Build application
-        run: pnpm build
+        run: pnpm domavia ci build
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3

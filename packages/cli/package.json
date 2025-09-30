@@ -3,6 +3,7 @@
   "description": "SkyDrop Infrastructure Management CLI",
   "version": "1.0.0",
   "bin": {
+    "domavia": "dist/cli.js",
     "sd": "dist/cli.js",
     "skydrop": "dist/cli.js"
   },
@@ -41,11 +42,13 @@
   ],
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "pnpm run build:deps && tsc",
+    "build:deps": "pnpm --filter @skydrop/shared run build && pnpm --filter @skydrop/secrets run build && pnpm --filter @skydrop/types run build",
     "dev": "tsc --watch",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --fix",
+    "prepare": "pnpm run build",
     "typecheck": "tsc --noEmit"
   },
   "type": "module"

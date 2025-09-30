@@ -46,13 +46,13 @@ The fastest way to get started is by using our integrated CLI tool.
     From the monorepo root, install all project dependencies.
 
     ```fish
-    pnpm install
+    pnpm domavia ci bootstrap
     ```
 
 2.  **Run the Setup Command:**
     This command automates the entire setup process: cluster creation, SSL certificate generation, container image builds, and deployment.
     ```fish
-    pnpm --filter @skydrop/cli run setup
+    pnpm domavia setup
     ```
 
 ## Local URLs

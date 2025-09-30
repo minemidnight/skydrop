@@ -38,7 +38,7 @@ jobs:
           cache: "pnpm"
 
       - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm domavia ci bootstrap
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
@@ -49,7 +49,8 @@ jobs:
 
       - name: Build and Push Docker Images
         run: |
-          tsx infrastructure/scripts/build-images.ts ${{ inputs.environment }} \
+          pnpm domavia ci publish-images \
+            --environment ${{ inputs.environment }} \
             --registry ghcr.io/${{ github.repository_owner }} \
             --tag ${{ inputs.tag }} \
             --push
@@ -67,15 +68,10 @@ jobs:
           mkdir -p ~/.kube
           echo "${{ secrets.KUBE_CONFIG_DATA }}" | base64 -d > ~/.kube/config
 
-      - name: Set Image Tag in Kustomization
+      - name: Deploy with Domavia CLI
         run: |
-          sed -i 's|ghcr.io/skydrop/skydrop-web:latest|ghcr.io/${{ github.repository_owner }}/skydrop-web:${{ inputs.tag }}|g' infrastructure/production/web/deployment.yaml
-          sed -i 's|ghcr.io/skydrop/skydrop-api:latest|ghcr.io/${{ github.repository_owner }}/skydrop-api:${{ inputs.tag }}|g' infrastructure/production/api/deployment.yaml
-
-      - name: Deploy with Kustomize
-        run: kubectl apply -k infrastructure/production/
-
-      - name: Verify Deployment Rollout
-        run: |
-          kubectl rollout status deployment/skydrop-web -n skydrop --timeout=5m
-          kubectl rollout status deployment/skydrop-api -n skydrop --timeout=5m
+          pnpm domavia ci deploy \
+            --environment ${{ inputs.environment }} \
+            --tag ${{ inputs.tag }} \
+            --registry ghcr.io/${{ github.repository_owner }} \
+            --namespace skydrop

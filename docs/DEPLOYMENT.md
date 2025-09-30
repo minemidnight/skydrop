@@ -4,13 +4,13 @@
 
 ```bash
 # 1. Install dependencies from the monorepo root
-pnpm install
+pnpm domavia ci bootstrap
 
 # 2. Generate local .env file from 1Password (optional)
 pnpm env:generate dev
 
 # 3. Run the complete local setup using the CLI
-pnpm --filter @skydrop/cli run setup
+pnpm domavia setup
 
 # 4. Access your applications
 open https://app.local.skydrop.zone:47281
@@ -42,7 +42,7 @@ The `setup` command in the SkyDrop CLI handles the entire local deployment proce
 
 ```bash
 # From the monorepo root
-pnpm --filter @skydrop/cli run setup
+pnpm domavia setup
 ```
 
 **What `setup` does:**
@@ -61,7 +61,7 @@ pnpm --filter @skydrop/cli run setup
 # ...
 
 # Rebuild and deploy the updated container images
-pnpm --filter @skydrop/cli run deploy
+pnpm domavia deploy
 ```
 
 ## Production Deployment
@@ -70,7 +70,7 @@ pnpm --filter @skydrop/cli run deploy
 
 ```bash
 # From the monorepo root
-tsx infrastructure/scripts/build-images.ts prod --registry <your-registry> --push
+pnpm domavia ci publish-images --environment prod --registry <your-registry> --tag <tag> --push
 ```
 
 ### Step 2: Secrets Setup
@@ -85,7 +85,7 @@ The production environment is designed to use the **1Password Kubernetes Operato
 Use Kustomize to apply the production configuration.
 
 ```bash
-kubectl apply -k infrastructure/production/
+pnpm domavia ci deploy --environment prod --registry <your-registry> --tag <tag>
 ```
 
 ### Step 4: Configure DNS
