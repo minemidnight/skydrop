@@ -5,6 +5,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 
 import { serverConfig } from '../config';
+import { publicAppConfig } from '../config/public-app';
 import { BaseRoute, createWithLogging, emailSchema } from '../lib';
 import { generateId, auth, SESSION_COOKIE_NAME } from '../lib/auth';
 import { sendMagicLinkEmail } from '../lib/email';
@@ -113,7 +114,7 @@ export class AuthRoutes extends BaseRoute {
         `Magic link token created for user: ${user.id}`
       );
 
-      const verificationUrl = new URL('/verify-email', serverConfig.appUrl);
+      const verificationUrl = new URL('/verify-email', publicAppConfig.url);
       verificationUrl.searchParams.set('token', token);
       verificationUrl.searchParams.set('email', lowercaseEmail);
 
@@ -205,7 +206,7 @@ export class AuthRoutes extends BaseRoute {
         sameSite: 'Lax',
       });
 
-      return c.redirect(serverConfig.appUrl || '/', 302);
+      return c.redirect(publicAppConfig.url || '/', 302);
     } catch (error) {
       logger.error({ error, email }, 'Failed to verify email');
       return this.sendError(c, 'Failed to verify email token.');

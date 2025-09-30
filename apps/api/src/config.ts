@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
+import { publicAppConfig } from './config/public-app';
+
 const rawConfig = {
   NODE_ENV: process.env.NODE_ENV,
-  APP_URL: process.env.APP_URL,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   EMAIL_FROM: process.env.EMAIL_FROM,
   MAGIC_LINK_RATE_LIMIT_MAX: process.env.MAGIC_LINK_RATE_LIMIT_MAX,
@@ -22,9 +23,6 @@ const configSchema = z
     NODE_ENV: z
       .enum(['development', 'test', 'production', 'staging'])
       .default('development'),
-    APP_URL: z
-      .url({ message: 'APP_URL must be a valid URL' })
-      .default('https://app.local.skydrop.zone:47281'),
     RESEND_API_KEY: z.string().trim().min(1).optional(),
     EMAIL_FROM: z
       .string()
@@ -73,11 +71,9 @@ const configSchema = z
 
 const parsed = configSchema.parse(rawConfig);
 
-const normalizedAppUrl = parsed.APP_URL.replace(/\/+$/, '');
-
 export const serverConfig = {
   env: parsed.NODE_ENV,
-  appUrl: normalizedAppUrl,
+  appUrl: publicAppConfig.url,
   email: {
     resendApiKey: parsed.RESEND_API_KEY ?? null,
     from: parsed.EMAIL_FROM ?? null,
