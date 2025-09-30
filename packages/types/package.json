@@ -4,12 +4,12 @@
   "version": "1.0.0",
   "dependencies": {
     "@prisma/client": "^6.14.0",
-    "zod": "4.1.5"
+    "zod": "4.1.11"
   },
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
-    "@types/node": "24.3.1",
+    "@types/node": "24.6.0",
     "typescript": "5.9.2"
   },
   "main": "dist/index.js",

@@ -9,8 +9,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.4",
-    "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
+    "@commitlint/cli": "20.1.0",
+    "@commitlint/config-conventional": "20.0.0",
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.35.0",
     "@mdx-js/rollup": "^3.1.1",
@@ -34,7 +34,7 @@
     "react-dom": "19.1.1",
     "syncpack": "^13.0.4",
     "tsx": "^4.20.5",
-    "turbo": "2.5.6",
+    "turbo": "2.5.8",
     "typescript": "5.9.2",
     "typescript-eslint": "^8.42.0",
     "vite": "^7.1.4",
@@ -48,7 +48,7 @@
       "prettier --write"
     ]
   },
-  "packageManager": "pnpm@10.15.0+sha512.486ebc259d3e999a4e8691ce03b5cac4a71cbeca39372a9b762cb500cfdf0873e2cb16abe3d951b1ee2cf012503f027b98b6584e4df22524e0c7450d9ec7aa7b",
+  "packageManager": "pnpm@10.17.1+sha512.17c560fca4867ae9473a3899ad84a88334914f379be46d455cbf92e5cf4b39d34985d452d2583baf19967fa76cb5c17bc9e245529d0b98745721aa7200ecaf7a",
   "pnpm": {
     "peerDependencyRules": {
       "ignoreMissing": [
@@ -62,7 +62,7 @@
       }
     },
     "overrides": {
-      "@types/react": "19.1.12",
+      "@types/react": "19.1.16",
       "@types/react-dom": "19.1.9"
     },
     "onlyBuiltDependencies": [
