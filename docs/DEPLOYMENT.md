@@ -50,7 +50,7 @@ pnpm --filter @skydrop/cli run setup
 1.  ✅ Checks for prerequisites (Docker, k3d, kubectl, mkcert).
 2.  ✅ Creates a k3d cluster with an optimized configuration.
 3.  ✅ Generates local SSL certificates with mkcert and installs the root CA.
-4.  ✅ Updates your `/etc/hosts` file automatically (may require sudo).
+4.  ✅ Updates your hosts file automatically (supports `/etc/hosts` and the Windows hosts path; may require sudo or Administrator privileges).
 5.  ✅ Deploys PostgreSQL, the Web App, and the API Server.
 6.  ✅ Configures Traefik for ingress with SSL termination.
 

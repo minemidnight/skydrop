@@ -1,8 +1,13 @@
+import { unlink, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+import { HOSTS_MARKER, stripSkyDropHostsEntries } from '@skydrop/shared';
 import chalk from 'chalk';
 import { Command } from 'commander';
 import { execa } from 'execa';
 import inquirer from 'inquirer';
 import ora from 'ora';
+
 
 interface ResetOptions {
   confirm?: boolean;
@@ -165,47 +170,50 @@ async function resetHosts(spinner: ReturnType<typeof ora>): Promise<void> {
   spinner.start('Cleaning hosts file...');
 
   try {
-    const marker = '# SkyDrop Local Development';
+    const hostsFile =
+      process.platform === 'win32'
+        ? 'C:\\Windows\\System32\\drivers\\etc\\hosts'
+        : '/etc/hosts';
 
-    if (process.platform !== 'win32') {
-      // Read current hosts file
-      const { stdout } = await execa('cat', ['/etc/hosts'], { stdio: 'pipe' });
-      const lines = stdout.split('\n');
+    const hostsContent = await readFile(hostsFile, 'utf8');
 
-      // Filter out SkyDrop entries
-      const filteredLines: string[] = [];
-      let inSkyDropSection = false;
+    if (!hostsContent.includes(HOSTS_MARKER)) {
+      spinner.info('No SkyDrop entries found in hosts file');
+      spinner.succeed('Hosts file cleaned');
+      return;
+    }
 
-      for (const line of lines) {
-        if (line.includes(marker) && !line.includes('End')) {
-          inSkyDropSection = true;
-          continue;
-        }
+    const cleanedHosts = stripSkyDropHostsEntries(hostsContent);
 
-        if (line.includes(marker) && line.includes('End')) {
-          inSkyDropSection = false;
-          continue;
-        }
+    if (cleanedHosts === hostsContent) {
+      spinner.info('No SkyDrop entries found in hosts file');
+      spinner.succeed('Hosts file cleaned');
+      return;
+    }
 
-        if (!inSkyDropSection) {
-          filteredLines.push(line);
-        }
+    try {
+      await writeFile(hostsFile, cleanedHosts, { encoding: 'utf8' });
+    } catch (error) {
+      if (
+        process.platform !== 'win32' &&
+        (error as NodeJS.ErrnoException).code === 'EACCES'
+      ) {
+        spinner.info('Try re-running the reset command with sudo to modify /etc/hosts');
       }
 
-      // Write cleaned hosts file
-      await execa('sudo', ['tee', '/etc/hosts'], {
-        input: filteredLines.join('\n'),
-        stdio: 'pipe',
-      });
-    } else {
-      // Windows hosts file cleanup
-      // const winHostsPath = 'C:\\Windows\\System32\\drivers\\etc\\hosts'; // TODO: Implement Windows support
-      // Similar logic for Windows
+      throw error;
     }
 
     spinner.succeed('Hosts file cleaned');
-  } catch {
+  } catch (error) {
     spinner.warn('Could not clean hosts file automatically');
+
+    if (
+      process.platform === 'win32' &&
+      (error as NodeJS.ErrnoException).code === 'EACCES'
+    ) {
+      spinner.info('Run the terminal as Administrator to modify the hosts file.');
+    }
   }
 }
 
@@ -223,7 +231,7 @@ async function resetCertificates(
 
     for (const file of certFiles) {
       try {
-        await execa('rm', ['-f', file], { stdio: 'pipe' });
+        await unlink(resolve(process.cwd(), file));
       } catch {
         // File may not exist
       }

@@ -1,5 +1,6 @@
 import { cn, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import {
+  DollarSign,
   FileText,
   LayoutDashboard,
   MapPin,
@@ -16,14 +17,38 @@ import {
 
 import { env } from '~/lib/env';
 
-interface AdminStats {
+export interface AdminMonthlyRevenue {
+  amountCents: number;
+  currency: string;
+  intervalStart: number;
+  intervalEnd: number;
+}
+
+export interface AdminSubmissionSummary {
+  id: string;
+  payload: { name?: string };
+  submitterEmail: string | null;
+  createdAt: string;
+}
+
+export interface AdminReviewSummary {
+  id: string;
+  title: string | null;
+  createdAt: string;
+  user: { email: string | null } | null;
+}
+
+export interface AdminStatsResponse {
   totalUsers: number;
   activeDropzones: number;
   pendingSubmissions: number;
   pendingReviews: number;
+  monthlyRevenue: AdminMonthlyRevenue | null;
+  recentSubmissions: AdminSubmissionSummary[];
+  recentReviews: AdminReviewSummary[];
 }
 
-async function loadAdminStats(request: Request) {
+async function loadAdminStats(request: Request): Promise<AdminStatsResponse> {
   const apiUrl = env.VITE_API_URL;
   const response = await fetch(`${apiUrl}/api/admin/stats`, {
     headers: { Cookie: request.headers.get('Cookie') ?? '' },
@@ -33,8 +58,25 @@ async function loadAdminStats(request: Request) {
       status: response.status,
     });
   }
-  return response.json();
+  return (await response.json()) as AdminStatsResponse;
 }
+
+const formatMonthlyRevenue = (monthlyRevenue: AdminMonthlyRevenue | null) => {
+  if (!monthlyRevenue) return 'Not configured';
+
+  const currencyCode = monthlyRevenue.currency.toUpperCase();
+  const amount = monthlyRevenue.amountCents / 100;
+
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: currencyCode,
+      currencyDisplay: 'narrowSymbol',
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currencyCode}`;
+  }
+};
 
 function AdminSidebar() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -63,7 +105,7 @@ function AdminSidebar() {
   );
 }
 
-function StatsGrid({ stats }: { stats: AdminStats }) {
+function StatsGrid({ stats }: { stats: AdminStatsResponse }) {
   const statItems = [
     {
       icon: Users,
@@ -84,6 +126,11 @@ function StatsGrid({ stats }: { stats: AdminStats }) {
       icon: MessageSquare,
       label: 'Pending Reviews',
       value: stats.pendingReviews.toLocaleString(),
+    },
+    {
+      icon: DollarSign,
+      label: 'Monthly Revenue',
+      value: formatMonthlyRevenue(stats.monthlyRevenue),
     },
   ];
 

@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { sendSubmissionStatusEmail } from '../lib/email';
 import { authMiddleware, AppContext } from '../middleware/auth';
+import { getMonthlyRevenue, type MonthlyRevenue } from '../services/billing';
 import { recordSubmissionStatusTransition } from '../services/submission-events';
 
 const getDropzoneName = (payload: Prisma.JsonValue): string => {
@@ -37,14 +38,7 @@ adminRoutes.use('*', authMiddleware, async (c, next) => {
 
 // GET /api/admin/stats - Now includes pending reviews and recent reviews
 adminRoutes.get('/stats', async c => {
-  const [
-    totalUsers,
-    activeDropzones,
-    pendingSubmissions,
-    pendingReviews,
-    recentSubmissions,
-    recentReviews,
-  ] = await prisma.$transaction([
+  const statsPromise = prisma.$transaction([
     prisma.user.count(),
     prisma.dropzone.count(),
     prisma.dropzoneSubmission.count({
@@ -64,8 +58,27 @@ adminRoutes.get('/stats', async c => {
     }),
   ]);
 
-  // Placeholder for revenue
-  const monthlyRevenue = 0;
+  const monthlyRevenuePromise: Promise<MonthlyRevenue | null> = getMonthlyRevenue().catch(
+    (error: unknown) => {
+      logger.error(
+        { err: error },
+        'Failed to retrieve monthly revenue for admin stats.'
+      );
+      return null;
+    }
+  );
+
+  const [
+    [
+      totalUsers,
+      activeDropzones,
+      pendingSubmissions,
+      pendingReviews,
+      recentSubmissions,
+      recentReviews,
+    ],
+    monthlyRevenue,
+  ] = await Promise.all([statsPromise, monthlyRevenuePromise]);
 
   return c.json({
     totalUsers,

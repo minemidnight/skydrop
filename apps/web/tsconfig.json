@@ -22,6 +22,7 @@
       "~/lib/*": ["./app/lib/*"],
       "~/routes/*": ["./app/routes/*"],
       "@/test-utils": ["../../tests/utils/unit-test-helpers.ts"],
+      "@skydrop/ui": ["../../packages/ui/src/index.ts"],
       "@skydrop/ui/*": ["../../packages/ui/src/*"],
       "@skydrop/utils": ["../../packages/utils/src/index.ts"],
       "@skydrop/shared": ["../../packages/shared/src/index.ts"],

@@ -13,6 +13,8 @@ const rawConfig = {
   SUBMISSION_RATE_LIMIT_WINDOW_MINUTES:
     process.env.SUBMISSION_RATE_LIMIT_WINDOW_MINUTES,
   SUBMISSION_ADMIN_RECIPIENTS: process.env.SUBMISSION_ADMIN_RECIPIENTS,
+  STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+  STRIPE_DEFAULT_CURRENCY: process.env.STRIPE_DEFAULT_CURRENCY,
 };
 
 const configSchema = z
@@ -50,6 +52,14 @@ const configSchema = z
       .positive()
       .default(60),
     SUBMISSION_ADMIN_RECIPIENTS: z.string().optional(),
+    STRIPE_SECRET_KEY: z.string().min(1).optional(),
+    STRIPE_DEFAULT_CURRENCY: z
+      .string()
+      .trim()
+      .regex(/^[a-z]{3}$/i, {
+        message: 'STRIPE_DEFAULT_CURRENCY must be a 3-letter currency code.',
+      })
+      .default('usd'),
   })
   .superRefine((value, ctx) => {
     if (value.RESEND_API_KEY && !value.EMAIL_FROM) {
@@ -88,6 +98,10 @@ export const serverConfig = {
       .split(',')
       .map(recipient => recipient.trim())
       .filter(recipient => recipient.length > 0),
+  },
+  billing: {
+    stripeSecretKey: parsed.STRIPE_SECRET_KEY ?? null,
+    defaultCurrency: parsed.STRIPE_DEFAULT_CURRENCY.toLowerCase(),
   },
 } as const;
 

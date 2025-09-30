@@ -193,6 +193,8 @@ kubectl create secret tls skydrop-tls \
 ```bash
 # Check hosts file
 cat /etc/hosts | grep skydrop
+# Windows (PowerShell)
+Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Select-String skydrop
 
 # Update hosts file
 pnpm run hosts:update
@@ -201,6 +203,10 @@ pnpm run hosts:update
 echo "127.0.0.1 app.local.skydrop.zone" | sudo tee -a /etc/hosts
 echo "127.0.0.1 admin.local.skydrop.zone" | sudo tee -a /etc/hosts
 echo "127.0.0.1 traefik.local.skydrop.zone" | sudo tee -a /etc/hosts
+# Windows (PowerShell)
+Add-Content C:\\Windows\\System32\\drivers\\etc\\hosts "127.0.0.1 app.local.skydrop.zone"
+Add-Content C:\\Windows\\System32\\drivers\\etc\\hosts "127.0.0.1 admin.local.skydrop.zone"
+Add-Content C:\\Windows\\System32\\drivers\\etc\\hosts "127.0.0.1 traefik.local.skydrop.zone"
 
 # Test resolution
 nslookup app.local.skydrop.zone

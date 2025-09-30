@@ -6,6 +6,7 @@ import logger from './logger.js';
 // Re-export the enum for consumers of this package.
 export { UserRole };
 export * from './domains.js';
+export * from './hosts.js';
 export { logger };
 
 // The rest of the RBAC logic remains the same but is now powered by the generated enum.
