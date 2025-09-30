@@ -1,10 +1,16 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
+import {
+  DROPZONE_FIXTURES,
+  MAGIC_LINK_LOG_MESSAGE,
+  NEW_SUBMISSION_FIXTURE,
+  SEEDED_DROPZONE_COUNT,
+  SMOKE_USER_EMAIL,
+} from './utils/fixtures';
 import { waitForMagicLink } from './utils/magic-link';
 
 test.describe.configure({ mode: 'serial' });
 
-const SMOKE_USER_EMAIL = 'smoke-user@skydrop.test';
 const APP_URL = process.env.PLAYWRIGHT_APP_URL ?? 'http://localhost:47200';
 
 function now() {
@@ -22,6 +28,7 @@ test('user can authenticate via magic link and reach profile dashboard', async (
 
   const verificationLink = await waitForMagicLink(SMOKE_USER_EMAIL, {
     startTime: requestStartedAt,
+    logMessage: MAGIC_LINK_LOG_MESSAGE,
   });
 
   await page.goto(verificationLink);
@@ -36,35 +43,46 @@ test('visitor can discover seeded dropzones and view details', async ({ page }) 
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'Find Your Next Jump' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Found 2 dropzones/i })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: new RegExp(`Found ${SEEDED_DROPZONE_COUNT} dropzones`, 'i') }),
+  ).toBeVisible();
 
-  await page.getByRole('link', { name: 'Aurora Skydiving Center' }).first().click();
+  const [primaryDropzone] = DROPZONE_FIXTURES;
+  if (!primaryDropzone) {
+    throw new Error('Expected at least one seeded dropzone for the smoke suite.');
+  }
+
+  await page.getByRole('link', { name: primaryDropzone.name }).first().click();
   await page.waitForURL('**/dropzone/**');
 
-  await expect(page.getByRole('heading', { name: 'Aurora Skydiving Center' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: primaryDropzone.name })).toBeVisible();
   await expect(page.getByText('AFF Program')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Visit Website' })).toHaveAttribute(
     'href',
-    'https://aurora-skydive.example.com'
+    primaryDropzone.website,
   );
 });
 
 test('guest can submit a dropzone suggestion', async ({ page }) => {
   await page.goto('/submit');
 
-  const submissionName = `Test Dropzone ${Date.now()}`;
-
-  await page.getByLabel('Dropzone Name *').fill(submissionName);
-  await page.getByLabel('Country *').fill('Spain');
-  await page.getByLabel('City').fill('Madrid');
-  await page.getByLabel('Description').fill('A scenic dropzone used for smoke tests.');
-  await page.getByLabel('Website').fill('https://smoke-test-dropzone.example.com');
-  await page.getByLabel('Your Email *').fill('submitter+e2e@skydrop.test');
+  await page.getByLabel('Dropzone Name *').fill(NEW_SUBMISSION_FIXTURE.name);
+  await page.getByLabel('Country *').fill(NEW_SUBMISSION_FIXTURE.country);
+  if (NEW_SUBMISSION_FIXTURE.city) {
+    await page.getByLabel('City').fill(NEW_SUBMISSION_FIXTURE.city);
+  }
+  if (NEW_SUBMISSION_FIXTURE.description) {
+    await page.getByLabel('Description').fill(NEW_SUBMISSION_FIXTURE.description);
+  }
+  if (NEW_SUBMISSION_FIXTURE.website) {
+    await page.getByLabel('Website').fill(NEW_SUBMISSION_FIXTURE.website);
+  }
+  await page.getByLabel('Your Email *').fill(NEW_SUBMISSION_FIXTURE.submitterEmail);
 
   await page.getByRole('button', { name: /Submit Dropzone/i }).click();
 
   await expect(page.getByRole('heading', { name: 'Submission Received!' })).toBeVisible();
   await expect(
-    page.getByText('Thank you. Our team will review the information and add it to the directory shortly.')
+    page.getByText('Thank you. Our team will review the information and add it to the directory shortly.'),
   ).toBeVisible();
 });
