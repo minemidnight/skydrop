@@ -21,10 +21,21 @@ export async function action({ request }: ActionFunctionArgs) {
   const validationResult = reviewSchema.safeParse(submissionData);
 
   if (!validationResult.success) {
+    const fieldErrors = validationResult.error.issues.reduce<Record<string, string[]>>(
+      (acc, issue) => {
+        const key = issue.path[0];
+        if (typeof key === 'string') {
+          (acc[key] ??= []).push(issue.message);
+        }
+        return acc;
+      },
+      {}
+    );
+
     return Response.json(
       {
         error: 'Invalid submission.',
-        fieldErrors: (z.treeifyError(validationResult.error) as any).fieldErrors,
+        fieldErrors,
       },
       { status: 400 }
     );
@@ -41,9 +52,14 @@ export async function action({ request }: ActionFunctionArgs) {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
+      const errorData = await response
+        .json()
+        .catch(() => ({ error: 'Failed to submit review.' }));
       return Response.json(
-        { error: errorData.error ?? 'Failed to submit review.' },
+        {
+          error: errorData.error ?? 'Failed to submit review.',
+          fieldErrors: errorData.fieldErrors,
+        },
         { status: response.status }
       );
     }
