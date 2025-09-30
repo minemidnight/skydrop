@@ -3,6 +3,7 @@ import { execa } from 'execa';
 import ora, { Ora } from 'ora';
 
 import logger from '../lib/logger.js';
+import { validateLocalSecretsManifest } from '../lib/secret-validation.js';
 
 interface DeployOptions {
   force?: boolean;
@@ -85,6 +86,8 @@ export function deployCommand(program: Command) {
         stream: process.stdout,
       }).start();
       try {
+        validateLocalSecretsManifest();
+
         if (!options.skipBuild) {
           await buildAndImportImages(spinner);
         } else {

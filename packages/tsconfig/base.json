@@ -21,7 +21,7 @@
     "strict": true,
     "target": "ES2022",
     "module": "ESNext",
-    "baseUrl": ".",
+    "baseUrl": "../../",
     "paths": {
       "@repo/ui/*": ["packages/ui/*"]
     }

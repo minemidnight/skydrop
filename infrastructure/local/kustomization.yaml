@@ -17,5 +17,6 @@ resources:
   - traefik/dashboard-auth-secret.yaml
   - traefik/dashboard-auth-middleware.yaml
   - secrets/db-secrets.yaml
+  - secrets/local-secrets.yaml
   - secrets/onepassword-token.yaml
   - ingress.yaml

@@ -6,6 +6,8 @@ import { execa } from 'execa';
 import inquirer from 'inquirer';
 import ora from 'ora';
 
+import { validateLocalSecretsManifest } from '../lib/secret-validation.js';
+
 interface SetupOptions {
   force?: boolean;
   skipDeps?: boolean;
@@ -421,6 +423,7 @@ export function setupCommand(program: Command) {
         await setupCluster(spinner);
 
         // Deploy applications
+        validateLocalSecretsManifest();
         await deployApps(spinner);
 
         // Success message

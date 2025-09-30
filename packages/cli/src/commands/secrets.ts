@@ -2,6 +2,11 @@ import { createSecretManager, type SecretValue } from '@skydrop/secrets';
 import chalk from 'chalk';
 import { Command } from 'commander';
 
+import {
+  SecretsValidationError,
+  validateSecretsManifests,
+} from '../lib/secret-validation.js';
+
 export function createSecretsCommand(): Command {
   const command = new Command('secrets');
   command.description('Manage secrets using 1Password');
@@ -132,6 +137,37 @@ export function createSecretsCommand(): Command {
       const secretManager = createSecretManager({ debug: true });
       secretManager.clearCache();
       console.log(chalk.green('✅ Secrets cache cleared.'));
+    });
+
+  command
+    .command('audit-manifests')
+    .description('Verify Kubernetes secret manifests are backed by 1Password')
+    .option('--repo-root <path>', 'Path to the SkyDrop monorepo root')
+    .action((options: { repoRoot?: string }) => {
+      try {
+        const { repoRoot } = options;
+        if (typeof repoRoot === 'string' && repoRoot.trim().length > 0) {
+          validateSecretsManifests({ repoRoot });
+        } else {
+          validateSecretsManifests();
+        }
+        console.log(
+          chalk.green('✅ Secret manifests are correctly sourced from 1Password.')
+        );
+      } catch (error: unknown) {
+        if (error instanceof SecretsValidationError) {
+          console.error(chalk.red('❌ Secret manifest audit failed:'));
+          error.issues.forEach(issue => {
+            console.error(`   • ${issue}`);
+          });
+        } else {
+          console.error(
+            chalk.red('❌ Unexpected error while auditing manifests:'),
+            (error as Error).message
+          );
+        }
+        process.exit(1);
+      }
     });
 
   return command;
