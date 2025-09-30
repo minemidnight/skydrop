@@ -1,9 +1,9 @@
 import { prisma } from '@skydrop/db';
-import { Context } from 'hono';
+import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { BaseRoute, createWithLogging } from '../lib';
-import { authMiddleware } from '../middleware/auth';
+import { authMiddleware, type AppContext } from '../middleware/auth';
 
 // Shared review validation schemas
 const reviewCreateSchema = z.object({
@@ -20,7 +20,7 @@ class ReviewRoutes extends BaseRoute {
     this.addRoute('post', '/', this.createReview.bind(this));
   }
 
-  private async createReview(c: Context) {
+  private async createReview(c: Context<AppContext>) {
     // Get authenticated user
     const user = c.get('user');
     if (!user) {
@@ -30,11 +30,10 @@ class ReviewRoutes extends BaseRoute {
     // Validate request body
     const bodyValidation = await this.validateBody(c, reviewCreateSchema);
     if (!bodyValidation.success) {
-      return (bodyValidation as { success: false; response: Response })
-        .response;
+      return bodyValidation.response;
     }
 
-    const reviewData = (bodyValidation as { success: true; data: any }).data;
+    const { data: reviewData } = bodyValidation;
 
     // Check if user has already reviewed this dropzone
     const existingReview = await prisma.review.findFirst({
