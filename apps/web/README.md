@@ -48,6 +48,7 @@ app/
 ├── routes/        # Route components and loaders/actions
 └── root.tsx       # The root layout of the application
 tests/
+├── e2e/           # Playwright smoke tests covering auth and core flows
 ├── integration/   # Integration tests for routes and features
 └── unit/          # Unit tests for individual components/functions
 ```
@@ -58,3 +59,21 @@ The web application sources its environment variables from the root `.env` file,
 from 1Password. All client-side variables must be prefixed with `VITE_`.
 
 See the root `README.md` for instructions on generating the environment file.
+
+## Testing
+
+- Run unit and integration tests:
+
+  ```bash
+  pnpm --filter @skydrop/web test
+  ```
+
+- Run the Playwright smoke suite (requires Playwright browsers installed via
+  `pnpm --filter @skydrop/web exec playwright install`):
+
+  ```bash
+  pnpm --filter @skydrop/web test:e2e
+  ```
+
+The smoke suite seeds a deterministic SQLite database, boots the API locally, and verifies
+passwordless auth, dropzone discovery, and submission flows end-to-end.

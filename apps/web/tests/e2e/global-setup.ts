@@ -1,0 +1,158 @@
+import { spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync, rmSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { FullConfig } from '@playwright/test';
+
+import { seedTestData } from './utils/seed-test-data';
+
+const API_PORT = process.env.PLAYWRIGHT_API_PORT ?? '47201';
+const APP_PORT = process.env.PLAYWRIGHT_APP_PORT ?? '47200';
+const API_URL = process.env.PLAYWRIGHT_API_URL ?? `http://localhost:${API_PORT}`;
+const APP_URL = process.env.PLAYWRIGHT_APP_URL ?? `http://localhost:${APP_PORT}`;
+
+function delay(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function runCommand(
+  command: string,
+  args: string[],
+  options: {
+    cwd: string;
+    env: NodeJS.ProcessEnv;
+  }
+) {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn(command, args, {
+      cwd: options.cwd,
+      env: options.env,
+      stdio: 'inherit',
+    });
+
+    child.on('error', reject);
+    child.on('exit', code => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(`${command} ${args.join(' ')} exited with code ${code}`));
+      }
+    });
+  });
+}
+
+export default async function globalSetup(_config: FullConfig) {
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+  const repoRoot = path.resolve(__dirname, '../../../..');
+  const tmpDir = path.resolve(__dirname, '../.tmp');
+  const dbPath = path.join(tmpDir, 'playwright.db');
+  const dbUrl = `file:${dbPath}`;
+  const apiLogPath = path.join(tmpDir, 'api.log');
+
+  mkdirSync(tmpDir, { recursive: true });
+  rmSync(dbPath, { force: true });
+  rmSync(`${dbPath}-journal`, { force: true });
+  rmSync(apiLogPath, { force: true });
+
+  const sharedEnv = {
+    ...process.env,
+    NODE_ENV: 'test',
+    DB_PROVIDER: 'sqlite',
+    DATABASE_URL: dbUrl,
+  } satisfies NodeJS.ProcessEnv;
+
+  await runCommand('pnpm', ['--filter', '@skydrop/db', 'db:push'], {
+    cwd: repoRoot,
+    env: sharedEnv,
+  });
+
+  await seedTestData(dbUrl);
+
+  const apiProcess = spawn(
+    'pnpm',
+    ['--filter', '@skydrop/api', 'exec', 'tsx', 'src/index.ts'],
+    {
+      cwd: repoRoot,
+      env: {
+        ...sharedEnv,
+        PORT: API_PORT,
+        VITE_APP_URL: APP_URL,
+        VITE_API_URL: API_URL,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }
+  );
+
+  const logStream = createWriteStream(apiLogPath, { flags: 'a' });
+
+  apiProcess.stdout?.on('data', chunk => {
+    process.stdout.write(chunk);
+    logStream.write(chunk);
+  });
+  apiProcess.stderr?.on('data', chunk => {
+    process.stderr.write(chunk);
+    logStream.write(chunk);
+  });
+
+  await new Promise<void>((resolve, reject) => {
+    const onData = (chunk: Buffer) => {
+      const text = chunk.toString();
+      if (text.includes(`Server listening on http://localhost:${API_PORT}`)) {
+        cleanup();
+        resolve();
+      }
+    };
+
+    const onError = (error: Error) => {
+      cleanup();
+      reject(error);
+    };
+
+    const onExit = (code: number | null) => {
+      cleanup();
+      reject(new Error(`API process exited during startup with code ${code}`));
+    };
+
+    const cleanup = () => {
+      apiProcess.stdout?.off('data', onData);
+      apiProcess.off('error', onError);
+      apiProcess.off('exit', onExit);
+    };
+
+    apiProcess.stdout?.on('data', onData);
+    apiProcess.on('error', onError);
+    apiProcess.on('exit', onExit);
+  });
+
+  const healthUrl = `${API_URL}/api/health`;
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    try {
+      const response = await fetch(healthUrl);
+      if (response.ok) {
+        break;
+      }
+    } catch {
+      // ignore and retry
+    }
+    await delay(250);
+  }
+
+  process.env.PLAYWRIGHT_TEST_DB_URL = dbUrl;
+  process.env.PLAYWRIGHT_API_URL = API_URL;
+  process.env.PLAYWRIGHT_APP_URL = APP_URL;
+  process.env.E2E_API_LOG_PATH = apiLogPath;
+
+  return async () => {
+    apiProcess.kill('SIGINT');
+    await new Promise(resolve => {
+      apiProcess.once('exit', () => resolve(undefined));
+      setTimeout(() => {
+        if (!apiProcess.killed) {
+          apiProcess.kill('SIGTERM');
+        }
+      }, 5000);
+    });
+    logStream.end();
+  };
+}
