@@ -4,7 +4,13 @@
     "outDir": "dist",
     "baseUrl": ".",
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "@skydrop/db": ["../../packages/db/src/index.ts"],
+      "@skydrop/db/*": ["../../packages/db/src/*"],
+      "@skydrop/shared": ["../../packages/shared/src/index.ts"],
+      "@skydrop/shared/*": ["../../packages/shared/src/*"],
+      "@skydrop/utils": ["../../packages/utils/src/index.ts"],
+      "@skydrop/utils/*": ["../../packages/utils/src/*"]
     },
     "types": ["@cloudflare/workers-types", "node", "vitest/globals"]
   },

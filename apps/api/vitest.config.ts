@@ -37,15 +37,15 @@ export default defineConfig({
       '~': path.resolve(__dirname, './src'),
       '@skydrop/db': path.resolve(
         __dirname,
-        '../../packages/db/dist/src/index.js'
+        '../../packages/db/src/index.ts'
       ),
       '@skydrop/utils': path.resolve(
         __dirname,
-        '../../packages/utils/dist/index.js'
+        '../../packages/utils/src/index.ts'
       ),
       '@skydrop/shared': path.resolve(
         __dirname,
-        '../../packages/shared/dist/index.js'
+        '../../packages/shared/src/index.ts'
       ),
     },
   },

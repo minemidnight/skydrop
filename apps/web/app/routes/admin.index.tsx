@@ -2,30 +2,17 @@ import { Button, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import { Inbox, MessageSquare } from 'lucide-react';
 import { useRouteLoaderData, Link } from 'react-router-dom';
 
-interface Submission {
-  id: string;
-  payload: {
-    name: string;
-  };
-  submitterEmail: string;
-  createdAt: string;
-}
+import type {
+  AdminReviewSummary,
+  AdminStatsResponse,
+  AdminSubmissionSummary,
+} from './admin';
 
-interface Review {
-  id: string;
-  title?: string;
-  createdAt: string;
-  user?: {
-    email: string;
-  };
-}
-
-interface AdminStats {
-  recentSubmissions: Submission[];
-  recentReviews: Review[];
-}
-
-function RecentSubmissions({ submissions }: { submissions: Submission[] }) {
+function RecentSubmissions({
+  submissions,
+}: {
+  submissions: AdminSubmissionSummary[];
+}) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -42,17 +29,22 @@ function RecentSubmissions({ submissions }: { submissions: Submission[] }) {
           </div>
         ) : (
           <ul className="space-y-3">
-            {submissions.map((sub: Submission) => (
-              <li key={sub.id} className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">{sub.payload.name}</p>
-                  <p className="text-sm text-gray-500">{sub.submitterEmail}</p>
-                </div>
-                <p className="text-sm text-gray-500">
-                  {new Date(sub.createdAt).toLocaleDateString()}
-                </p>
-              </li>
-            ))}
+            {submissions.map(sub => {
+              const dropzoneName = sub.payload.name ?? 'Unnamed Submission';
+              const submitterEmail = sub.submitterEmail ?? 'Unknown email';
+
+              return (
+                <li key={sub.id} className="flex items-center justify-between">
+                  <div>
+                  <p className="font-medium">{dropzoneName}</p>
+                  <p className="text-sm text-gray-500">{submitterEmail}</p>
+                  </div>
+                  <p className="text-sm text-gray-500">
+                    {new Date(sub.createdAt).toLocaleDateString()}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         )}
       </CardContent>
@@ -60,7 +52,11 @@ function RecentSubmissions({ submissions }: { submissions: Submission[] }) {
   );
 }
 
-function PendingReviews({ reviews }: { reviews: Review[] }) {
+function PendingReviews({
+  reviews,
+}: {
+  reviews: AdminReviewSummary[];
+}) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -77,21 +73,22 @@ function PendingReviews({ reviews }: { reviews: Review[] }) {
           </div>
         ) : (
           <ul className="space-y-3">
-            {reviews.map((review: Review) => (
-              <li key={review.id} className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">
-                    {review.title ?? 'Untitled Review'}
-                  </p>
+            {reviews.map(review => {
+              const title = review.title ?? 'Untitled Review';
+              const reviewerEmail = review.user?.email ?? 'Anonymous';
+
+              return (
+                <li key={review.id} className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">{title}</p>
+                    <p className="text-sm text-gray-500">{reviewerEmail}</p>
+                  </div>
                   <p className="text-sm text-gray-500">
-                    {review.user?.email ?? 'Anonymous'}
+                    {new Date(review.createdAt).toLocaleDateString()}
                   </p>
-                </div>
-                <p className="text-sm text-gray-500">
-                  {new Date(review.createdAt).toLocaleDateString()}
-                </p>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </CardContent>
@@ -102,10 +99,7 @@ function PendingReviews({ reviews }: { reviews: Review[] }) {
 export default function AdminIndexPage() {
   // Access data loaded by the parent 'routes/admin.tsx' route using its ID.
   const { stats } = useRouteLoaderData('routes/admin') as {
-    stats: AdminStats & {
-      recentSubmissions: Submission[];
-      recentReviews: Review[];
-    };
+    stats: AdminStatsResponse;
   };
 
   return (
