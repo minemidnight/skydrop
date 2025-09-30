@@ -1,14 +1,23 @@
 import { zValidator } from '@hono/zod-validator';
 import { Prisma, prisma } from '@skydrop/db';
 import { hasPermission, PERMISSIONS, logger } from '@skydrop/shared';
-import { AuditAction } from '@skydrop/types';
+import { AuditAction, SubmissionStatus } from '@skydrop/types';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-type Dropzone = any;
-type TransactionClient = any;
-
+import { sendSubmissionStatusEmail } from '../lib/email';
 import { authMiddleware, AppContext } from '../middleware/auth';
+import { recordSubmissionStatusTransition } from '../services/submission-events';
+
+const getDropzoneName = (payload: Prisma.JsonValue): string => {
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    const name = (payload as Record<string, unknown>).name;
+    if (typeof name === 'string' && name.trim().length > 0) {
+      return name;
+    }
+  }
+  return 'SkyDrop submission';
+};
 
 const adminRoutes = new Hono<AppContext>();
 
@@ -38,10 +47,12 @@ adminRoutes.get('/stats', async c => {
   ] = await prisma.$transaction([
     prisma.user.count(),
     prisma.dropzone.count(),
-    prisma.dropzoneSubmission.count({ where: { status: 'PENDING' } }),
+    prisma.dropzoneSubmission.count({
+      where: { status: SubmissionStatus.PENDING },
+    }),
     prisma.review.count({ where: { isApproved: false } }),
     prisma.dropzoneSubmission.findMany({
-      where: { status: 'PENDING' },
+      where: { status: SubmissionStatus.PENDING },
       orderBy: { createdAt: 'desc' },
       take: 5,
     }),
@@ -74,7 +85,7 @@ adminRoutes.get('/submissions', async c => {
     : 50;
   try {
     const submissions = await prisma.dropzoneSubmission.findMany({
-      where: { status: 'PENDING' },
+      where: { status: SubmissionStatus.PENDING },
       orderBy: { createdAt: 'asc' },
       take: limit,
     });
@@ -102,41 +113,72 @@ adminRoutes.post(
       const submission = await prisma.dropzoneSubmission.findUnique({
         where: { id: submissionId },
       });
-      if (!submission || submission.status !== 'PENDING') {
+      if (!submission || submission.status !== SubmissionStatus.PENDING) {
         return c.json(
           { error: 'Submission not found or already processed' },
           404
         );
       }
-      const payload = submission.payload as Partial<Dropzone>;
-      const [, updatedSubmission] = await prisma.$transaction(
-        async (tx: TransactionClient) => {
+      const payload = submission.payload as Prisma.DropzoneCreateInput;
+      const { updatedSubmission } = await prisma.$transaction(
+        async (tx: Prisma.TransactionClient) => {
           const dropzone = await tx.dropzone.upsert({
             where: { id: submission.dropzoneId ?? `__new__${submission.id}` },
             update: payload as Prisma.DropzoneUpdateInput,
-            create: { ...(payload as Prisma.DropzoneCreateInput) },
+            create: payload,
           });
-          const updatedSub = await tx.dropzoneSubmission.update({
+          const updatedSubmission = await tx.dropzoneSubmission.update({
             where: { id: submissionId },
             data: {
-              status: 'APPROVED',
+              status: SubmissionStatus.APPROVED,
               decisionNote: decisionNote ?? null,
               decidedAt: new Date(),
               dropzoneId: dropzone.id,
             },
           });
-          await tx.auditLog.create({
-            data: {
-              action: AuditAction.SUBMISSION_APPROVED,
-              userId: adminUser.id,
-              resourceType: 'DropzoneSubmission',
-              resourceId: submissionId,
-              details: { dropzoneId: dropzone.id, adminNote: decisionNote },
+
+          await recordSubmissionStatusTransition({
+            tx,
+            submissionId,
+            previousStatus:
+              SubmissionStatus[
+                submission.status as keyof typeof SubmissionStatus
+              ],
+            nextStatus: SubmissionStatus.APPROVED,
+            actorId: adminUser.id,
+            actorEmail: adminUser.email,
+            metadata: {
+              dropzoneId: dropzone.id,
+              decisionNote: decisionNote ?? null,
+            },
+            auditAction: AuditAction.SUBMISSION_APPROVED,
+            auditDetails: {
+              dropzoneId: dropzone.id,
+              adminNote: decisionNote ?? null,
             },
           });
-          return [dropzone, updatedSub];
+
+          return { updatedSubmission };
         }
       );
+
+      if (updatedSubmission.submitterEmail) {
+        try {
+          await sendSubmissionStatusEmail({
+            submissionId: updatedSubmission.id,
+            dropzoneName: getDropzoneName(submission.payload),
+            submitterEmail: updatedSubmission.submitterEmail,
+            status: SubmissionStatus.APPROVED,
+            decisionNote: decisionNote ?? null,
+          });
+        } catch (emailError) {
+          logger.error(
+            { err: emailError, submissionId },
+            'Failed to deliver submission approval email.'
+          );
+        }
+      }
+
       return c.json(updatedSubmission);
     } catch (error) {
       logger.error(
@@ -161,25 +203,63 @@ adminRoutes.post(
     if (!adminUser) return c.json({ error: 'Unauthorized' }, 401);
 
     try {
-      const updatedSubmission = await prisma.dropzoneSubmission.update({
-        where: { id: submissionId, status: 'PENDING' },
-        data: {
-          status: 'REJECTED',
-          decisionNote: decisionNote ?? null,
-          decidedAt: new Date(),
-        },
+      const updatedSubmission = await prisma.$transaction(async tx => {
+        const result = await tx.dropzoneSubmission.update({
+          where: {
+            id: submissionId,
+            status: SubmissionStatus.PENDING,
+          },
+          data: {
+            status: SubmissionStatus.REJECTED,
+            decisionNote: decisionNote ?? null,
+            decidedAt: new Date(),
+          },
+        });
+
+        await recordSubmissionStatusTransition({
+          tx,
+          submissionId,
+          previousStatus: SubmissionStatus.PENDING,
+          nextStatus: SubmissionStatus.REJECTED,
+          actorId: adminUser.id,
+          actorEmail: adminUser.email,
+          metadata: {
+            decisionNote: decisionNote ?? null,
+          },
+          auditAction: AuditAction.SUBMISSION_REJECTED,
+          auditDetails: {
+            adminNote: decisionNote ?? null,
+          },
+        });
+
+        return result;
       });
-      await prisma.auditLog.create({
-        data: {
-          action: AuditAction.SUBMISSION_REJECTED,
-          userId: adminUser.id,
-          resourceType: 'DropzoneSubmission',
-          resourceId: submissionId,
-          details: { adminNote: decisionNote },
-        },
-      });
+
+      if (updatedSubmission.submitterEmail) {
+        try {
+          await sendSubmissionStatusEmail({
+            submissionId: updatedSubmission.id,
+            dropzoneName: getDropzoneName(updatedSubmission.payload),
+            submitterEmail: updatedSubmission.submitterEmail,
+            status: SubmissionStatus.REJECTED,
+            decisionNote: decisionNote ?? null,
+          });
+        } catch (emailError) {
+          logger.error(
+            { err: emailError, submissionId },
+            'Failed to deliver submission rejection email.'
+          );
+        }
+      }
+
       return c.json(updatedSubmission);
-    } catch {
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return c.json(
+          { error: 'Pending submission not found or already processed' },
+          404
+        );
+      }
       return c.json(
         { error: 'Pending submission not found or already processed' },
         404

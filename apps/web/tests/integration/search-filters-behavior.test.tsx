@@ -5,7 +5,6 @@
  * debouncing, form submission, and user interactions
  */
 
-import { useState } from 'react';
 import {
   render,
   screen,
@@ -14,6 +13,7 @@ import {
   act,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 

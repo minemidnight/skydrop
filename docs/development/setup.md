@@ -80,3 +80,55 @@ flow locally, provide the following environment variables to the API service:
 When the API runs without a Resend configuration, magic link URLs are logged to
 the console in non-production environments so development can continue without
 triggering real emails.
+
+## Dropzone Submission Pipeline Configuration
+
+The public dropzone submission form now enforces stricter validation, captures
+submitter metadata, and sends transactional notifications. Configure these
+environment variables on the API service to tune the workflow locally:
+
+- `SUBMISSION_RATE_LIMIT_MAX` *(optional)* – Maximum submissions allowed per
+  rate-limit window for a given email, IP address, or authenticated user.
+  Defaults to `3`.
+- `SUBMISSION_RATE_LIMIT_WINDOW_MINUTES` *(optional)* – Rate-limit window
+  duration in minutes. Defaults to `60`.
+- `SUBMISSION_ADMIN_RECIPIENTS` *(optional)* – Comma-separated list of email
+  addresses that receive new submission alerts. When omitted, alerts are
+  skipped but submission receipts are still logged in non-production
+  environments if Resend is not configured.
+
+## USPA Dropzone Importer
+
+SkyDrop’s canonical dropzone catalog is sourced from the processed USPA
+dataset committed to `raw-data/uspa.org`. Running the Prisma seed command now
+invokes a typed importer that:
+
+1. Resolves the latest processed dataset snapshot
+2. Clears dropzone-dependent tables (listings, saved dropzones, reviews,
+   weather analytics)
+3. Inserts the normalized records in deterministic batches with stable USPA
+   identifiers
+4. Logs summary statistics for quick sanity checks
+
+```bash
+pnpm --filter @skydrop/db db:seed
+```
+
+### Snapshot selection
+
+- By default, the importer reads
+  `raw-data/uspa.org/dzlocator/aug-13-2025/processed-dropzones.json`.
+- Override the path entirely with `USPA_PROCESSED_DATA_PATH=/abs/path/to/file`.
+- Alternatively, set `USPA_DATASET_SNAPSHOT=aug-13-2025` (or a future folder
+  name) to swap snapshots without changing the repo checkout.
+
+### Automated refreshes
+
+- The `@skydrop/cli setup` and `reset --data` flows automatically run `prisma
+  db seed`, so every fresh local or staging cluster pulls in the newest USPA
+  dropzones.
+- When new upstream data is scraped, run `tsx index.ts all` from
+  `raw-data/uspa.org/scripts/` to regenerate the processed JSON and then rerun
+  `pnpm --filter @skydrop/db db:seed`.
+- Staging refresh pipelines execute the same seeding command after migrations,
+  keeping environments in sync with the repository snapshot.

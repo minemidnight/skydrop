@@ -27,6 +27,7 @@ export async function cleanupTestData() {
     'CurrencyRate',
     'Dropzone',
     'DropzoneListing',
+    'DropzoneSubmissionEvent',
     'DropzoneSubmission',
     'EmailSubscriber',
     'Key',

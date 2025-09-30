@@ -1,16 +1,16 @@
 model DropzoneListing {
-  id           String              @id @default(cuid())
-  userId       String
-  dropzoneId   String              @unique
-  plan         DropzoneListingPlan
-  status       ListingStatus       @default(ACTIVE)
-  startDate    DateTime
-  endDate      DateTime?
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  id         String              @id @default(cuid())
+  userId     String
+  dropzoneId String              @unique
+  plan       DropzoneListingPlan
+  status     ListingStatus       @default(ACTIVE)
+  startDate  DateTime
+  endDate    DateTime?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
 
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  dropzone  Dropzone            @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dropzone  Dropzone           @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
   analytics ListingAnalytics[]
 
   @@index([status])
@@ -18,13 +18,13 @@ model DropzoneListing {
 }
 
 model ListingAnalytics {
-  id              String   @id @default(cuid())
-  listingId       String
-  date            DateTime
-  views           Int      @default(0)
-  clicks          Int      @default(0)
-  inquiries       Int      @default(0)
-  createdAt       DateTime @default(now())
+  id        String   @id @default(cuid())
+  listingId String
+  date      DateTime
+  views     Int      @default(0)
+  clicks    Int      @default(0)
+  inquiries Int      @default(0)
+  createdAt DateTime @default(now())
 
   listing DropzoneListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
@@ -34,10 +34,10 @@ model ListingAnalytics {
 }
 
 model EmailSubscriber {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
 
   @@index([isActive])
 }

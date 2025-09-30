@@ -1,6 +1,6 @@
+import type { DropzonePreview } from '@skydrop/types';
 import { Inbox } from 'lucide-react';
 
-import type { DropzonePreview } from '@skydrop/types';
 
 import { DropzoneCard } from './DropzoneCard';
 

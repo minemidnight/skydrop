@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
+import { createMockDropzone } from '../../../../tests/utils/unit-test-helpers';
+
 import {
   clearDropzoneCollectionCache,
   loadDropzoneCollection,
 } from '~/lib/data-loaders';
 
-import { createMockDropzone } from '../../../../tests/utils/unit-test-helpers';
 
 vi.mock('~/lib/env', () => ({
   env: {
