@@ -20,7 +20,7 @@
     "dev": "vitepress dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint . --fix",
+    "lint": "eslint . --fix --no-error-on-unmatched-pattern",
     "start": "vitepress serve",
     "typecheck": "tsc --noEmit"
   },
