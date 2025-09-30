@@ -1,14 +1,17 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
+import { MAGIC_LINK_LOG_MESSAGE } from './fixtures';
+
 interface WaitOptions {
   timeoutMs?: number;
   startTime?: number;
+  logMessage?: string;
 }
 
 export async function waitForMagicLink(
   email: string,
-  options: WaitOptions = {}
+  options: WaitOptions = {},
 ): Promise<string> {
   const logPath = process.env.E2E_API_LOG_PATH;
   if (!logPath) {
@@ -18,6 +21,7 @@ export async function waitForMagicLink(
   const resolvedLogPath = path.resolve(logPath);
   const timeoutMs = options.timeoutMs ?? 15000;
   const startedAt = options.startTime ?? Date.now();
+  const logMessage = options.logMessage ?? MAGIC_LINK_LOG_MESSAGE;
   const lowerEmail = encodeURIComponent(email.toLowerCase());
 
   const deadline = Date.now() + timeoutMs;
@@ -41,7 +45,8 @@ export async function waitForMagicLink(
         const jsonEntry = parseJsonLogLine(sanitizedLine);
         if (jsonEntry) {
           if (
-            jsonEntry.msg?.includes('Magic link generated for development') &&
+            typeof jsonEntry.msg === 'string' &&
+            jsonEntry.msg.includes(logMessage) &&
             typeof jsonEntry.verificationLink === 'string' &&
             jsonEntry.verificationLink.includes(`email=${lowerEmail}`) &&
             (jsonEntry.time ?? startedAt) >= startedAt
@@ -54,7 +59,7 @@ export async function waitForMagicLink(
         }
 
         const prettyEntry = parsePrettyLogLine(sanitizedLine);
-        if (prettyEntry?.message.includes('Magic link generated for development')) {
+        if (prettyEntry?.message.includes(logMessage)) {
           pendingPrettyLog = {
             timestamp: prettyEntry.timestamp ?? startedAt,
           };
