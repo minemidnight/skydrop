@@ -1,3 +1,9 @@
+import type {
+  DropzoneAircraft,
+  DropzoneReview,
+  DropzoneWithReviews,
+} from '@skydrop/types';
+import type { ElementType, ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, cn } from '@skydrop/ui';
 import { formatPrice } from '@skydrop/utils';
 import {
@@ -18,50 +24,9 @@ import { ReviewForm } from './ReviewForm';
 
 import { useAuth } from '~/lib/auth';
 
-// --- Type Definitions ---
-interface Aircraft {
-  type: string;
-  capacity: number;
-}
-
-interface Dropzone {
-  id: string;
-  name: string;
-  description: string;
-  country: string;
-  region: string;
-  city: string;
-  latitude: number;
-  longitude: number;
-  website?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  priceTandem?: number | null;
-  priceAff?: number | null;
-  hasAff?: boolean;
-  isYearRound?: boolean;
-  rating?: number | null;
-  altitudeMeters?: number | null;
-  aircraft?: Aircraft[] | null;
-  facilities?: Record<string, boolean> | null;
-  hasAccommodation?: boolean;
-  hasRestaurant?: boolean;
-  hasEquipmentRental?: boolean;
-}
-
-interface Review {
-  id: string;
-  rating: number;
-  title: string | null;
-  content: string | null;
-  createdAt: string;
-  user: { name: string | null } | null;
-  isAnonymous: boolean;
-}
-
 interface DropzoneDetailProps {
-  dropzone: Dropzone;
-  reviews: Review[];
+  dropzone: DropzoneWithReviews;
+  reviews?: DropzoneReview[];
 }
 
 // --- Sub-components for better organization ---
@@ -71,9 +36,9 @@ function KeyStat({
   label,
   value,
 }: {
-  icon: React.ElementType;
+  icon: ElementType;
   label: string;
-  value: string | number;
+  value: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center p-4 bg-gray-50 rounded-lg text-center">
@@ -84,7 +49,7 @@ function KeyStat({
   );
 }
 
-function FeatureList({ dropzone }: { dropzone: Dropzone }) {
+function FeatureList({ dropzone }: { dropzone: DropzoneWithReviews }) {
   const features = [
     { label: 'AFF Program', value: dropzone.hasAff },
     { label: 'Open Year-Round', value: dropzone.isYearRound },
@@ -108,7 +73,7 @@ function FeatureList({ dropzone }: { dropzone: Dropzone }) {
   );
 }
 
-function AircraftInfo({ aircraft }: { aircraft: Aircraft[] }) {
+function AircraftInfo({ aircraft }: { aircraft: DropzoneAircraft[] }) {
   return (
     <div className="space-y-3">
       {aircraft.map((plane, index) => (
@@ -116,7 +81,9 @@ function AircraftInfo({ aircraft }: { aircraft: Aircraft[] }) {
           <Plane className="h-5 w-5 mr-3 text-gray-500" />
           <div>
             <p className="font-medium text-gray-800">{plane.type}</p>
-            <p className="text-sm text-gray-500">Capacity: {plane.capacity}</p>
+            {typeof plane.capacity === 'number' ? (
+              <p className="text-sm text-gray-500">Capacity: {plane.capacity}</p>
+            ) : null}
           </div>
         </div>
       ))}
@@ -124,7 +91,7 @@ function AircraftInfo({ aircraft }: { aircraft: Aircraft[] }) {
   );
 }
 
-function ReviewItem({ review }: { review: Review }) {
+function ReviewItem({ review }: { review: DropzoneReview }) {
   return (
     <div className="border-t border-gray-200 pt-6">
       <div className="flex items-center justify-between">
@@ -143,14 +110,16 @@ function ReviewItem({ review }: { review: Review }) {
             ))}
           </div>
           <p className="ml-2 text-sm font-medium text-gray-900">
-            {review.title}
+            {review.title ?? 'Skydiver Review'}
           </p>
         </div>
         <p className="text-sm text-gray-500">
           {new Date(review.createdAt).toLocaleDateString()}
         </p>
       </div>
-      <p className="mt-4 text-gray-700">{review.content}</p>
+      <p className="mt-4 text-gray-700">
+        {review.content ?? 'No written feedback provided.'}
+      </p>
       <p className="mt-2 text-sm text-gray-500 font-medium">
         -{' '}
         {review.isAnonymous
@@ -165,6 +134,7 @@ function ReviewItem({ review }: { review: Review }) {
 
 export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
   const { user } = useAuth();
+  const reviewList = reviews ?? dropzone.reviews ?? [];
   const marker = {
     id: dropzone.id,
     name: dropzone.name,
@@ -176,6 +146,20 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
     ? Math.round(dropzone.altitudeMeters * 3.28084)
     : null;
 
+  const tandemPrice =
+    dropzone.pricing.tandem?.formatted ??
+    (dropzone.priceTandem
+      ? formatPrice(dropzone.priceTandem, dropzone.currency)
+      : null);
+
+  const affPrice =
+    dropzone.pricing.aff?.formatted ??
+    (dropzone.priceAff ? formatPrice(dropzone.priceAff, dropzone.currency) : null);
+
+  const locationParts = [dropzone.city, dropzone.region, dropzone.country]
+    .filter((part): part is string => Boolean(part))
+    .join(', ');
+
   return (
     <div>
       {/* Header */}
@@ -183,29 +167,30 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2 mb-6 text-gray-500">
         <div className="flex items-center">
           <MapPin className="h-5 w-5 mr-2" />
-          <span>
-            {dropzone.city}, {dropzone.region}, {dropzone.country}
-          </span>
+          <span>{locationParts || 'Location unavailable'}</span>
         </div>
-        {dropzone.rating && (
+        {typeof dropzone.rating === 'number' && (
           <div className="flex items-center">
             <Star className="h-5 w-5 mr-1 text-yellow-400 fill-current" />
             <span className="font-bold text-gray-700">
               {dropzone.rating.toFixed(1)}
             </span>
-            <span className="ml-1">({reviews.length} reviews)</span>
+            <span className="ml-1">({reviewList.length} reviews)</span>
           </div>
         )}
       </div>
 
       {/* Key Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {dropzone.priceTandem && (
+        {tandemPrice && (
           <KeyStat
             icon={DollarSign}
             label="Tandem Price"
-            value={formatPrice(dropzone.priceTandem)}
+            value={tandemPrice}
           />
+        )}
+        {affPrice && (
+          <KeyStat icon={DollarSign} label="AFF Price" value={affPrice} />
         )}
         {altitudeFt && (
           <KeyStat
@@ -221,7 +206,7 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
             value={dropzone.aircraft.length}
           />
         )}
-        <KeyStat icon={Users} label="Reviews" value={reviews.length} />
+        <KeyStat icon={Users} label="Reviews" value={reviewList.length} />
       </div>
 
       {/* Main Content */}
@@ -233,7 +218,7 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
             </CardHeader>
             <CardContent>
               <p className="text-gray-700 leading-relaxed">
-                {dropzone.description}
+                {dropzone.description ?? 'No description available yet.'}
               </p>
             </CardContent>
           </Card>
@@ -249,13 +234,13 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Reviews ({reviews.length})</CardTitle>
+              <CardTitle>Reviews ({reviewList.length})</CardTitle>
             </CardHeader>
             <CardContent>
               {user && <ReviewForm dropzoneId={dropzone.id} />}
               <div className="mt-6 space-y-6">
-                {reviews.length > 0 ? (
-                  reviews.map(review => (
+                {reviewList.length > 0 ? (
+                  reviewList.map(review => (
                     <ReviewItem key={review.id} review={review} />
                   ))
                 ) : (

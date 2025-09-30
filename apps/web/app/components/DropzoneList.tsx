@@ -1,20 +1,11 @@
 import { Inbox } from 'lucide-react';
 
+import type { DropzonePreview } from '@skydrop/types';
+
 import { DropzoneCard } from './DropzoneCard';
 
-interface Dropzone {
-  id: string;
-  name: string;
-  description: string;
-  country: string;
-  region: string;
-  city: string | null;
-  hasAff: boolean;
-  isYearRound: boolean;
-}
-
 interface DropzoneListProps {
-  dropzones: Dropzone[];
+  dropzones: DropzonePreview[];
   savedDropzoneIds: string[];
 }
 

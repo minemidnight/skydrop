@@ -2,35 +2,57 @@
  * Shared utilities for unit tests
  */
 
+import type { Dropzone, DropzonePricing, DropzonePricingAmount } from '@skydrop/types';
 import { vi } from 'vitest';
 
 declare global {
   var window: Window & typeof globalThis;
 }
 
-export interface MockDropzone {
-  id: string;
-  name: string;
-  description: string;
-  country: string;
-  region: string;
-  city: string | null;
-  latitude: number;
-  longitude: number;
-  currency: string;
-  priceTandem: number | null;
-  priceAff: number | null;
-  hasAff: boolean;
-  isYearRound: boolean;
-  indoorTunnel: boolean;
-  email: string;
-  website: string;
-  phone: string;
-  createdAt: Date;
-  updatedAt: Date;
-  altitude?: number;
-  averageRating?: number;
-  reviewCount?: number;
+export type MockDropzone = Dropzone;
+
+function formatPricingAmount(
+  amount: number | null,
+  currency: string
+): DropzonePricingAmount | null {
+  if (amount === null || Number.isNaN(amount)) {
+    return null;
+  }
+
+  return {
+    amount,
+    currency,
+    formatted: new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount),
+  };
+}
+
+function buildPricing(
+  currency: string,
+  tandem: number | null,
+  aff: number | null,
+  overrides?: Partial<DropzonePricing>
+): DropzonePricing {
+  const tandemAmount = overrides?.tandem ?? formatPricingAmount(tandem, currency);
+  const affAmount = overrides?.aff ?? formatPricingAmount(aff, currency);
+  const amounts = [tandemAmount, affAmount].filter(
+    (value): value is DropzonePricingAmount => value !== null
+  );
+
+  const sorted = [...amounts].sort((a, b) => a.amount - b.amount);
+
+  return {
+    currency,
+    tandem: tandemAmount,
+    aff: affAmount,
+    minimum: overrides?.minimum ?? sorted[0] ?? null,
+    maximum:
+      overrides?.maximum ?? sorted[sorted.length - 1] ?? sorted[0] ?? null,
+  };
 }
 
 /**
@@ -64,28 +86,48 @@ export const resetMocks = () => {
  */
 export const createMockDropzone = (
   overrides: Partial<MockDropzone> = {}
-): MockDropzone => ({
-  id: 'test-dropzone-1',
-  name: 'Test Dropzone',
-  description: 'A great place for skydiving adventures.',
-  country: 'United States',
-  region: 'California',
-  city: 'Test City',
-  latitude: 37.7749,
-  longitude: -122.4194,
-  currency: 'USD',
-  priceTandem: 250,
-  priceAff: 400,
-  hasAff: true,
-  isYearRound: true,
-  indoorTunnel: false,
-  email: 'test@example.com',
-  website: 'https://example.com',
-  phone: '+1234567890',
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  ...overrides,
-});
+): MockDropzone => {
+  const currency = overrides.currency ?? 'USD';
+  const priceTandem =
+    overrides.priceTandem !== undefined ? overrides.priceTandem : 250;
+  const priceAff = overrides.priceAff ?? 400;
+  const createdAt = overrides.createdAt ?? new Date().toISOString();
+  const updatedAt = overrides.updatedAt ?? new Date().toISOString();
+
+  return {
+    id: 'test-dropzone-1',
+    name: 'Test Dropzone',
+    description: 'A great place for skydiving adventures.',
+    country: 'United States',
+    region: 'California',
+    city: 'Test City',
+    latitude: 37.7749,
+    longitude: -122.4194,
+    currency,
+    priceTandem,
+    priceAff,
+    pricing: buildPricing(currency, priceTandem, priceAff, overrides.pricing),
+    website: 'https://example.com',
+    phone: '+1234567890',
+    email: 'test@example.com',
+    altitudeMeters: 4000,
+    aircraft: [],
+    facilities: { gearRental: true, indoorTunnel: false },
+    isYearRound: true,
+    indoorTunnel: false,
+    hasAff: true,
+    rating: 4.5,
+    openingMonths: null,
+    logoUrl: null,
+    photos: null,
+    hasAccommodation: false,
+    hasRestaurant: false,
+    hasEquipmentRental: true,
+    createdAt,
+    updatedAt,
+    ...overrides,
+  };
+};
 
 /**
  * Create mock user data

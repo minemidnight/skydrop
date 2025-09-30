@@ -25,7 +25,9 @@
       "@skydrop/ui/*": ["../../packages/ui/src/*"],
       "@skydrop/utils": ["../../packages/utils/src/index.ts"],
       "@skydrop/shared": ["../../packages/shared/src/index.ts"],
-      "@skydrop/db": ["../../packages/db/src/index.ts"]
+      "@skydrop/db": ["../../packages/db/src/index.ts"],
+      "@skydrop/types": ["../../packages/types/src/index.ts"],
+      "@skydrop/types/*": ["../../packages/types/src/*"]
     },
     "types": ["vitest/globals"]
   },
