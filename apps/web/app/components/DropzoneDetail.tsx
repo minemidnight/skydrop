@@ -3,7 +3,6 @@ import type {
   DropzoneReview,
   DropzoneWithReviews,
 } from '@skydrop/types';
-import type { ElementType, ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, cn } from '@skydrop/ui';
 import { formatPrice } from '@skydrop/utils';
 import {
@@ -18,6 +17,7 @@ import {
   Star,
   Users,
 } from 'lucide-react';
+import type { ElementType, ReactNode } from 'react';
 
 import { MapLeafletDynamic } from './MapLeafletDynamic';
 import { ReviewForm } from './ReviewForm';

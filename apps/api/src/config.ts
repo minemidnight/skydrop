@@ -9,6 +9,10 @@ const rawConfig = {
   MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES:
     process.env.MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES,
   MAGIC_LINK_TOKEN_TTL_MINUTES: process.env.MAGIC_LINK_TOKEN_TTL_MINUTES,
+  SUBMISSION_RATE_LIMIT_MAX: process.env.SUBMISSION_RATE_LIMIT_MAX,
+  SUBMISSION_RATE_LIMIT_WINDOW_MINUTES:
+    process.env.SUBMISSION_RATE_LIMIT_WINDOW_MINUTES,
+  SUBMISSION_ADMIN_RECIPIENTS: process.env.SUBMISSION_ADMIN_RECIPIENTS,
 };
 
 const configSchema = z
@@ -17,11 +21,14 @@ const configSchema = z
       .enum(['development', 'test', 'production', 'staging'])
       .default('development'),
     APP_URL: z
-      .string()
-      .url('APP_URL must be a valid URL')
+      .url({ message: 'APP_URL must be a valid URL' })
       .default('https://app.local.skydrop.zone:47281'),
     RESEND_API_KEY: z.string().trim().min(1).optional(),
-    EMAIL_FROM: z.string().trim().email().optional(),
+    EMAIL_FROM: z
+      .string()
+      .trim()
+      .pipe(z.email())
+      .optional(),
     MAGIC_LINK_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
     MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES: z
       .coerce
@@ -35,11 +42,19 @@ const configSchema = z
       .int()
       .positive()
       .default(15),
+    SUBMISSION_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(3),
+    SUBMISSION_RATE_LIMIT_WINDOW_MINUTES: z
+      .coerce
+      .number()
+      .int()
+      .positive()
+      .default(60),
+    SUBMISSION_ADMIN_RECIPIENTS: z.string().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.RESEND_API_KEY && !value.EMAIL_FROM) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['EMAIL_FROM'],
         message: 'EMAIL_FROM is required when RESEND_API_KEY is provided.',
       });
@@ -63,6 +78,16 @@ export const serverConfig = {
       maxRequests: parsed.MAGIC_LINK_RATE_LIMIT_MAX,
       windowMs: parsed.MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES * 60 * 1000,
     },
+  },
+  submissions: {
+    rateLimit: {
+      maxRequests: parsed.SUBMISSION_RATE_LIMIT_MAX,
+      windowMs: parsed.SUBMISSION_RATE_LIMIT_WINDOW_MINUTES * 60 * 1000,
+    },
+    adminRecipients: (parsed.SUBMISSION_ADMIN_RECIPIENTS ?? '')
+      .split(',')
+      .map(recipient => recipient.trim())
+      .filter(recipient => recipient.length > 0),
   },
 } as const;
 

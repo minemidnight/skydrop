@@ -1,8 +1,45 @@
 import { execSync } from 'child_process';
-import { rmSync } from 'fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
 import { join } from 'path';
 
 // This function is executed once before all test suites.
+const prepareSqliteSchema = (projectRoot: string): string => {
+  const prismaDir = join(projectRoot, 'packages/db/prisma');
+  const tempSchemaDir = join(projectRoot, 'packages/db/prisma-test-tmp');
+
+  rmSync(tempSchemaDir, { recursive: true, force: true });
+  mkdirSync(tempSchemaDir, { recursive: true });
+
+  for (const entry of readdirSync(prismaDir)) {
+    if (!entry.endsWith('.prisma')) {
+      continue;
+    }
+
+    const sourcePath = join(prismaDir, entry);
+    const targetPath = join(tempSchemaDir, entry);
+
+    if (entry === 'schema.prisma') {
+      const content = readFileSync(sourcePath, 'utf8');
+      const updated = content.replace(
+        /provider\s*=\s*"postgresql"/,
+        'provider = "sqlite"'
+      );
+      writeFileSync(targetPath, updated, 'utf8');
+    } else {
+      copyFileSync(sourcePath, targetPath);
+    }
+  }
+
+  return tempSchemaDir;
+};
+
 export default async function setup() {
   console.warn('\nSetting up ephemeral test database...');
 
@@ -42,6 +79,7 @@ export default async function setup() {
   rmSync(join(testDir, 'test.db-journal'), { force: true });
 
   console.warn(`Ephemeral database will be created at: ${dbUrl}`);
+  const sqliteSchemaDir = prepareSqliteSchema(projectRoot);
 
   try {
     // For test environment, we should use the test schema (which is already SQLite)
@@ -52,7 +90,7 @@ export default async function setup() {
     // and applies it to the test database specified by the overridden DATABASE_URL.
     console.warn('Pushing test schema to the test database...');
     execSync(
-      `cd packages/db && NODE_ENV=test DATABASE_URL="${dbUrl}" pnpm exec prisma db push --accept-data-loss`,
+      `cd packages/db && NODE_ENV=test DATABASE_URL="${dbUrl}" pnpm exec prisma db push --schema "${sqliteSchemaDir}" --accept-data-loss`,
       {
         cwd: projectRoot,
         stdio: 'inherit',
@@ -65,4 +103,6 @@ export default async function setup() {
     console.error((error as Error).message);
     process.exit(1);
   }
+
+  rmSync(sqliteSchemaDir, { recursive: true, force: true });
 }

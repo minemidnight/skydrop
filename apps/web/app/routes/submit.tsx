@@ -36,6 +36,11 @@ const submissionSchema = z.object({
   description: z.string().optional(),
   website: z.url('Must be a valid URL.').optional().or(z.literal('')),
   submitterEmail: z.email('A valid email is required.'),
+  submitterName: z.string().min(2, 'Name must be at least 2 characters.').optional(),
+  message: z
+    .string()
+    .max(2000, 'Message must be 2000 characters or fewer.')
+    .optional(),
 });
 
 interface ActionData {
@@ -64,10 +69,33 @@ export async function action({
 
   try {
     const apiUrl = env.VITE_API_URL;
+    const data = validationResult.data;
+    const toOptional = (value?: string) => {
+      if (!value) return undefined;
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : undefined;
+    };
+
+    const payload = {
+      name: data.name.trim(),
+      country: data.country.trim(),
+      city: toOptional(data.city),
+      description: toOptional(data.description),
+      website: toOptional(data.website),
+    };
+
+    const requestBody = {
+      payload,
+      submitter: {
+        email: data.submitterEmail.toLowerCase(),
+        name: toOptional(data.submitterName),
+        message: toOptional(data.message),
+      },
+    };
     const response = await fetch(`${apiUrl}/api/submissions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(validationResult.data),
+      body: JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
@@ -202,17 +230,37 @@ export default function Submit() {
               <h3 className="text-lg font-medium text-gray-900 mb-4">
                 Your Information
               </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="submitterName">Your Name</Label>
+                  <Input id="submitterName" name="submitterName" type="text" />
+                  {actionData?.fieldErrors?.submitterName && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {actionData.fieldErrors.submitterName._errors[0]}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <Label htmlFor="submitterEmail">Your Email *</Label>
+                  <Input
+                    id="submitterEmail"
+                    name="submitterEmail"
+                    type="email"
+                    required
+                  />
+                  {actionData?.fieldErrors?.submitterEmail && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {actionData.fieldErrors.submitterEmail._errors[0]}
+                    </p>
+                  )}
+                </div>
+              </div>
               <div>
-                <Label htmlFor="submitterEmail">Your Email *</Label>
-                <Input
-                  id="submitterEmail"
-                  name="submitterEmail"
-                  type="email"
-                  required
-                />
-                {actionData?.fieldErrors?.submitterEmail && (
+                <Label htmlFor="message">Additional Notes</Label>
+                <Textarea id="message" name="message" rows={3} />
+                {actionData?.fieldErrors?.message && (
                   <p className="text-red-500 text-sm mt-1">
-                    {actionData.fieldErrors.submitterEmail._errors[0]}
+                    {actionData.fieldErrors.message._errors[0]}
                   </p>
                 )}
               </div>

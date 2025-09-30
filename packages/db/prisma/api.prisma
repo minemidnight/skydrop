@@ -1,29 +1,29 @@
 model ApiKey {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   name      String
-  keyHash   String    @unique
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  keyHash   String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([isActive])
 }
 
 model PartnerApiKey {
-  id           String   @id @default(cuid())
-  partnerId    String
-  name         String
-  keyPrefix    String?
-  keyHash      String   @unique
-  isActive     Boolean  @default(true)
-  permissions  Json?
-  rateLimit    Int      @default(1000) // requests per hour
-  totalRequests Int     @default(0)
-  lastUsedAt   DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String    @id @default(cuid())
+  partnerId     String
+  name          String
+  keyPrefix     String?
+  keyHash       String    @unique
+  isActive      Boolean   @default(true)
+  permissions   Json?
+  rateLimit     Int       @default(1000) // requests per hour
+  totalRequests Int       @default(0)
+  lastUsedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  usageLogs ApiKeyUsageLog[]
+  usageLogs  ApiKeyUsageLog[]
   rateLimits ApiKeyRateLimit[]
 
   @@index([partnerId])
@@ -31,18 +31,18 @@ model PartnerApiKey {
 }
 
 model ApiKeyUsageLog {
-  id         String   @id @default(cuid())
-  apiKeyId   String
-  endpoint   String
-  method     String
-  statusCode Int
+  id           String   @id @default(cuid())
+  apiKeyId     String
+  endpoint     String
+  method       String
+  statusCode   Int
   responseCode Int?
-  userAgent  String?
-  ipAddress  String?
-  requestSize Int?
+  userAgent    String?
+  ipAddress    String?
+  requestSize  Int?
   responseSize Int?
   responseTime Int // in milliseconds
-  createdAt  DateTime @default(now())
+  createdAt    DateTime @default(now())
 
   apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
 
@@ -52,12 +52,12 @@ model ApiKeyUsageLog {
 }
 
 model ApiKeyRateLimit {
-  id              String   @id @default(cuid())
-  apiKeyId        String
-  windowStart     DateTime
-  requestCount    Int      @default(0)
-  windowDuration  Int      @default(3600) // 1 hour in seconds
-  createdAt       DateTime @default(now())
+  id             String   @id @default(cuid())
+  apiKeyId       String
+  windowStart    DateTime
+  requestCount   Int      @default(0)
+  windowDuration Int      @default(3600) // 1 hour in seconds
+  createdAt      DateTime @default(now())
 
   apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
 

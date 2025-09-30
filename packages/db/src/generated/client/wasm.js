@@ -114,12 +114,386 @@ Prisma.NullTypes = {
  */
 
 exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
+  ReadUncommitted: 'ReadUncommitted',
+  ReadCommitted: 'ReadCommitted',
+  RepeatableRead: 'RepeatableRead',
   Serializable: 'Serializable'
 });
 
+exports.Prisma.ApiKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  keyHash: 'keyHash',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerApiKeyScalarFieldEnum = {
+  id: 'id',
+  partnerId: 'partnerId',
+  name: 'name',
+  keyPrefix: 'keyPrefix',
+  keyHash: 'keyHash',
+  isActive: 'isActive',
+  permissions: 'permissions',
+  rateLimit: 'rateLimit',
+  totalRequests: 'totalRequests',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ApiKeyUsageLogScalarFieldEnum = {
+  id: 'id',
+  apiKeyId: 'apiKeyId',
+  endpoint: 'endpoint',
+  method: 'method',
+  statusCode: 'statusCode',
+  responseCode: 'responseCode',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  requestSize: 'requestSize',
+  responseSize: 'responseSize',
+  responseTime: 'responseTime',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ApiKeyRateLimitScalarFieldEnum = {
+  id: 'id',
+  apiKeyId: 'apiKeyId',
+  windowStart: 'windowStart',
+  requestCount: 'requestCount',
+  windowDuration: 'windowDuration',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  action: 'action',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  details: 'details',
+  metadata: 'metadata',
+  success: 'success',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DropzoneScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  country: 'country',
+  region: 'region',
+  city: 'city',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  currency: 'currency',
+  priceTandem: 'priceTandem',
+  priceAff: 'priceAff',
+  website: 'website',
+  phone: 'phone',
+  email: 'email',
+  description: 'description',
+  altitudeMeters: 'altitudeMeters',
+  aircraft: 'aircraft',
+  facilities: 'facilities',
+  isYearRound: 'isYearRound',
+  indoorTunnel: 'indoorTunnel',
+  hasAff: 'hasAff',
+  rating: 'rating',
+  openingMonths: 'openingMonths',
+  logoUrl: 'logoUrl',
+  photos: 'photos',
+  hasAccommodation: 'hasAccommodation',
+  hasRestaurant: 'hasRestaurant',
+  hasEquipmentRental: 'hasEquipmentRental',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CurrencyRateScalarFieldEnum = {
+  id: 'id',
+  fromCode: 'fromCode',
+  toCode: 'toCode',
+  rate: 'rate',
+  timestamp: 'timestamp',
+  fetchedAt: 'fetchedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.WeatherDataScalarFieldEnum = {
+  id: 'id',
+  dropzoneId: 'dropzoneId',
+  month: 'month',
+  avgTempCelsius: 'avgTempCelsius',
+  avgWindSpeedKmh: 'avgWindSpeedKmh',
+  rainyDaysPct: 'rainyDaysPct',
+  jumpableDaysPct: 'jumpableDaysPct',
+  cloudCoverPct: 'cloudCoverPct',
+  data: 'data',
+  lastUpdated: 'lastUpdated',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.KeyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  expiresAt: 'expiresAt'
+};
+
+exports.Prisma.DropzoneListingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  dropzoneId: 'dropzoneId',
+  plan: 'plan',
+  status: 'status',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ListingAnalyticsScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  date: 'date',
+  views: 'views',
+  clicks: 'clicks',
+  inquiries: 'inquiries',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EmailSubscriberScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.MagicLinkTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt'
+};
+
+exports.Prisma.ReviewScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  dropzoneId: 'dropzoneId',
+  rating: 'rating',
+  title: 'title',
+  content: 'content',
+  isAnonymous: 'isAnonymous',
+  isApproved: 'isApproved',
+  helpfulCount: 'helpfulCount',
+  reportCount: 'reportCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SavedDropzoneScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  userId: 'userId',
+  dropzoneId: 'dropzoneId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SessionScalarFieldEnum = {
+  id: 'id',
+  expiresAt: 'expiresAt',
+  userId: 'userId'
+};
+
+exports.Prisma.DropzoneSubmissionScalarFieldEnum = {
+  id: 'id',
+  dropzoneId: 'dropzoneId',
+  payload: 'payload',
+  submitterName: 'submitterName',
+  submitterEmail: 'submitterEmail',
+  message: 'message',
+  submitterUserId: 'submitterUserId',
+  submitterIp: 'submitterIp',
+  metadata: 'metadata',
+  status: 'status',
+  decisionNote: 'decisionNote',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DropzoneSubmissionEventScalarFieldEnum = {
+  id: 'id',
+  submissionId: 'submissionId',
+  previousStatus: 'previousStatus',
+  nextStatus: 'nextStatus',
+  actorId: 'actorId',
+  actorEmail: 'actorEmail',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  plan: 'plan',
+  status: 'status',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PaymentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  subscriptionId: 'subscriptionId',
+  amount: 'amount',
+  currency: 'currency',
+  status: 'status',
+  stripeId: 'stripeId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.UserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  name: 'name',
+  role: 'role',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.SortOrder = {
+  asc: 'asc',
+  desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+exports.AuditAction = exports.$Enums.AuditAction = {
+  USER_CREATED: 'USER_CREATED',
+  USER_UPDATED: 'USER_UPDATED',
+  USER_DELETED: 'USER_DELETED',
+  USER_ROLE_CHANGED: 'USER_ROLE_CHANGED',
+  USER_ACTIVATED: 'USER_ACTIVATED',
+  USER_DEACTIVATED: 'USER_DEACTIVATED',
+  REVIEW_APPROVED: 'REVIEW_APPROVED',
+  REVIEW_REJECTED: 'REVIEW_REJECTED',
+  SUBMISSION_CREATED: 'SUBMISSION_CREATED',
+  SUBMISSION_APPROVED: 'SUBMISSION_APPROVED',
+  SUBMISSION_REJECTED: 'SUBMISSION_REJECTED',
+  SUBMISSION_STATUS_CHANGED: 'SUBMISSION_STATUS_CHANGED',
+  API_KEY_CREATED: 'API_KEY_CREATED',
+  API_KEY_UPDATED: 'API_KEY_UPDATED',
+  API_KEY_DELETED: 'API_KEY_DELETED',
+  SYSTEM_SETTINGS_CHANGED: 'SYSTEM_SETTINGS_CHANGED',
+  DROPZONE_CREATED: 'DROPZONE_CREATED',
+  DROPZONE_UPDATED: 'DROPZONE_UPDATED',
+  DROPZONE_DELETED: 'DROPZONE_DELETED',
+  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FAILED: 'LOGIN_FAILED',
+  LOGOUT: 'LOGOUT'
+};
+
+exports.DropzoneListingPlan = exports.$Enums.DropzoneListingPlan = {
+  FREE: 'FREE',
+  BASIC: 'BASIC',
+  PREMIUM: 'PREMIUM',
+  ENTERPRISE: 'ENTERPRISE'
+};
+
+exports.ListingStatus = exports.$Enums.ListingStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  EXPIRED: 'EXPIRED'
+};
+
+exports.SubmissionStatus = exports.$Enums.SubmissionStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+};
+
+exports.SubscriptionPlan = exports.$Enums.SubscriptionPlan = {
+  FREE: 'FREE',
+  BASIC: 'BASIC',
+  PRO: 'PRO',
+  ENTERPRISE: 'ENTERPRISE'
+};
+
+exports.SubscriptionStatus = exports.$Enums.SubscriptionStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  CANCELLED: 'CANCELLED',
+  PAST_DUE: 'PAST_DUE'
+};
+
+exports.PaymentStatus = exports.$Enums.PaymentStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED'
+};
+
+exports.UserRole = exports.$Enums.UserRole = {
+  USER: 'USER',
+  MODERATOR: 'MODERATOR',
+  ADMIN: 'ADMIN',
+  SUPER_ADMIN: 'SUPER_ADMIN'
+};
 
 exports.Prisma.ModelName = {
-
+  ApiKey: 'ApiKey',
+  PartnerApiKey: 'PartnerApiKey',
+  ApiKeyUsageLog: 'ApiKeyUsageLog',
+  ApiKeyRateLimit: 'ApiKeyRateLimit',
+  AuditLog: 'AuditLog',
+  Dropzone: 'Dropzone',
+  CurrencyRate: 'CurrencyRate',
+  WeatherData: 'WeatherData',
+  Key: 'Key',
+  DropzoneListing: 'DropzoneListing',
+  ListingAnalytics: 'ListingAnalytics',
+  EmailSubscriber: 'EmailSubscriber',
+  MagicLinkToken: 'MagicLinkToken',
+  Review: 'Review',
+  SavedDropzone: 'SavedDropzone',
+  Session: 'Session',
+  DropzoneSubmission: 'DropzoneSubmission',
+  DropzoneSubmissionEvent: 'DropzoneSubmissionEvent',
+  Subscription: 'Subscription',
+  Payment: 'Payment',
+  User: 'User'
 };
 
 /**

@@ -1,3 +1,451 @@
+model ApiKey {
+  id        String   @id @default(cuid())
+  name      String
+  keyHash   String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model PartnerApiKey {
+  id            String    @id @default(cuid())
+  partnerId     String
+  name          String
+  keyPrefix     String?
+  keyHash       String    @unique
+  isActive      Boolean   @default(true)
+  permissions   Json?
+  rateLimit     Int       @default(1000) // requests per hour
+  totalRequests Int       @default(0)
+  lastUsedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  usageLogs  ApiKeyUsageLog[]
+  rateLimits ApiKeyRateLimit[]
+
+  @@index([partnerId])
+  @@index([isActive])
+}
+
+model ApiKeyUsageLog {
+  id           String   @id @default(cuid())
+  apiKeyId     String
+  endpoint     String
+  method       String
+  statusCode   Int
+  responseCode Int?
+  userAgent    String?
+  ipAddress    String?
+  requestSize  Int?
+  responseSize Int?
+  responseTime Int // in milliseconds
+  createdAt    DateTime @default(now())
+
+  apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@index([apiKeyId])
+  @@index([createdAt])
+  @@index([endpoint])
+}
+
+model ApiKeyRateLimit {
+  id             String   @id @default(cuid())
+  apiKeyId       String
+  windowStart    DateTime
+  requestCount   Int      @default(0)
+  windowDuration Int      @default(3600) // 1 hour in seconds
+  createdAt      DateTime @default(now())
+
+  apiKey PartnerApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@unique([apiKeyId, windowStart])
+  @@index([apiKeyId])
+  @@index([windowStart])
+}
+
+model AuditLog {
+  id           String      @id @default(cuid())
+  userId       String?
+  action       AuditAction
+  resourceType String
+  resourceId   String?
+  details      Json?
+  metadata     Json?
+  success      Boolean     @default(true)
+  errorMessage String?
+  createdAt    DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([resourceType])
+  @@index([createdAt])
+}
+
+// Core enums for the schema
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuditAction {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  USER_ROLE_CHANGED
+  USER_ACTIVATED
+  USER_DEACTIVATED
+  REVIEW_APPROVED
+  REVIEW_REJECTED
+  SUBMISSION_CREATED
+  SUBMISSION_APPROVED
+  SUBMISSION_REJECTED
+  SUBMISSION_STATUS_CHANGED
+  API_KEY_CREATED
+  API_KEY_UPDATED
+  API_KEY_DELETED
+  SYSTEM_SETTINGS_CHANGED
+  DROPZONE_CREATED
+  DROPZONE_UPDATED
+  DROPZONE_DELETED
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+}
+
+// Subscription and billing enums
+enum SubscriptionStatus {
+  ACTIVE
+  INACTIVE
+  CANCELLED
+  PAST_DUE
+}
+
+enum SubscriptionPlan {
+  FREE
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum DropzoneListingPlan {
+  FREE
+  BASIC
+  PREMIUM
+  ENTERPRISE
+}
+
+enum ListingStatus {
+  ACTIVE
+  INACTIVE
+  EXPIRED
+}
+
+model Dropzone {
+  id                 String   @id @default(cuid())
+  name               String
+  country            String
+  region             String?
+  city               String?
+  latitude           Float
+  longitude          Float
+  currency           String   @default("USD")
+  priceTandem        Int?
+  priceAff           Int?
+  website            String?
+  phone              String?
+  email              String?
+  description        String?
+  altitudeMeters     Int?
+  aircraft           Json?
+  facilities         Json?
+  isYearRound        Boolean  @default(true)
+  indoorTunnel       Boolean  @default(false)
+  hasAff             Boolean  @default(true)
+  rating             Float?
+  openingMonths      Json?
+  logoUrl            String?
+  photos             Json?
+  hasAccommodation   Boolean  @default(false)
+  hasRestaurant      Boolean  @default(false)
+  hasEquipmentRental Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  savedBy     SavedDropzone[]
+  reviews     Review[]
+  weather     WeatherData[]
+  submissions DropzoneSubmission[]
+  listing     DropzoneListing?
+
+  @@index([country])
+  @@index([latitude, longitude])
+  @@index([rating])
+}
+
+model CurrencyRate {
+  id        String    @id @default(cuid())
+  fromCode  String
+  toCode    String
+  rate      Float
+  timestamp DateTime
+  fetchedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([fromCode, toCode, timestamp])
+  @@index([fromCode, toCode])
+  @@index([timestamp])
+}
+
+model WeatherData {
+  id              String   @id @default(cuid())
+  dropzoneId      String
+  month           Int
+  avgTempCelsius  Float
+  avgWindSpeedKmh Float
+  rainyDaysPct    Float
+  jumpableDaysPct Float
+  cloudCoverPct   Float?
+  data            Json
+  lastUpdated     DateTime
+  createdAt       DateTime @default(now())
+
+  dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([dropzoneId, month])
+  @@index([dropzoneId])
+  @@index([month])
+}
+
+model Key {
+  id        String  @id
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt BigInt?
+
+  @@index([userId])
+}
+
+model DropzoneListing {
+  id         String              @id @default(cuid())
+  userId     String
+  dropzoneId String              @unique
+  plan       DropzoneListingPlan
+  status     ListingStatus       @default(ACTIVE)
+  startDate  DateTime
+  endDate    DateTime?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dropzone  Dropzone           @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+  analytics ListingAnalytics[]
+
+  @@index([status])
+  @@index([endDate])
+}
+
+model ListingAnalytics {
+  id        String   @id @default(cuid())
+  listingId String
+  date      DateTime
+  views     Int      @default(0)
+  clicks    Int      @default(0)
+  inquiries Int      @default(0)
+  createdAt DateTime @default(now())
+
+  listing DropzoneListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, date])
+  @@index([listingId])
+  @@index([date])
+}
+
+model EmailSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([isActive])
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, createdAt])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  userId       String?
+  dropzoneId   String
+  rating       Int
+  title        String?
+  content      String?
+  isAnonymous  Boolean  @default(false)
+  isApproved   Boolean  @default(false)
+  helpfulCount Int      @default(0)
+  reportCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dropzoneId])
+  @@index([dropzoneId])
+  @@index([isApproved])
+  @@index([rating])
+}
+
+model SavedDropzone {
+  id         String   @id @default(cuid())
+  sessionId  String?
+  userId     String?
+  dropzoneId String
+  createdAt  DateTime @default(now())
+
+  session  Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dropzone Dropzone @relation(fields: [dropzoneId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, dropzoneId])
+  @@unique([userId, dropzoneId])
+}
+
+// Main schema file for the SkyDrop project.
+// This file contains the datasource and generator for Prisma.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  // Generate the client into a predictable location within our package
+  output        = "../src/generated/client"
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  savedDropzones SavedDropzone[]
+
+  @@index([userId])
+}
+
+model DropzoneSubmission {
+  id              String           @id @default(cuid())
+  dropzoneId      String?
+  payload         Json
+  submitterName   String?
+  submitterEmail  String?
+  message         String?
+  submitterUserId String?
+  submitterIp     String?
+  metadata        Json?
+  status          SubmissionStatus @default(PENDING)
+  decisionNote    String?
+  decidedAt       DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  dropzone      Dropzone?                 @relation(fields: [dropzoneId], references: [id], onDelete: SetNull)
+  submitterUser User?                     @relation(fields: [submitterUserId], references: [id], onDelete: SetNull)
+  events        DropzoneSubmissionEvent[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([submitterEmail])
+  @@index([submitterIp])
+}
+
+model DropzoneSubmissionEvent {
+  id             String            @id @default(cuid())
+  submissionId   String
+  previousStatus SubmissionStatus?
+  nextStatus     SubmissionStatus
+  actorId        String?
+  actorEmail     String?
+  metadata       Json?
+  createdAt      DateTime          @default(now())
+
+  submission DropzoneSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  actor      User?              @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([submissionId])
+  @@index([nextStatus])
+  @@index([createdAt])
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  userId    String             @unique
+  plan      SubscriptionPlan
+  status    SubscriptionStatus @default(ACTIVE)
+  startDate DateTime
+  endDate   DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@index([status])
+  @@index([endDate])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  userId         String
+  subscriptionId String?
+  amount         Int // in cents
+  currency       String        @default("USD")
+  status         PaymentStatus @default(PENDING)
+  stripeId       String?       @unique
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@index([stripeId])
+}
+
 // Test schema file for the SkyDrop project.
 // This file defines the datasource and generator for testing with SQLite.
 
@@ -11,4 +459,29 @@ generator test_client {
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
   // Generate the client into a predictable location within our package
   output        = "../src/generated/client"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  role      UserRole @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations required for Lucia Auth
+  sessions        Session[]
+  keys            Key[]
+  magicLinkTokens MagicLinkToken[]
+
+  // Other application-specific relations
+  reviews             Review[]
+  auditLogs           AuditLog[]
+  savedDropzones      SavedDropzone[]
+  subscription        Subscription?
+  listings            DropzoneListing[]
+  payments            Payment[]
+  dropzoneSubmissions DropzoneSubmission[]
+  submissionEvents    DropzoneSubmissionEvent[]
 }

@@ -1,22 +1,24 @@
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
+  id        String   @id @default(cuid())
+  email     String   @unique
   name      String?
-  role      UserRole  @default(USER)
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  role      UserRole @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Relations required for Lucia Auth
-  sessions      Session[]
-  keys          Key[]
+  sessions        Session[]
+  keys            Key[]
   magicLinkTokens MagicLinkToken[]
 
   // Other application-specific relations
-  reviews       Review[]
-  auditLogs     AuditLog[]
-  savedDropzones SavedDropzone[]
-  subscription  Subscription?
-  listings      DropzoneListing[]
-  payments      Payment[]
+  reviews             Review[]
+  auditLogs           AuditLog[]
+  savedDropzones      SavedDropzone[]
+  subscription        Subscription?
+  listings            DropzoneListing[]
+  payments            Payment[]
+  dropzoneSubmissions DropzoneSubmission[]
+  submissionEvents    DropzoneSubmissionEvent[]
 }
