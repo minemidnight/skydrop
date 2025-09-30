@@ -1,10 +1,17 @@
 import { randomBytes, createHash } from 'crypto';
 
 import { prisma } from '@skydrop/db';
+import type { Prisma, Session, User } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import * as argon2 from 'argon2';
 
 // Production-ready authentication utilities
+export type AuthenticatedSession = Prisma.SessionGetPayload<{
+  include: { user: true };
+}>;
+
+export type AuthenticatedUser = AuthenticatedSession['user'];
+
 export class AuthManager {
   /**
    * Hash a password using Argon2
@@ -46,7 +53,10 @@ export class AuthManager {
   /**
    * Create a new session for a user
    */
-  async createSession(userId: string, expiresInDays: number = 30) {
+  async createSession(
+    userId: string,
+    expiresInDays: number = 30
+  ): Promise<Session> {
     const sessionId = this.generateToken(32);
     const expiresAt = new Date(
       Date.now() + expiresInDays * 24 * 60 * 60 * 1000
@@ -66,7 +76,12 @@ export class AuthManager {
   /**
    * Validate a session and return user data
    */
-  async validateSession(sessionId: string) {
+  async validateSession(
+    sessionId: string
+  ): Promise<{
+    session: AuthenticatedSession | null;
+    user: AuthenticatedUser | null;
+  }> {
     const session = await prisma.session.findUnique({
       where: { id: sessionId },
       include: { user: true },
@@ -109,10 +124,8 @@ export const SESSION_COOKIE_NAME = 'session';
 // Re-export for convenience within the API
 export { generateId };
 
-// Re-export user type for convenience
-// Use any types for now to get build working
-export type User = any;
-export type Session = any;
+// Re-export user and session types for convenience
+export type { User, Session };
 
 // Legacy alias for backward compatibility
 export const oslo = auth;

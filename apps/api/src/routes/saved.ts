@@ -1,9 +1,9 @@
 import { prisma } from '@skydrop/db';
-import { Context } from 'hono';
+import type { Context } from 'hono';
 import { z } from 'zod';
 
 import { BaseRoute, createWithLogging, deleteWithLogging } from '../lib';
-import { authMiddleware } from '../middleware/auth';
+import { authMiddleware, type AppContext } from '../middleware/auth';
 
 // Shared saved validation schemas
 const toggleSavedSchema = z.object({
@@ -19,7 +19,7 @@ class SavedRoutes extends BaseRoute {
     this.addRoute('post', '/toggle', this.toggleSavedDropzone.bind(this));
   }
 
-  private async getSavedDropzones(c: Context) {
+  private async getSavedDropzones(c: Context<AppContext>) {
     // Get authenticated user
     const user = c.get('user');
     if (!user) {
@@ -37,7 +37,7 @@ class SavedRoutes extends BaseRoute {
 
       return this.sendSuccess(
         c,
-        savedDropzones.map((s: { dropzone: any }) => s.dropzone)
+        savedDropzones.map(savedDropzone => savedDropzone.dropzone)
       );
     } catch (error) {
       console.error('Failed to get saved dropzones:', {
@@ -48,7 +48,7 @@ class SavedRoutes extends BaseRoute {
     }
   }
 
-  private async toggleSavedDropzone(c: Context) {
+  private async toggleSavedDropzone(c: Context<AppContext>) {
     // Get authenticated user
     const user = c.get('user');
     if (!user) {
@@ -58,13 +58,12 @@ class SavedRoutes extends BaseRoute {
     // Validate request body
     const bodyValidation = await this.validateBody(c, toggleSavedSchema);
     if (!bodyValidation.success) {
-      return (bodyValidation as { success: false; response: Response })
-        .response;
+      return bodyValidation.response;
     }
 
-    const { dropzoneId } = (
-      bodyValidation as { success: true; data: { dropzoneId: string } }
-    ).data;
+    const {
+      data: { dropzoneId },
+    } = bodyValidation;
 
     try {
       const existing = await prisma.savedDropzone.findUnique({

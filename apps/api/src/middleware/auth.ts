@@ -1,16 +1,18 @@
-// Use any types for now to get build working
-type User = any;
-type Session = any;
-import { UserRole, hasPermission, Permission } from '@skydrop/shared';
+import { hasPermission, Permission } from '@skydrop/shared';
 import { getCookie, deleteCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 
-import { auth, SESSION_COOKIE_NAME } from '../lib/auth';
+import {
+  auth,
+  SESSION_COOKIE_NAME,
+  type AuthenticatedSession,
+  type AuthenticatedUser,
+} from '../lib/auth';
 
 export type AppContext = {
   Variables: {
-    user: User | null;
-    session: Session | null;
+    user: AuthenticatedUser | null;
+    session: AuthenticatedSession | null;
   };
 };
 
@@ -38,10 +40,7 @@ export const permissionMiddleware = (requiredPermission: Permission) => {
   return createMiddleware<AppContext>(async (c, next) => {
     const user = c.get('user');
 
-    if (
-      !user?.role ||
-      !hasPermission(user.role as UserRole, requiredPermission)
-    ) {
+    if (!user?.role || !hasPermission(user.role, requiredPermission)) {
       return c.json({ error: 'Forbidden: Insufficient permissions' }, 403);
     }
 
