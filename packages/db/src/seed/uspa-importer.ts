@@ -136,7 +136,7 @@ export function resolveProcessedDatasetPath(options: {
   const snapshot = options.snapshot ?? env[SNAPSHOT_ENV] ?? DEFAULT_SNAPSHOT;
   const processedFilename = options.processedFilename ?? PROCESSED_FILENAME;
 
-  const rootDir = options.rootDir ?? path.resolve(__dirname, '..', '..', '..');
+  const rootDir = options.rootDir ?? path.resolve(__dirname, '..', '..', '..', '..');
 
   return path.resolve(
     rootDir,
