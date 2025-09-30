@@ -3,7 +3,10 @@ model MagicLinkToken {
   tokenHash String   @unique
   userId    String
   expiresAt DateTime
+  createdAt DateTime @default(now())
+  usedAt    DateTime?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([userId, createdAt])
 }

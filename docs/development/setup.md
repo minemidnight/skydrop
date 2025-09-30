@@ -62,3 +62,21 @@ Once the setup is complete, your local environment will be accessible at:
 - **Main App**: `https://app.local.skydrop.zone:47281`
 - **API**: `https://api.local.skydrop.zone:47281`
 - **Traefik Dashboard**: `https://traefik.local.skydrop.zone:47281`
+
+## Magic Link Email Configuration
+
+Passwordless sign-in relies on Resend for email delivery. To test the complete
+flow locally, provide the following environment variables to the API service:
+
+- `APP_URL` – The public URL of the SkyDrop web application. Defaults to
+  `https://app.local.skydrop.zone:47281`.
+- `RESEND_API_KEY` – Your Resend API key. Required for sending emails.
+- `EMAIL_FROM` – The verified sender address configured in Resend.
+- `MAGIC_LINK_RATE_LIMIT_MAX` *(optional)* – Maximum requests allowed per
+  window. Defaults to `5`.
+- `MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES` *(optional)* – Rate limit window size
+  in minutes. Defaults to `15`.
+
+When the API runs without a Resend configuration, magic link URLs are logged to
+the console in non-production environments so development can continue without
+triggering real emails.

@@ -1,0 +1,69 @@
+import { z } from 'zod';
+
+const rawConfig = {
+  NODE_ENV: process.env.NODE_ENV,
+  APP_URL: process.env.APP_URL,
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
+  EMAIL_FROM: process.env.EMAIL_FROM,
+  MAGIC_LINK_RATE_LIMIT_MAX: process.env.MAGIC_LINK_RATE_LIMIT_MAX,
+  MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES:
+    process.env.MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES,
+  MAGIC_LINK_TOKEN_TTL_MINUTES: process.env.MAGIC_LINK_TOKEN_TTL_MINUTES,
+};
+
+const configSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'test', 'production', 'staging'])
+      .default('development'),
+    APP_URL: z
+      .string()
+      .url('APP_URL must be a valid URL')
+      .default('https://app.local.skydrop.zone:47281'),
+    RESEND_API_KEY: z.string().trim().min(1).optional(),
+    EMAIL_FROM: z.string().trim().email().optional(),
+    MAGIC_LINK_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
+    MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES: z
+      .coerce
+      .number()
+      .int()
+      .positive()
+      .default(15),
+    MAGIC_LINK_TOKEN_TTL_MINUTES: z
+      .coerce
+      .number()
+      .int()
+      .positive()
+      .default(15),
+  })
+  .superRefine((value, ctx) => {
+    if (value.RESEND_API_KEY && !value.EMAIL_FROM) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['EMAIL_FROM'],
+        message: 'EMAIL_FROM is required when RESEND_API_KEY is provided.',
+      });
+    }
+  });
+
+const parsed = configSchema.parse(rawConfig);
+
+const normalizedAppUrl = parsed.APP_URL.replace(/\/+$/, '');
+
+export const serverConfig = {
+  env: parsed.NODE_ENV,
+  appUrl: normalizedAppUrl,
+  email: {
+    resendApiKey: parsed.RESEND_API_KEY ?? null,
+    from: parsed.EMAIL_FROM ?? null,
+  },
+  magicLink: {
+    tokenExpirationMinutes: parsed.MAGIC_LINK_TOKEN_TTL_MINUTES,
+    rateLimit: {
+      maxRequests: parsed.MAGIC_LINK_RATE_LIMIT_MAX,
+      windowMs: parsed.MAGIC_LINK_RATE_LIMIT_WINDOW_MINUTES * 60 * 1000,
+    },
+  },
+} as const;
+
+export type ServerConfig = typeof serverConfig;
