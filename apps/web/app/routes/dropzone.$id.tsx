@@ -1,4 +1,7 @@
-import { Dropzone } from '@skydrop/db';
+import {
+  dropzoneWithReviewsSchema,
+  type DropzoneWithReviews,
+} from '@skydrop/types';
 import {
   useLoaderData,
   type LoaderFunctionArgs,
@@ -17,21 +20,18 @@ export async function loader({ params }: LoaderFunctionArgs) {
     const response = await fetch(`${env.VITE_API_URL}/api/dropzones/${id}`);
     if (!response.ok) throw response;
     const data = await response.json();
-    return data.data;
+    return dropzoneWithReviewsSchema.parse(data.data);
   };
 
   return await loadDropzone();
 }
 
 export default function DropzonePage() {
-  const data = useLoaderData() as Dropzone;
+  const data = useLoaderData<DropzoneWithReviews>();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <DropzoneDetail
-        dropzone={data as any}
-        reviews={(data as any).reviews ?? []}
-      />
+      <DropzoneDetail dropzone={data} reviews={data.reviews} />
     </div>
   );
 }

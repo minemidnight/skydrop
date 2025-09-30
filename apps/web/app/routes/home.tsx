@@ -11,11 +11,7 @@ import {
 import { DropzoneList } from '~/components/DropzoneList';
 import { MapLeafletDynamic } from '~/components/MapLeafletDynamic';
 import { SearchFilters } from '~/components/SearchFilters';
-import {
-  loadDropzones,
-  loadMarkers,
-  loadSavedDropzoneIds,
-} from '~/lib/data-loaders';
+import { loadDropzoneCollection, loadSavedDropzoneIds } from '~/lib/data-loaders';
 
 export function meta() {
   return [
@@ -31,17 +27,22 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const searchParams = url.searchParams;
 
+  const collection = await loadDropzoneCollection(searchParams);
+
   return {
-    dropzones: await loadDropzones(searchParams),
-    markers: await loadMarkers(searchParams),
+    collection,
     savedDropzoneIds: await loadSavedDropzoneIds(request),
   };
 }
 
+type LoaderResult = Awaited<ReturnType<typeof loader>>;
+
 export default function Home() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const data = useLoaderData() as LoaderResult;
   const [searchParams] = useSearchParams();
   const view = searchParams.get('view') === 'map' ? 'map' : 'list';
+
+  const { collection, savedDropzoneIds } = data;
 
   // Helper to preserve existing search params when changing view
   const getToggleLink = (newView: 'list' | 'map') => {
@@ -67,6 +68,18 @@ export default function Home() {
       </section>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {collection.error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-md border border-red-200 bg-red-50 p-4 text-red-700"
+          >
+            <p className="font-semibold">We couldn&apos;t load dropzones right now.</p>
+            <p className="text-sm">
+              {collection.error.message}
+              {collection.error.status ? ` (status: ${collection.error.status})` : ''}
+            </p>
+          </div>
+        )}
         <div className="mb-8">
           <SearchFilters />
         </div>
@@ -111,14 +124,14 @@ export default function Home() {
             )}
           >
             <Card className="h-full">
-              <MapLeafletDynamic markers={data.markers} />
+              <MapLeafletDynamic markers={collection.markers} />
             </Card>
           </div>
 
           <div className={cn('lg:col-span-1', view === 'map' && 'hidden')}>
             <DropzoneList
-              dropzones={data.dropzones}
-              savedDropzoneIds={data.savedDropzoneIds}
+              dropzones={collection.dropzones}
+              savedDropzoneIds={savedDropzoneIds}
             />
           </div>
         </div>

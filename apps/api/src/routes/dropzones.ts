@@ -1,5 +1,12 @@
 import { createRoute, z, OpenAPIHono } from '@hono/zod-openapi';
 import { Prisma, prisma } from '@skydrop/db';
+import type { Dropzone as DbDropzone, Review as DbReview } from '@skydrop/db';
+import {
+  dropzoneSchema,
+  dropzoneWithReviewsSchema,
+  Dropzone,
+  DropzoneWithReviews,
+} from '@skydrop/types';
 import { Context } from 'hono';
 
 import {
@@ -11,38 +18,17 @@ import {
   findUniqueOrThrow,
   idParamSchema,
 } from '../lib';
+import {
+  normalizeDropzoneCollection,
+  normalizeDropzoneWithReviews,
+} from './dropzones/transformers';
 
-const DropzoneResponseSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  country: z.string(),
-  region: z.string().nullable(),
-  city: z.string().nullable(),
-  latitude: z.number(),
-  longitude: z.number(),
-  currency: z.string(),
-  priceTandem: z.number().int().nullable(),
-  priceAff: z.number().int().nullable(),
-  website: z.url().nullable(),
-  phone: z.string().nullable(),
-  email: z.email().nullable(),
-  description: z.string().nullable(),
-  altitudeMeters: z.number().int().nullable(),
-  aircraft: z.any().nullable(),
-  facilities: z.any().nullable(),
-  isYearRound: z.boolean(),
-  indoorTunnel: z.boolean(),
-  hasAff: z.boolean(),
-  rating: z.number().nullable(),
-  openingMonths: z.any().nullable(),
-  logoUrl: z.url().nullable(),
-  photos: z.any().nullable(),
-  hasAccommodation: z.boolean(),
-  hasRestaurant: z.boolean(),
-  hasEquipmentRental: z.boolean(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
+type DropzoneWithReviewRecord = DbDropzone & {
+  reviews: (DbReview & { user: { name: string | null } | null })[];
+};
+
+const DropzoneResponseSchema = dropzoneSchema;
+const DropzoneDetailResponseSchema = dropzoneWithReviewsSchema;
 
 const listDropzonesRoute = createRoute({
   method: 'get',
@@ -90,9 +76,7 @@ const getDropzoneByIdRoute = createRoute({
       content: {
         'application/json': {
           schema: z.object({
-            data: DropzoneResponseSchema.extend({
-              reviews: z.array(z.any()), // Simplified for now
-            }),
+            data: DropzoneDetailResponseSchema,
           }),
         },
       },
@@ -219,7 +203,9 @@ class DropzoneRoutes extends BaseRoute<OpenAPIHono> {
       offset
     );
 
-    return this.sendSuccess(c, dropzones, { total, limit, offset });
+    const normalized = normalizeDropzoneCollection(dropzones as DbDropzone[]);
+
+    return this.sendSuccess<Dropzone[]>(c, normalized, { total, limit, offset });
   }
 
   private async getDropzone(c: Context) {
@@ -240,7 +226,11 @@ class DropzoneRoutes extends BaseRoute<OpenAPIHono> {
       'Dropzone not found'
     );
 
-    return this.sendSuccess(c, dropzone);
+    const normalized = normalizeDropzoneWithReviews(
+      dropzone as DropzoneWithReviewRecord
+    );
+
+    return this.sendSuccess<DropzoneWithReviews>(c, normalized);
   }
 }
 

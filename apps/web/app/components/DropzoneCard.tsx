@@ -1,22 +1,12 @@
+import type { DropzonePreview } from '@skydrop/types';
 import { Badge, Button, Card, cn } from '@skydrop/ui';
 import { CheckCircle, Heart, MapPin } from 'lucide-react';
 import { Link, useFetcher } from 'react-router-dom';
 
 import { useAuth } from '~/lib/auth';
 
-interface Dropzone {
-  id: string;
-  name: string;
-  description: string;
-  country: string;
-  region: string;
-  city: string | null;
-  hasAff: boolean;
-  isYearRound: boolean;
-}
-
 interface DropzoneCardProps {
-  dropzone: Dropzone;
+  dropzone: DropzonePreview;
   isInitiallySaved: boolean;
 }
 
@@ -31,6 +21,15 @@ export function DropzoneCard({
     ? fetcher.formData.get('saved') === 'true'
     : isInitiallySaved;
 
+  const locationLabel =
+    [dropzone.city, dropzone.region, dropzone.country]
+      .filter((part): part is string => Boolean(part))
+      .join(', ') || dropzone.country;
+
+  const description =
+    dropzone.description ??
+    'Explore this dropzone to learn more about its offerings.';
+
   return (
     <Card className="p-4 flex flex-col hover:shadow-lg transition-shadow duration-300">
       <div className="flex-grow">
@@ -44,13 +43,11 @@ export function DropzoneCard({
         </div>
         <div className="flex items-center text-gray-500 text-sm mb-3">
           <MapPin className="h-4 w-4 mr-1.5 flex-shrink-0" />
-          <span>
-            {dropzone.city ?? dropzone.region}, {dropzone.country}
-          </span>
+          <span>{locationLabel}</span>
         </div>
 
         <p className="text-gray-600 text-sm mb-4 line-clamp-2 h-10">
-          {dropzone.description}
+          {description}
         </p>
 
         <div className="flex flex-wrap gap-2 mb-4">

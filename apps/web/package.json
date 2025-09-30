@@ -8,6 +8,7 @@
     "@radix-ui/react-switch": "^1.1.2",
     "@react-router/node": "^7.1.1",
     "@react-router/serve": "^7.1.1",
+    "@skydrop/types": "workspace:*",
     "@skydrop/ui": "workspace:*",
     "@skydrop/utils": "workspace:*",
     "class-variance-authority": "^0.7.1",

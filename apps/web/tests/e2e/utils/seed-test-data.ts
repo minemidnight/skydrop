@@ -1,4 +1,4 @@
-import { PrismaClient, UserRole } from '@skydrop/db';
+import { PrismaClient, UserRole, type Prisma } from '@skydrop/db';
 
 import {
   DROPZONE_FIXTURES,
@@ -54,7 +54,7 @@ export async function seedTestData(databaseUrl: string, options: SeedOptions = {
 
     await prisma.dropzoneSubmission.create({
       data: {
-        payload: EXISTING_SUBMISSION_FIXTURE,
+        payload: EXISTING_SUBMISSION_FIXTURE as unknown as Prisma.JsonObject,
         status: SEEDED_SUBMISSION_STATUS,
         submitterEmail: EXISTING_SUBMISSION_FIXTURE.submitterEmail,
       },

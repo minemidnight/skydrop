@@ -7,8 +7,7 @@ import {
 
 import { LocationPage } from '~/components/LocationPage';
 import {
-  loadDropzones,
-  loadMarkers,
+  loadDropzoneCollection,
   loadSavedDropzoneIds,
 } from '~/lib/data-loaders';
 
@@ -41,9 +40,10 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   searchParams.set('country', countryName);
   searchParams.set('region', regionName);
 
+  const collection = await loadDropzoneCollection(searchParams);
+
   return {
-    dropzones: await loadDropzones(searchParams),
-    markers: await loadMarkers(searchParams),
+    collection,
     savedDropzoneIds: await loadSavedDropzoneIds(request),
     countryName,
     regionName,
