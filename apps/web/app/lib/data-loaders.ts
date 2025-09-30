@@ -13,7 +13,7 @@ const DEFAULT_LIST_LIMIT = 20;
 const CACHE_TTL_MS = 30_000;
 
 const dropzoneCollectionResponseSchema = z.object({
-  data: z.array(dropzoneSchema),
+  data: z.array(z.unknown()),
   meta: z
     .object({
       total: z.number().int(),
@@ -154,8 +154,21 @@ async function fetchDropzoneCollection(
 
     const { data, meta } = parsed.data;
 
-    const previews = data.map(dropzone => dropzonePreviewSchema.parse(dropzone));
-    const markers = data.map(dropzone => dropzoneMarkerSchema.parse(dropzone));
+    const previews: DropzonePreview[] = [];
+    const markers: DropzoneMarker[] = [];
+
+    for (const entry of data) {
+      const parsedDropzone = dropzoneSchema.safeParse(entry);
+
+      if (!parsedDropzone.success) {
+        continue;
+      }
+
+      const dropzone = parsedDropzone.data;
+
+      previews.push(dropzonePreviewSchema.parse(dropzone));
+      markers.push(dropzoneMarkerSchema.parse(dropzone));
+    }
 
     return {
       previews,
