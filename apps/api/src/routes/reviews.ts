@@ -14,6 +14,79 @@ const reviewCreateSchema = z.object({
   isAnonymous: z.boolean().optional().default(false),
 });
 
+type ReviewCreateInput = z.infer<typeof reviewCreateSchema>;
+
+const PROHIBITED_PHRASES = [
+  'spam',
+  'scam',
+  'fraud',
+  'abuse',
+  'hate speech',
+  'idiot',
+  'stupid',
+];
+
+const LINK_PATTERN = /(https?:\/\/|www\.)/i;
+const REPEATED_CHARACTER_PATTERN = /(.)\1{9,}/i;
+
+type ModerationResult =
+  | { ok: true }
+  | {
+      ok: false;
+      fieldErrors: Partial<Record<'title' | 'content', string[]>>;
+      message: string;
+    };
+
+const moderationErrorMessage =
+  'Your review contains language that violates our community guidelines.';
+
+function evaluateModeration(review: ReviewCreateInput): ModerationResult {
+  const fieldErrors: Partial<Record<'title' | 'content', string[]>> = {};
+
+  const checkText = (text: string): string[] => {
+    const issues = new Set<string>();
+    const normalized = text.toLowerCase();
+
+    if (PROHIBITED_PHRASES.some(phrase => normalized.includes(phrase))) {
+      issues.add('Please remove abusive or profane language.');
+    }
+
+    if (LINK_PATTERN.test(text)) {
+      issues.add('Links are not allowed in reviews.');
+    }
+
+    if (REPEATED_CHARACTER_PATTERN.test(text)) {
+      issues.add('Please avoid excessive character repetition.');
+    }
+
+    return Array.from(issues);
+  };
+
+  if (review.title) {
+    const issues = checkText(review.title);
+    if (issues.length > 0) {
+      fieldErrors.title = issues;
+    }
+  }
+
+  if (review.content) {
+    const issues = checkText(review.content);
+    if (issues.length > 0) {
+      fieldErrors.content = issues;
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return {
+      ok: false,
+      fieldErrors,
+      message: moderationErrorMessage,
+    };
+  }
+
+  return { ok: true };
+}
+
 class ReviewRoutes extends BaseRoute {
   protected setupRoutes(): void {
     // POST /api/reviews - Create a new review (requires auth)
@@ -34,12 +107,19 @@ class ReviewRoutes extends BaseRoute {
     }
 
     const { data: reviewData } = bodyValidation;
+    const trimmedTitle = reviewData.title?.trim();
+    const trimmedContent = reviewData.content?.trim();
+    const sanitizedReviewData: ReviewCreateInput = {
+      ...reviewData,
+      title: trimmedTitle,
+      content: trimmedContent,
+    };
 
     // Check if user has already reviewed this dropzone
     const existingReview = await prisma.review.findFirst({
       where: {
         userId: user.id,
-        dropzoneId: reviewData.dropzoneId,
+        dropzoneId: sanitizedReviewData.dropzoneId,
       },
     });
 
@@ -51,16 +131,54 @@ class ReviewRoutes extends BaseRoute {
       );
     }
 
+    const moderationResult = evaluateModeration(sanitizedReviewData);
+    if (!moderationResult.ok) {
+      return c.json(
+        {
+          error: moderationResult.message,
+          fieldErrors: moderationResult.fieldErrors,
+        },
+        422
+      );
+    }
+
+    const duplicateCheckContent = sanitizedReviewData.content;
+    if (typeof duplicateCheckContent === 'string' && duplicateCheckContent.length > 0) {
+      const duplicateContentReview = await prisma.review.findFirst({
+        where: {
+          dropzoneId: sanitizedReviewData.dropzoneId,
+          content: {
+            equals: duplicateCheckContent,
+            mode: 'insensitive',
+          },
+        },
+      });
+
+      if (duplicateContentReview) {
+        return c.json(
+          {
+            error: 'A similar review has already been submitted for this dropzone.',
+            fieldErrors: {
+              content: [
+                'Please share unique feedback—an identical review already exists for this dropzone.',
+              ],
+            },
+          },
+          409
+        );
+      }
+    }
+
     // Create the review
     const newReview = await createWithLogging(
       prisma.review,
       {
-        ...reviewData,
+        ...sanitizedReviewData,
         userId: user.id,
         isApproved: false, // All new reviews require moderation
       },
       undefined,
-      `Review created by user ${user.id} for dropzone ${reviewData.dropzoneId}`
+      `Review created by user ${user.id} for dropzone ${sanitizedReviewData.dropzoneId}`
     );
 
     return this.sendSuccess(c, newReview, 201);
