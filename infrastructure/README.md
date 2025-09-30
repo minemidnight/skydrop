@@ -44,6 +44,7 @@ open https://admin.local.skydrop.zone:47281
 - `npm run deploy:prod` - Deploy to production
 - `npm run logs` - View application logs
 - `npm run cleanup` - Clean up resources
+- `pnpm --filter @skydrop/cli secrets audit-manifests` - Ensure Kubernetes secrets are sourced from 1Password
 
 ## Zero Trust Security
 

@@ -19,24 +19,22 @@ Before you begin, ensure you have the following tools installed:
 Our local environment uses the 1Password Operator to sync secrets, mirroring production. This requires a one-time setup.
 
 1.  **Create a 1Password Service Account:** Follow the [1Password documentation](https://developer.1password.com/docs/service-accounts) to create a service account with read-only access to your `SkyDrop-Development` vault.
-2.  **Create the Token Secret:** Save your service account token to a file named `1password-credentials.json`. Then, create the Kubernetes secret manifest:
+2.  **Create the Token Secret:** Save your service account token to a file named `1password-credentials.json`. Then, create the Kubernetes secret manifest (this file is gitignored and should never be committed):
 
     ```fish
-    # Create the directory if it doesn't exist
     mkdir -p infrastructure/local/secrets
-
-    # Create the secret manifest (this file is gitignored)
     echo "apiVersion: v1
     kind: Secret
     metadata:
-      name: onepassword-connect-token
+      name: onepassword-token
       namespace: skydrop
     type: Opaque
     stringData:
-      token: (cat 1password-credentials.json)" > infrastructure/local/secrets/onepassword-token.yaml
+      OP_SERVICE_ACCOUNT_TOKEN: (cat 1password-credentials.json)" > infrastructure/local/secrets/onepassword-token.yaml
     ```
 
-    **IMPORTANT:** The `onepassword-token.yaml` file is gitignored and must not be committed.
+3.  **Provision Local App Secrets in 1Password:** In the `SkyDrop-Development` vault, create an item named `skydrop-local-application-secrets` with fields for `DATABASE_URL`, `AUTH_SECRET`, and `ADMIN_PASSWORD`. The 1Password Operator will sync these values into the `skydrop-secrets` Kubernetes secret via the checked-in manifest at `infrastructure/local/secrets/local-secrets.yaml`.
+4.  **Audit the Manifests:** Run `pnpm --filter @skydrop/cli secrets audit-manifests` from the repo root to confirm both local and production manifests are 1Password-backed.
 
 ## Quick Start
 

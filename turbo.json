@@ -19,7 +19,7 @@
       "cache": true
     },
     "typecheck": {
-      "dependsOn": [],
+      "dependsOn": ["^build"],
       "outputs": ["*.tsbuildinfo"],
       "cache": true
     },
