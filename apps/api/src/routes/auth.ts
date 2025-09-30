@@ -4,8 +4,10 @@ import { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 
+import { serverConfig } from '../config';
 import { BaseRoute, createWithLogging, emailSchema } from '../lib';
 import { generateId, auth, SESSION_COOKIE_NAME } from '../lib/auth';
+import { sendMagicLinkEmail } from '../lib/email';
 
 // Shared auth validation schemas
 const magicLinkSchema = z.object({
@@ -17,7 +19,7 @@ const verifyEmailSchema = z.object({
   email: emailSchema,
 });
 
-class AuthRoutes extends BaseRoute {
+export class AuthRoutes extends BaseRoute {
   protected setupRoutes(): void {
     // POST /api/auth/magic-link - Generate and send magic link
     this.addRoute('post', '/magic-link', this.createMagicLink.bind(this));
@@ -47,12 +49,13 @@ class AuthRoutes extends BaseRoute {
 
     try {
       // Find or create user
-      let user = await prisma.user.findUnique({
+      const existingUser = await prisma.user.findUnique({
         where: { email: lowercaseEmail },
       });
 
-      if (!user) {
-        user = await createWithLogging(
+      const user =
+        existingUser ??
+        (await createWithLogging(
           prisma.user,
           {
             id: generateId(15),
@@ -61,34 +64,74 @@ class AuthRoutes extends BaseRoute {
           },
           undefined,
           `User created for magic link: ${lowercaseEmail}`
+        ));
+
+      const now = new Date();
+      const rateLimitWindowStart = new Date(
+        now.getTime() - serverConfig.magicLink.rateLimit.windowMs
+      );
+
+      const recentRequests = await prisma.magicLinkToken.count({
+        where: {
+          userId: user.id,
+          createdAt: { gt: rateLimitWindowStart },
+        },
+      });
+
+      if (recentRequests >= serverConfig.magicLink.rateLimit.maxRequests) {
+        logger.warn(
+          { email: lowercaseEmail },
+          'Magic link request rate limit exceeded.'
+        );
+        return this.sendError(
+          c,
+          'Too many magic link requests. Please try again later.',
+          429
         );
       }
+
+      await prisma.magicLinkToken.updateMany({
+        where: { userId: user.id, usedAt: null },
+        data: { usedAt: now },
+      });
 
       // Create magic link token
       const token = auth.generateToken(40);
       const tokenHash = auth.hashToken(token);
+      const expiresAt = new Date(
+        now.getTime() + serverConfig.magicLink.tokenExpirationMinutes * 60 * 1000
+      );
 
       await createWithLogging(
         prisma.magicLinkToken,
         {
-          userId: user!.id,
+          userId: user.id,
           tokenHash,
-          expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
+          expiresAt,
         },
         undefined,
-        `Magic link token created for user: ${user!.id}`
+        `Magic link token created for user: ${user.id}`
       );
 
-      const verificationLink = `${
-        process.env.VITE_APP_URL
-      }/verify-email?token=${token}&email=${encodeURIComponent(lowercaseEmail)}`;
+      const verificationUrl = new URL('/verify-email', serverConfig.appUrl);
+      verificationUrl.searchParams.set('token', token);
+      verificationUrl.searchParams.set('email', lowercaseEmail);
 
-      logger.info(
-        {
-          verificationLink,
-        },
-        'Magic link generated for development'
-      );
+      await sendMagicLinkEmail({
+        email: lowercaseEmail,
+        token,
+        verificationUrl: verificationUrl.toString(),
+        expiresAt,
+      });
+
+      if (serverConfig.env !== 'production') {
+        logger.info(
+          {
+            verificationLink: verificationUrl.toString(),
+          },
+          'Magic link generated for development'
+        );
+      }
 
       return this.sendSuccess(c, {
         message: 'Verification link sent. Please check your email.',
@@ -120,43 +163,49 @@ class AuthRoutes extends BaseRoute {
         return this.sendError(c, 'User not found.', 400);
       }
 
-      const validTokens = await prisma.magicLinkToken.findMany({
+      const now = new Date();
+      const tokenHash = auth.hashToken(token);
+
+      const matchingToken = await prisma.magicLinkToken.findFirst({
         where: {
           userId: user.id,
+          tokenHash,
           expiresAt: {
-            gt: new Date(),
+            gt: now,
           },
+          usedAt: null,
         },
       });
-
-      if (validTokens.length === 0) {
-        return this.sendError(c, 'Invalid or expired token.', 400);
-      }
-
-      // Verify token hash
-      const tokenHash = auth.hashToken(token);
-      const matchingToken = validTokens.find(
-        (dbToken: { tokenHash: string }) => dbToken.tokenHash === tokenHash
-      );
 
       if (!matchingToken) {
         return this.sendError(c, 'Invalid or expired token.', 400);
       }
 
-      // Clean up used tokens
-      await prisma.magicLinkToken.deleteMany({ where: { userId: user.id } });
+      await prisma.magicLinkToken.update({
+        where: { id: matchingToken.id },
+        data: { usedAt: now },
+      });
+
+      await prisma.magicLinkToken.updateMany({
+        where: {
+          userId: user.id,
+          usedAt: null,
+          NOT: { id: matchingToken.id },
+        },
+        data: { usedAt: now },
+      });
 
       // Create session
       const session = await auth.createSession(user.id);
       setCookie(c, SESSION_COOKIE_NAME, session.id, {
         path: '/',
-        secure: process.env.NODE_ENV === 'production',
+        secure: serverConfig.env === 'production',
         httpOnly: true,
         maxAge: 60 * 60 * 24 * 30, // 30 days
         sameSite: 'Lax',
       });
 
-      return c.redirect(process.env.VITE_APP_URL ?? '/', 302);
+      return c.redirect(serverConfig.appUrl || '/', 302);
     } catch (error) {
       logger.error({ error, email }, 'Failed to verify email');
       return this.sendError(c, 'Failed to verify email token.');
