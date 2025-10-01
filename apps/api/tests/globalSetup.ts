@@ -1,51 +1,9 @@
 import { execSync } from 'child_process';
-import {
-  copyFileSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'fs';
+import { rmSync } from 'fs';
 import { join } from 'path';
 
 import { configurePrismaEngines } from '../../../packages/db/src/testing/configurePrismaEngines';
-
-// This function is executed once before all test suites.
-const prepareSqliteSchema = (projectRoot: string): string => {
-  const prismaDir = join(projectRoot, 'packages/db/prisma');
-  const tempSchemaDir = join(projectRoot, 'packages/db/prisma-test-tmp');
-
-  rmSync(tempSchemaDir, { recursive: true, force: true });
-  mkdirSync(tempSchemaDir, { recursive: true });
-
-  for (const entry of readdirSync(prismaDir)) {
-    if (!entry.endsWith('.prisma')) {
-      continue;
-    }
-
-    if (entry === 'test.prisma') {
-      // Skip the dedicated test datasource schema to avoid duplicate datasource definitions
-      // when preparing a temporary SQLite schema.
-      continue;
-    }
-
-    const sourcePath = join(prismaDir, entry);
-    const targetPath = join(tempSchemaDir, entry);
-
-    if (entry === 'schema.prisma') {
-      const content = readFileSync(sourcePath, 'utf8');
-      const updated = content
-        .replace(/provider\s*=\s*"postgresql"/, 'provider = "sqlite"')
-        .replace(/binaryTargets\s*=\s*\[[^\]]*\]/, 'binaryTargets = ["native"]');
-      writeFileSync(targetPath, updated, 'utf8');
-    } else {
-      copyFileSync(sourcePath, targetPath);
-    }
-  }
-
-  return tempSchemaDir;
-};
+import { prepareSqliteSchema } from '../../../packages/db/src/testing/prepareSqliteSchema';
 
 export default async function setup() {
   console.warn('\nSetting up ephemeral test database...');
@@ -86,7 +44,7 @@ export default async function setup() {
   rmSync(join(testDir, 'test.db-journal'), { force: true });
 
   console.warn(`Ephemeral database will be created at: ${dbUrl}`);
-  const sqliteSchemaDir = prepareSqliteSchema(projectRoot);
+  const sqliteSchemaDir = prepareSqliteSchema({ projectRoot });
   configurePrismaEngines(projectRoot);
 
   try {

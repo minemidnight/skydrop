@@ -40,7 +40,8 @@ export class AuthManager {
    * Generate a secure random token
    */
   generateToken(length: number = 40): string {
-    return randomBytes(length).toString('hex');
+    const bytes = randomBytes(Math.ceil(length / 2));
+    return bytes.toString('hex').slice(0, length);
   }
 
   /**

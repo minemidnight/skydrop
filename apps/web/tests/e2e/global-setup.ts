@@ -1,13 +1,5 @@
 import { spawn } from 'node:child_process';
-import {
-  copyFileSync,
-  createWriteStream,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { createWriteStream, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +7,7 @@ import type { FullConfig } from '@playwright/test';
 
 import { seedTestData } from './utils/seed-test-data';
 import { configurePrismaEngines } from '../../../../packages/db/src/testing/configurePrismaEngines';
+import { prepareSqliteSchema } from '../../../../packages/db/src/testing/prepareSqliteSchema';
 
 const API_PORT = process.env.PLAYWRIGHT_API_PORT ?? '47201';
 const APP_PORT = process.env.PLAYWRIGHT_APP_PORT ?? '47200';
@@ -51,39 +44,6 @@ async function runCommand(
   });
 }
 
-function prepareSqliteSchema(projectRoot: string): string {
-  const prismaDir = path.join(projectRoot, 'packages/db/prisma');
-  const tempSchemaDir = path.join(projectRoot, 'packages/db/prisma-test-tmp');
-
-  rmSync(tempSchemaDir, { recursive: true, force: true });
-  mkdirSync(tempSchemaDir, { recursive: true });
-
-  for (const entry of readdirSync(prismaDir)) {
-    if (!entry.endsWith('.prisma')) continue;
-
-    if (entry === 'test.prisma') {
-      // Skip dedicated SQLite datasource definitions to avoid duplicate datasources
-      // when preparing the temporary schema for Playwright runs.
-      continue;
-    }
-
-    const source = path.join(prismaDir, entry);
-    const target = path.join(tempSchemaDir, entry);
-
-    if (entry === 'schema.prisma') {
-      const content = readFileSync(source, 'utf8');
-      const updated = content
-        .replace(/provider\s*=\s*"postgresql"/, 'provider = "sqlite"')
-        .replace(/binaryTargets\s*=\s*\[[^\]]*\]/, 'binaryTargets = ["native"]');
-      writeFileSync(target, updated, 'utf8');
-    } else {
-      copyFileSync(source, target);
-    }
-  }
-
-  return tempSchemaDir;
-}
-
 export default async function globalSetup(_config: FullConfig) {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
@@ -105,7 +65,7 @@ export default async function globalSetup(_config: FullConfig) {
     DATABASE_URL: dbUrl,
   } satisfies NodeJS.ProcessEnv;
 
-  const sqliteSchemaDir = prepareSqliteSchema(repoRoot);
+  const sqliteSchemaDir = prepareSqliteSchema({ projectRoot: repoRoot });
   configurePrismaEngines(repoRoot, sharedEnv);
 
   await runCommand(

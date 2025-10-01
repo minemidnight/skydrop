@@ -5,6 +5,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    poolOptions: {
+      threads: {
+        singleThread: true,
+      },
+    },
     // Use global setup and teardown for safe, automated test DB management.
     globalSetup: ['./tests/globalSetup.ts'],
     globalTeardown: ['./tests/globalTeardown.ts'],
@@ -38,6 +43,10 @@ export default defineConfig({
       '@skydrop/db': path.resolve(
         __dirname,
         '../../packages/db/src/index.ts'
+      ),
+      '@skydrop/types': path.resolve(
+        __dirname,
+        '../../packages/types/src/index.ts'
       ),
       '@skydrop/utils': path.resolve(
         __dirname,

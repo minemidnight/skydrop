@@ -18,7 +18,9 @@
   "scripts": {
     "build": "NODE_ENV=production SKYDROP_BUILD_ENV=production DB_PROVIDER=postgresql pnpm db:ensure-generated && pnpm db:generate-enums && tsc && cp -r src/generated dist/src/",
     "db:ensure-generated": "tsx ../../scripts/ensure-prisma-client.ts",
-    "db:generate": "prisma generate && pnpm db:generate-enums",
+    "db:generate": "pnpm db:generate-postgres-client && pnpm db:generate-sqlite-client && pnpm db:generate-enums",
+    "db:generate-postgres-client": "prisma generate",
+    "db:generate-sqlite-client": "tsx ./scripts/generate-sqlite-client.ts",
     "db:generate-enums": "tsx ../../scripts/generate-enums.ts",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push --accept-data-loss",
