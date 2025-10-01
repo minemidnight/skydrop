@@ -41,7 +41,7 @@ export function configurePrismaEngines(
   }
 
   const queryEngine = entries.find(
-    entry => entry.startsWith('libquery_engine-') && entry.endsWith('.so.node')
+    entry => entry.startsWith('libquery_engine-') && entry.endsWith('.node')
   );
   if (queryEngine) {
     targetEnv.PRISMA_QUERY_ENGINE_LIBRARY = join(enginesDir, queryEngine);
