@@ -1,16 +1,64 @@
-import { PrismaClient } from './generated/client/index.js';
-
-// Export all types and enums from the generated client
+import {
+  PrismaClient as PostgresPrismaClient,
+  Prisma as PostgresPrisma,
+} from './generated/client/index.js';
+// Export all types and enums from the generated Postgres client by default
 export * from './generated/client/index.js';
 
-// Re-export the Prisma namespace for convenience
-export { Prisma } from './generated/client/index.js';
+type PrismaClientMap = {
+  postgres?: PostgresPrismaClient;
+  sqlite?: PostgresPrismaClient;
+};
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+const globalForPrisma = globalThis as unknown as { prismaClients?: PrismaClientMap };
 
-export const prisma =
-  globalForPrisma.prisma ||
-  new PrismaClient({
+const isSqlite = process.env.DB_PROVIDER === 'sqlite';
+const clientKey: keyof PrismaClientMap = isSqlite ? 'sqlite' : 'postgres';
+
+type PrismaModule = {
+  PrismaClient: typeof PostgresPrismaClient;
+  Prisma: typeof PostgresPrisma;
+};
+
+function isModuleNotFoundError(error: unknown): error is NodeJS.ErrnoException {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    (error as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND'
+  );
+}
+
+let prismaModule: PrismaModule = {
+  PrismaClient: PostgresPrismaClient,
+  Prisma: PostgresPrisma,
+};
+
+if (isSqlite) {
+  try {
+    prismaModule = (await import('./generated/sqlite-client/index.js')) as PrismaModule;
+  } catch (error) {
+    if (isModuleNotFoundError(error)) {
+      throw new Error(
+        'SQLite Prisma client artifacts are missing. Run `pnpm --filter @skydrop/db db:generate-sqlite-client` or `pnpm --filter @skydrop/db db:ensure-generated` to regenerate them.'
+      );
+    }
+
+    throw error;
+  }
+}
+
+const PrismaClientCtor = prismaModule.PrismaClient;
+const PrismaNamespace = prismaModule.Prisma;
+
+if (!globalForPrisma.prismaClients) {
+  globalForPrisma.prismaClients = {};
+}
+
+const existingClient = globalForPrisma.prismaClients[clientKey];
+
+const prismaInstance =
+  existingClient ??
+  new PrismaClientCtor({
     log:
       process.env.NODE_ENV === 'development'
         ? ['query', 'error', 'warn']
@@ -18,5 +66,8 @@ export const prisma =
   });
 
 if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.prismaClients[clientKey] = prismaInstance;
 }
+
+export const prisma = prismaInstance as PostgresPrismaClient;
+export { PrismaNamespace as Prisma };

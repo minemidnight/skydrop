@@ -5,13 +5,9 @@
  * for the ephemeral test database. The DATABASE_URL is set globally by
  * the `globalSetup.ts` script before any tests are run.
  */
-import { PrismaClient } from '@skydrop/db';
+import { prisma } from '@skydrop/db';
 
-// For tests, we need to use SQLite instead of PostgreSQL
-// Create a new Prisma client specifically for tests with SQLite
-export const prisma = new PrismaClient({
-  datasourceUrl: process.env.DATABASE_URL || 'file:./test.db',
-});
+export { prisma } from '@skydrop/db';
 
 /**
  * Cleans up all data from the test database tables.

@@ -76,5 +76,8 @@ claude-flow.bat
 claude-flow.ps1
 hive-mind-prompt-*.txt
 
+# Prisma SQLite test client artifacts (generated on demand)
+packages/db/src/generated/sqlite-client/
+
 # 1Password Connect token for local development
 infrastructure/local/secrets/onepassword-token.yaml
