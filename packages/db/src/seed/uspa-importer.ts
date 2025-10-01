@@ -303,7 +303,7 @@ async function insertDropzones(
   let inserted = 0;
   for (let index = 0; index < dropzones.length; index += batchSize) {
     const batch = dropzones.slice(index, index + batchSize);
-    await prisma.dropzone.createMany({ data: batch, skipDuplicates: false });
+    await prisma.dropzone.createMany({ data: batch });
     inserted += batch.length;
   }
 

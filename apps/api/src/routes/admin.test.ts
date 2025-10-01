@@ -8,10 +8,44 @@ import adminRoutes from './admin';
 import type { AppContext } from '../middleware/auth';
 import { getMonthlyRevenue } from '../services/billing';
 
+const mocks = vi.hoisted(() => {
+  const userCount = vi.fn();
+  const dropzoneCount = vi.fn();
+  const submissionCount = vi.fn();
+  const reviewCount = vi.fn();
+  const submissionFindMany = vi.fn();
+  const reviewFindMany = vi.fn();
+
+  return {
+    userCount,
+    dropzoneCount,
+    submissionCount,
+    reviewCount,
+    submissionFindMany,
+    reviewFindMany,
+  };
+});
+
 vi.mock('@skydrop/db', () => ({
   Prisma: {},
   prisma: {
-    $transaction: vi.fn(),
+    $transaction: vi.fn(
+      async (operations: Array<Promise<unknown>>) => Promise.all(operations)
+    ),
+    user: {
+      count: mocks.userCount,
+    },
+    dropzone: {
+      count: mocks.dropzoneCount,
+    },
+    dropzoneSubmission: {
+      count: mocks.submissionCount,
+      findMany: mocks.submissionFindMany,
+    },
+    review: {
+      count: mocks.reviewCount,
+      findMany: mocks.reviewFindMany,
+    },
   },
 }));
 
@@ -34,10 +68,6 @@ vi.mock('../services/billing', () => ({
   getMonthlyRevenue: vi.fn(),
 }));
 
-type MockedTransaction = ReturnType<typeof vi.fn>;
-
-const mockedTransaction = prisma
-  .$transaction as unknown as MockedTransaction;
 const mockedGetMonthlyRevenue = vi.mocked(getMonthlyRevenue);
 
 type StatsRouteClient = {
@@ -62,17 +92,21 @@ describe('Admin routes - stats', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.userCount.mockReset();
+    mocks.dropzoneCount.mockReset();
+    mocks.submissionCount.mockReset();
+    mocks.reviewCount.mockReset();
+    mocks.submissionFindMany.mockReset();
+    mocks.reviewFindMany.mockReset();
   });
 
   it('returns moderation counts and monthly revenue details', async () => {
-    mockedTransaction.mockResolvedValue([
-      42,
-      11,
-      3,
-      5,
-      [{ id: 'sub1' }],
-      [{ id: 'review1' }],
-    ]);
+    mocks.userCount.mockResolvedValue(42);
+    mocks.dropzoneCount.mockResolvedValue(11);
+    mocks.submissionCount.mockResolvedValue(3);
+    mocks.reviewCount.mockResolvedValue(5);
+    mocks.submissionFindMany.mockResolvedValue([{ id: 'sub1' }]);
+    mocks.reviewFindMany.mockResolvedValue([{ id: 'review1' }]);
     mockedGetMonthlyRevenue.mockResolvedValue({
       amountCents: 187500,
       currency: 'usd',
@@ -95,19 +129,17 @@ describe('Admin routes - stats', () => {
       intervalStart: 1,
       intervalEnd: 2,
     });
-    expect(mockedTransaction).toHaveBeenCalledTimes(1);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(mockedGetMonthlyRevenue).toHaveBeenCalledTimes(1);
   });
 
   it('handles billing failures gracefully', async () => {
-    mockedTransaction.mockResolvedValue([
-      10,
-      4,
-      1,
-      2,
-      [],
-      [],
-    ]);
+    mocks.userCount.mockResolvedValue(10);
+    mocks.dropzoneCount.mockResolvedValue(4);
+    mocks.submissionCount.mockResolvedValue(1);
+    mocks.reviewCount.mockResolvedValue(2);
+    mocks.submissionFindMany.mockResolvedValue([]);
+    mocks.reviewFindMany.mockResolvedValue([]);
     mockedGetMonthlyRevenue.mockRejectedValue(new Error('billing error'));
 
     const response = await client.stats.$get({

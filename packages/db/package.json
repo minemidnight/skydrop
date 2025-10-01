@@ -16,7 +16,8 @@
   "main": "dist/src/index.js",
   "private": true,
   "scripts": {
-    "build": "NODE_ENV=production SKYDROP_BUILD_ENV=production DB_PROVIDER=postgresql pnpm db:generate && tsc && cp -r src/generated dist/src/",
+    "build": "NODE_ENV=production SKYDROP_BUILD_ENV=production DB_PROVIDER=postgresql pnpm db:ensure-generated && pnpm db:generate-enums && tsc && cp -r src/generated dist/src/",
+    "db:ensure-generated": "tsx ../../scripts/ensure-prisma-client.ts",
     "db:generate": "prisma generate && pnpm db:generate-enums",
     "db:generate-enums": "tsx ../../scripts/generate-enums.ts",
     "db:migrate": "prisma migrate dev",

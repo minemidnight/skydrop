@@ -9,6 +9,8 @@ import {
 } from 'fs';
 import { join } from 'path';
 
+import { configurePrismaEngines } from '../../../packages/db/src/testing/configurePrismaEngines';
+
 // This function is executed once before all test suites.
 const prepareSqliteSchema = (projectRoot: string): string => {
   const prismaDir = join(projectRoot, 'packages/db/prisma');
@@ -22,15 +24,20 @@ const prepareSqliteSchema = (projectRoot: string): string => {
       continue;
     }
 
+    if (entry === 'test.prisma') {
+      // Skip the dedicated test datasource schema to avoid duplicate datasource definitions
+      // when preparing a temporary SQLite schema.
+      continue;
+    }
+
     const sourcePath = join(prismaDir, entry);
     const targetPath = join(tempSchemaDir, entry);
 
     if (entry === 'schema.prisma') {
       const content = readFileSync(sourcePath, 'utf8');
-      const updated = content.replace(
-        /provider\s*=\s*"postgresql"/,
-        'provider = "sqlite"'
-      );
+      const updated = content
+        .replace(/provider\s*=\s*"postgresql"/, 'provider = "sqlite"')
+        .replace(/binaryTargets\s*=\s*\[[^\]]*\]/, 'binaryTargets = ["native"]');
       writeFileSync(targetPath, updated, 'utf8');
     } else {
       copyFileSync(sourcePath, targetPath);
@@ -80,6 +87,7 @@ export default async function setup() {
 
   console.warn(`Ephemeral database will be created at: ${dbUrl}`);
   const sqliteSchemaDir = prepareSqliteSchema(projectRoot);
+  configurePrismaEngines(projectRoot);
 
   try {
     // For test environment, we should use the test schema (which is already SQLite)
@@ -90,7 +98,7 @@ export default async function setup() {
     // and applies it to the test database specified by the overridden DATABASE_URL.
     console.warn('Pushing test schema to the test database...');
     execSync(
-      `cd packages/db && NODE_ENV=test DATABASE_URL="${dbUrl}" pnpm exec prisma db push --schema "${sqliteSchemaDir}" --accept-data-loss`,
+      `cd packages/db && NODE_ENV=test DATABASE_URL="${dbUrl}" pnpm exec prisma db push --schema "${sqliteSchemaDir}" --accept-data-loss --skip-generate`,
       {
         cwd: projectRoot,
         stdio: 'inherit',
