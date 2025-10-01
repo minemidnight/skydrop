@@ -16,6 +16,36 @@ vi.mock('@skydrop/db', () => ({
 
 import dropzoneRoutes from './dropzones';
 
+const baseDropzone = {
+  country: 'US',
+  region: 'California',
+  city: 'Tracy',
+  latitude: 37.736,
+  longitude: -121.42,
+  currency: 'usd',
+  priceTandem: null,
+  priceAff: null,
+  website: null,
+  phone: null,
+  email: null,
+  description: null,
+  altitudeMeters: null,
+  aircraft: null,
+  facilities: null,
+  isYearRound: false,
+  indoorTunnel: false,
+  hasAff: false,
+  rating: null,
+  openingMonths: null,
+  logoUrl: null,
+  photos: null,
+  hasAccommodation: false,
+  hasRestaurant: false,
+  hasEquipmentRental: false,
+  createdAt: new Date('2024-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2024-01-02T00:00:00.000Z'),
+} as const;
+
 describe('Dropzone Routes', () => {
   const client = testClient(dropzoneRoutes) as any;
 
@@ -48,8 +78,8 @@ describe('Dropzone Routes', () => {
 
   describe('GET /api/dropzones', () => {
     const mockDropzones = [
-      { id: 'dz1', name: 'Skydive California' },
-      { id: 'dz2', name: 'Skydive Florida' },
+      { id: 'dz1', name: 'Skydive California', ...baseDropzone },
+      { id: 'dz2', name: 'Skydive Florida', ...baseDropzone },
     ];
 
     beforeEach(() => {
@@ -90,6 +120,7 @@ describe('Dropzone Routes', () => {
   describe('GET /api/dropzones/:id', () => {
     it('returns a single dropzone with reviews', async () => {
       const mockDropzone = {
+        ...baseDropzone,
         id: 'dz1',
         name: 'Skydive California',
         reviews: [],
@@ -100,7 +131,45 @@ describe('Dropzone Routes', () => {
       const data = await res.json();
 
       expect(res.status).toBe(200);
-      expect(data.data).toEqual(mockDropzone);
+      expect(data.data).toEqual({
+        id: 'dz1',
+        name: 'Skydive California',
+        country: 'US',
+        region: 'California',
+        city: 'Tracy',
+        latitude: 37.736,
+        longitude: -121.42,
+        currency: 'usd',
+        priceTandem: null,
+        priceAff: null,
+        pricing: {
+          currency: 'usd',
+          tandem: null,
+          aff: null,
+          minimum: null,
+          maximum: null,
+        },
+        website: null,
+        phone: null,
+        email: null,
+        description: null,
+        altitudeMeters: null,
+        aircraft: null,
+        facilities: null,
+        isYearRound: false,
+        indoorTunnel: false,
+        hasAff: false,
+        rating: null,
+        openingMonths: null,
+        logoUrl: null,
+        photos: null,
+        hasAccommodation: false,
+        hasRestaurant: false,
+        hasEquipmentRental: false,
+        createdAt: mockDropzone.createdAt.toISOString(),
+        updatedAt: mockDropzone.updatedAt.toISOString(),
+        reviews: [],
+      });
     });
   });
 });

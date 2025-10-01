@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import type { FullConfig } from '@playwright/test';
 
 import { seedTestData } from './utils/seed-test-data';
+import { configurePrismaEngines } from '../../../../packages/db/src/testing/configurePrismaEngines';
 
 const API_PORT = process.env.PLAYWRIGHT_API_PORT ?? '47201';
 const APP_PORT = process.env.PLAYWRIGHT_APP_PORT ?? '47200';
@@ -60,15 +61,20 @@ function prepareSqliteSchema(projectRoot: string): string {
   for (const entry of readdirSync(prismaDir)) {
     if (!entry.endsWith('.prisma')) continue;
 
+    if (entry === 'test.prisma') {
+      // Skip dedicated SQLite datasource definitions to avoid duplicate datasources
+      // when preparing the temporary schema for Playwright runs.
+      continue;
+    }
+
     const source = path.join(prismaDir, entry);
     const target = path.join(tempSchemaDir, entry);
 
     if (entry === 'schema.prisma') {
       const content = readFileSync(source, 'utf8');
-      const updated = content.replace(
-        /provider\s*=\s*"postgresql"/,
-        'provider = "sqlite"'
-      );
+      const updated = content
+        .replace(/provider\s*=\s*"postgresql"/, 'provider = "sqlite"')
+        .replace(/binaryTargets\s*=\s*\[[^\]]*\]/, 'binaryTargets = ["native"]');
       writeFileSync(target, updated, 'utf8');
     } else {
       copyFileSync(source, target);
@@ -100,6 +106,7 @@ export default async function globalSetup(_config: FullConfig) {
   } satisfies NodeJS.ProcessEnv;
 
   const sqliteSchemaDir = prepareSqliteSchema(repoRoot);
+  configurePrismaEngines(repoRoot, sharedEnv);
 
   await runCommand(
     'pnpm',
@@ -113,6 +120,7 @@ export default async function globalSetup(_config: FullConfig) {
       '--schema',
       sqliteSchemaDir,
       '--accept-data-loss',
+      '--skip-generate',
     ],
     {
       cwd: repoRoot,
