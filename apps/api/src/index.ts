@@ -15,6 +15,7 @@ import profileRoutes from './routes/profile';
 import reviewRoutes from './routes/reviews';
 import savedRoutes from './routes/saved';
 import submissionRoutes from './routes/submissions';
+import weatherRoutes from './routes/weather';
 
 // Use OpenAPIHono for automatic spec generation
 const app = new OpenAPIHono();
@@ -85,6 +86,7 @@ app.route('/api/profile', profileRoutes);
 app.route('/api/saved', savedRoutes);
 app.route('/api/reviews', reviewRoutes);
 app.route('/api/submissions', submissionRoutes);
+app.route('/api/weather', weatherRoutes);
 
 // --- System and Documentation Routes ---
 app.get('/metrics', printMetrics);
