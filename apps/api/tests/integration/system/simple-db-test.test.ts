@@ -35,8 +35,8 @@ describe('Simple Database Test', () => {
     await prisma.review.deleteMany({ where: { userId: testUser.id } });
     await prisma.currencyRate.deleteMany({});
     await prisma.partnerApiKey.deleteMany({});
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.user.delete({ where: { id: testUser.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.user.deleteMany({ where: { id: testUser.id } });
   });
 
   it('should create and retrieve a user', async () => {
