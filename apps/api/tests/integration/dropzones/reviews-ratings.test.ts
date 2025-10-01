@@ -37,8 +37,8 @@ describe('Reviews & Ratings', () => {
     await prisma.review.deleteMany({
       where: { dropzoneId: testDropzone.id },
     });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.user.delete({ where: { id: testUser.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.user.deleteMany({ where: { id: testUser.id } });
   });
 
   describe('Review Creation and Validation', () => {

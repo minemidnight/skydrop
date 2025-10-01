@@ -117,6 +117,56 @@ describe('POST /api/reviews moderation safeguards', () => {
     expect(body.fieldErrors?.content?.[0]).toContain('abusive');
   });
 
+  it('rejects reviews containing links to deter spam submissions', async () => {
+    const dropzone = await createDropzone();
+    const { sessionId } = await createUserWithSession();
+
+    const response = await submitReview(sessionId, {
+      dropzoneId: dropzone.id,
+      rating: 3,
+      title: 'Visit my blog',
+      content: 'Check out http://spam.example.com for more details.',
+    });
+
+    expect(response.status).toBe(422);
+    const body = (await response.json()) as {
+      error?: string;
+      fieldErrors?: Record<string, string[]>;
+    };
+
+    expect(body.error).toBe(
+      'Your review contains language that violates our community guidelines.'
+    );
+    expect(
+      body.fieldErrors?.content?.some(message =>
+        message.includes('Links are not allowed')
+      )
+    ).toBe(true);
+  });
+
+  it('blocks reviews with excessive repeated characters that evade filters', async () => {
+    const dropzone = await createDropzone();
+    const { sessionId } = await createUserWithSession();
+
+    const response = await submitReview(sessionId, {
+      dropzoneId: dropzone.id,
+      rating: 4,
+      title: 'Soooooo fun',
+      content: 'This place is soooooooooooooo good!',
+    });
+
+    expect(response.status).toBe(422);
+    const body = (await response.json()) as {
+      error?: string;
+      fieldErrors?: Record<string, string[]>;
+    };
+
+    expect(body.error).toBe(
+      'Your review contains language that violates our community guidelines.'
+    );
+    expect(body.fieldErrors?.content?.[0]).toContain('excessive');
+  });
+
   it('prevents duplicate content across different users', async () => {
     const dropzone = await createDropzone();
     const firstUser = await createUserWithSession();
@@ -151,5 +201,43 @@ describe('POST /api/reviews moderation safeguards', () => {
       'A similar review has already been submitted for this dropzone.'
     );
     expect(duplicateBody.fieldErrors?.content?.[0]).toContain('unique feedback');
+  });
+
+  it('trims saved content and prevents case-insensitive duplicates', async () => {
+    const dropzone = await createDropzone();
+    const firstUser = await createUserWithSession();
+    const secondUser = await createUserWithSession();
+
+    const firstResponse = await submitReview(firstUser.sessionId, {
+      dropzoneId: dropzone.id,
+      rating: 5,
+      title: 'Wonderful day',
+      content: '  Wonderful Experience!  ',
+    });
+
+    expect(firstResponse.status).toBe(201);
+
+    const savedReview = await prisma.review.findFirst({
+      where: { dropzoneId: dropzone.id, userId: firstUser.user.id },
+    });
+
+    expect(savedReview?.content).toBe('Wonderful Experience!');
+
+    const secondResponse = await submitReview(secondUser.sessionId, {
+      dropzoneId: dropzone.id,
+      rating: 4,
+      title: 'wonderful day again',
+      content: 'wonderful experience!',
+    });
+
+    expect(secondResponse.status).toBe(409);
+    const duplicateBody = (await secondResponse.json()) as {
+      error?: string;
+      fieldErrors?: Record<string, string[]>;
+    };
+
+    expect(duplicateBody.error).toBe(
+      'A similar review has already been submitted for this dropzone.'
+    );
   });
 });

@@ -1,8 +1,10 @@
 import { prisma } from '@skydrop/db';
 import type { Context } from 'hono';
+import { getCookie } from 'hono/cookie';
 import { z } from 'zod';
 
 import { BaseRoute, createWithLogging } from '../lib';
+import { auth, SESSION_COOKIE_NAME } from '../lib/auth';
 import { authMiddleware, type AppContext } from '../middleware/auth';
 
 // Shared review validation schemas
@@ -89,13 +91,33 @@ function evaluateModeration(review: ReviewCreateInput): ModerationResult {
 
 class ReviewRoutes extends BaseRoute {
   protected setupRoutes(): void {
+    // Apply authentication middleware to all review routes before registering handlers
+    this.app.use('*', authMiddleware);
+
     // POST /api/reviews - Create a new review (requires auth)
     this.addRoute('post', '/', this.createReview.bind(this));
   }
 
   private async createReview(c: Context<AppContext>) {
     // Get authenticated user
-    const user = c.get('user');
+    let user = c.get('user');
+
+    if (!user) {
+      const sessionIdFromCookie = getCookie(c, SESSION_COOKIE_NAME);
+
+      if (sessionIdFromCookie) {
+        const { session, user: validatedUser } = await auth.validateSession(
+          sessionIdFromCookie
+        );
+
+        if (session && validatedUser) {
+          c.set('session', session);
+          c.set('user', validatedUser);
+          user = validatedUser;
+        }
+      }
+    }
+
     if (!user) {
       return this.sendError(c, 'Unauthorized', 401);
     }
@@ -144,17 +166,41 @@ class ReviewRoutes extends BaseRoute {
 
     const duplicateCheckContent = sanitizedReviewData.content;
     if (typeof duplicateCheckContent === 'string' && duplicateCheckContent.length > 0) {
-      const duplicateContentReview = await prisma.review.findFirst({
+      const normalizedDuplicateContent = duplicateCheckContent.trim().toLowerCase();
+
+      const exactMatch = await prisma.review.findFirst({
         where: {
           dropzoneId: sanitizedReviewData.dropzoneId,
-          content: {
-            equals: duplicateCheckContent,
-            mode: 'insensitive',
-          },
+          content: duplicateCheckContent,
         },
       });
 
-      if (duplicateContentReview) {
+      let hasDuplicateContent = Boolean(exactMatch);
+
+      if (!hasDuplicateContent && normalizedDuplicateContent.length > 0) {
+        const reviewsWithContent = await prisma.review.findMany({
+          where: {
+            dropzoneId: sanitizedReviewData.dropzoneId,
+            content: {
+              not: null,
+            },
+          },
+          select: {
+            id: true,
+            content: true,
+          },
+        });
+
+        hasDuplicateContent = reviewsWithContent.some(review => {
+          if (typeof review.content !== 'string') {
+            return false;
+          }
+
+          return review.content.trim().toLowerCase() === normalizedDuplicateContent;
+        });
+      }
+
+      if (hasDuplicateContent) {
         return c.json(
           {
             error: 'A similar review has already been submitted for this dropzone.',
@@ -187,8 +233,5 @@ class ReviewRoutes extends BaseRoute {
 
 // Create the routes with authentication middleware
 const reviewRoutes = new ReviewRoutes().getApp();
-
-// All review routes require authentication
-reviewRoutes.use('*', authMiddleware);
 
 export default reviewRoutes;
