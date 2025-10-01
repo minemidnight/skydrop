@@ -2,25 +2,53 @@ import {
   PrismaClient as PostgresPrismaClient,
   Prisma as PostgresPrisma,
 } from './generated/client/index.js';
-import {
-  PrismaClient as SqlitePrismaClient,
-  Prisma as SqlitePrisma,
-} from './generated/sqlite-client/index.js';
-
 // Export all types and enums from the generated Postgres client by default
 export * from './generated/client/index.js';
 
 type PrismaClientMap = {
   postgres?: PostgresPrismaClient;
-  sqlite?: SqlitePrismaClient;
+  sqlite?: PostgresPrismaClient;
 };
 
 const globalForPrisma = globalThis as unknown as { prismaClients?: PrismaClientMap };
 
 const isSqlite = process.env.DB_PROVIDER === 'sqlite';
 const clientKey: keyof PrismaClientMap = isSqlite ? 'sqlite' : 'postgres';
-const PrismaClientCtor = isSqlite ? SqlitePrismaClient : PostgresPrismaClient;
-const PrismaNamespace = isSqlite ? SqlitePrisma : PostgresPrisma;
+
+type PrismaModule = {
+  PrismaClient: typeof PostgresPrismaClient;
+  Prisma: typeof PostgresPrisma;
+};
+
+function isModuleNotFoundError(error: unknown): error is NodeJS.ErrnoException {
+  return (
+    error instanceof Error &&
+    'code' in error &&
+    (error as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND'
+  );
+}
+
+let prismaModule: PrismaModule = {
+  PrismaClient: PostgresPrismaClient,
+  Prisma: PostgresPrisma,
+};
+
+if (isSqlite) {
+  try {
+    prismaModule = (await import('./generated/sqlite-client/index.js')) as PrismaModule;
+  } catch (error) {
+    if (isModuleNotFoundError(error)) {
+      throw new Error(
+        'SQLite Prisma client artifacts are missing. Run `pnpm --filter @skydrop/db db:generate-sqlite-client` or `pnpm --filter @skydrop/db db:ensure-generated` to regenerate them.'
+      );
+    }
+
+    throw error;
+  }
+}
+
+const PrismaClientCtor = prismaModule.PrismaClient;
+const PrismaNamespace = prismaModule.Prisma;
 
 if (!globalForPrisma.prismaClients) {
   globalForPrisma.prismaClients = {};
