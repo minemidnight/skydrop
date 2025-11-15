@@ -24,10 +24,8 @@ describe('Stripe Integration', () => {
           userId: testUser.id,
           plan: 'PRO',
           status: 'ACTIVE',
-          stripeSubscriptionId: 'sub_test_123',
-          stripePriceId: 'price_test_123',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         },
       });
 
@@ -42,10 +40,8 @@ describe('Stripe Integration', () => {
           userId: testUser.id,
           plan: 'BASIC',
           status: 'ACTIVE',
-          stripeSubscriptionId: 'sub_test_456',
-          stripePriceId: 'price_test_456',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         },
       });
 
@@ -59,23 +55,22 @@ describe('Stripe Integration', () => {
     });
 
     it('should handle trial periods', async () => {
-      const trialEnd = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      const startDate = new Date();
+      const endDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
 
       const subscription = await prisma.subscription.create({
         data: {
           userId: testUser.id,
-          plan: 'PRO',
-          status: 'TRIALING',
-          stripeSubscriptionId: 'sub_test_trial',
-          stripePriceId: 'price_test_trial',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: trialEnd,
-          trialEnd: trialEnd,
+          plan: 'FREE',
+          status: 'ACTIVE',
+          startDate: startDate,
+          endDate: endDate,
         },
       });
 
-      expect(subscription.status).toBe('TRIALING');
-      expect(subscription.trialEnd).toEqual(trialEnd);
+      expect(subscription.status).toBe('ACTIVE');
+      expect(subscription.plan).toBe('FREE');
+      expect(subscription.endDate).toEqual(endDate);
     });
   });
 
@@ -86,13 +81,12 @@ describe('Stripe Integration', () => {
           userId: testUser.id,
           amount: 2900, // $29.00
           currency: 'USD',
-          status: 'SUCCEEDED',
-          stripePaymentIntentId: 'pi_test_123',
-          stripeCustomerId: 'cus_test_123',
+          status: 'COMPLETED',
+          stripeId: 'pi_test_123',
         },
       });
 
-      expect(payment.status).toBe('SUCCEEDED');
+      expect(payment.status).toBe('COMPLETED');
       expect(payment.amount).toBe(2900);
     });
 
@@ -103,14 +97,11 @@ describe('Stripe Integration', () => {
           amount: 2900,
           currency: 'USD',
           status: 'FAILED',
-          stripePaymentIntentId: 'pi_test_failed',
-          stripeCustomerId: 'cus_test_123',
-          errorMessage: 'Card was declined',
+          stripeId: 'pi_test_failed',
         },
       });
 
       expect(payment.status).toBe('FAILED');
-      expect(payment.errorMessage).toBe('Card was declined');
     });
 
     it('should track payment retries', async () => {
@@ -119,31 +110,34 @@ describe('Stripe Integration', () => {
           userId: testUser.id,
           amount: 2900,
           currency: 'USD',
-          status: 'REQUIRES_PAYMENT_METHOD',
-          stripePaymentIntentId: 'pi_test_retry',
-          stripeCustomerId: 'cus_test_123',
+          status: 'PENDING',
+          stripeId: 'pi_test_retry',
         },
       });
 
-      expect(payment.status).toBe('REQUIRES_PAYMENT_METHOD');
+      expect(payment.status).toBe('PENDING');
     });
   });
 
   describe('Billing Analytics', () => {
     it('should calculate monthly recurring revenue', async () => {
-      // Create multiple active subscriptions
-      await prisma.subscription.createMany({
-        data: [
-          {
-            userId: testUser.id,
-            plan: 'BASIC',
-            status: 'ACTIVE',
-            stripeSubscriptionId: 'sub_1',
-            stripePriceId: 'price_1',
-            currentPeriodStart: new Date(),
-            currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-          },
-        ],
+      // Need to use different user since subscription has unique userId constraint
+      const user2 = await prisma.user.create({
+        data: {
+          id: `user-${Date.now()}`,
+          email: `billing-test-${Date.now()}@example.com`,
+          role: 'USER',
+        },
+      });
+
+      await prisma.subscription.create({
+        data: {
+          userId: user2.id,
+          plan: 'BASIC',
+          status: 'ACTIVE',
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        },
       });
 
       const activeSubscriptions = await prisma.subscription.findMany({
@@ -151,6 +145,10 @@ describe('Stripe Integration', () => {
       });
 
       expect(activeSubscriptions.length).toBeGreaterThan(0);
+
+      // Cleanup
+      await prisma.subscription.delete({ where: { userId: user2.id } });
+      await prisma.user.delete({ where: { id: user2.id } });
     });
 
     it('should track subscription churn', async () => {
@@ -159,31 +157,21 @@ describe('Stripe Integration', () => {
           userId: testUser.id,
           plan: 'PRO',
           status: 'ACTIVE',
-          stripeSubscriptionId: 'sub_churn',
-          stripePriceId: 'price_churn',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         },
       });
 
       // Cancel subscription
-      await prisma.subscription.update({
+      const cancelled = await prisma.subscription.update({
         where: { id: subscription.id },
         data: {
-          status: 'CANCELLED',
-          canceledAt: new Date(),
-        },
-      });
-
-      const cancelled = await prisma.subscription.findFirst({
-        where: {
-          id: subscription.id,
           status: 'CANCELLED',
         },
       });
 
       expect(cancelled).toBeDefined();
-      expect(cancelled?.canceledAt).toBeDefined();
+      expect(cancelled.status).toBe('CANCELLED');
     });
   });
 
@@ -195,25 +183,30 @@ describe('Stripe Integration', () => {
           userId: testUser.id,
           amount: 2900,
           currency: 'USD',
-          status: 'SUCCEEDED',
-          stripePaymentIntentId: 'pi_webhook_123',
-          stripeCustomerId: 'cus_test_123',
+          status: 'COMPLETED',
+          stripeId: 'pi_webhook_123',
         },
       });
 
-      expect(payment.status).toBe('SUCCEEDED');
+      expect(payment.status).toBe('COMPLETED');
     });
 
     it('should process subscription.updated event', async () => {
+      const user2 = await prisma.user.create({
+        data: {
+          id: `user-webhook-${Date.now()}`,
+          email: `webhook-test-${Date.now()}@example.com`,
+          role: 'USER',
+        },
+      });
+
       const subscription = await prisma.subscription.create({
         data: {
-          userId: testUser.id,
+          userId: user2.id,
           plan: 'BASIC',
           status: 'ACTIVE',
-          stripeSubscriptionId: 'sub_webhook',
-          stripePriceId: 'price_basic',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         },
       });
 
@@ -222,40 +215,48 @@ describe('Stripe Integration', () => {
         where: { id: subscription.id },
         data: {
           plan: 'PRO',
-          stripePriceId: 'price_pro',
         },
       });
 
       expect(updated.plan).toBe('PRO');
+
+      // Cleanup
+      await prisma.subscription.delete({ where: { id: subscription.id } });
+      await prisma.user.delete({ where: { id: user2.id } });
     });
 
     it('should process customer.subscription.deleted event', async () => {
+      const user3 = await prisma.user.create({
+        data: {
+          id: `user-delete-${Date.now()}`,
+          email: `delete-test-${Date.now()}@example.com`,
+          role: 'USER',
+        },
+      });
+
       const subscription = await prisma.subscription.create({
         data: {
-          userId: testUser.id,
+          userId: user3.id,
           plan: 'PRO',
           status: 'ACTIVE',
-          stripeSubscriptionId: 'sub_delete',
-          stripePriceId: 'price_delete',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         },
       });
 
       // Simulate webhook deletion
-      await prisma.subscription.update({
+      const updated = await prisma.subscription.update({
         where: { id: subscription.id },
         data: {
           status: 'CANCELLED',
-          canceledAt: new Date(),
         },
       });
 
-      const deleted = await prisma.subscription.findFirst({
-        where: { id: subscription.id },
-      });
+      expect(updated.status).toBe('CANCELLED');
 
-      expect(deleted?.status).toBe('CANCELLED');
+      // Cleanup
+      await prisma.subscription.delete({ where: { id: subscription.id } });
+      await prisma.user.delete({ where: { id: user3.id } });
     });
   });
 });

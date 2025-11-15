@@ -271,8 +271,18 @@ describe('Database Schema Validation', () => {
       expect(orphanedReview?.userId).toBeNull(); // Should be null due to onDelete: SetNull
 
       // Cleanup
-      await prisma.review.delete({ where: { id: review.id } });
-      await prisma.dropzone.delete({ where: { id: dropzone.id } });
+      try {
+        if (orphanedReview) {
+          await prisma.review.delete({ where: { id: review.id } });
+        }
+      } catch (error) {
+        // Review might have been cascaded deleted
+      }
+      try {
+        await prisma.dropzone.delete({ where: { id: dropzone.id } });
+      } catch (error) {
+        // Dropzone might have been deleted
+      }
     });
 
     it('should maintain SavedDropzone session and user relationships', async () => {

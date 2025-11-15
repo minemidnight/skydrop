@@ -479,7 +479,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/workspace/skydrop/packages/db/src/generated/client",
+      "value": "/home/user/skydrop/packages/db/src/generated/client",
       "fromEnvVar": null
     },
     "config": {
@@ -497,7 +497,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/workspace/skydrop/packages/db/prisma/schema.prisma",
+    "sourceFilePath": "/home/user/skydrop/packages/db/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {

@@ -31,12 +31,23 @@ describe('Simple Database Test', () => {
   });
 
   afterEach(async () => {
-    // Clean up
-    await prisma.review.deleteMany({ where: { userId: testUser.id } });
-    await prisma.currencyRate.deleteMany({});
-    await prisma.partnerApiKey.deleteMany({});
-    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
-    await prisma.user.deleteMany({ where: { id: testUser.id } });
+    // Clean up in proper order (child records first, then parent records)
+    try {
+      if (testUser?.id) {
+        await prisma.review.deleteMany({ where: { userId: testUser.id } });
+      }
+      await prisma.weatherData.deleteMany({ where: { dropzoneId: testDropzone?.id } });
+      await prisma.currencyRate.deleteMany({});
+      await prisma.partnerApiKey.deleteMany({});
+      if (testDropzone?.id) {
+        await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+      }
+      if (testUser?.id) {
+        await prisma.user.deleteMany({ where: { id: testUser.id } });
+      }
+    } catch (error) {
+      // Ignore cleanup errors
+    }
   });
 
   it('should create and retrieve a user', async () => {
