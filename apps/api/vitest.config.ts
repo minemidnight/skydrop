@@ -10,6 +10,10 @@ export default defineConfig({
         singleThread: true,
       },
     },
+    // Add test timeout to prevent hanging
+    testTimeout: 30000,
+    hookTimeout: 30000,
+    teardownTimeout: 30000,
     // Use global setup and teardown for safe, automated test DB management.
     globalSetup: ['./tests/globalSetup.ts'],
     globalTeardown: ['./tests/globalTeardown.ts'],

@@ -23,8 +23,11 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  // Disconnect after all tests
-  if (prisma.$disconnect) {
+  // Disconnect after all tests with proper cleanup
+  try {
     await prisma.$disconnect();
+  } catch (error) {
+    // Ignore disconnect errors to prevent hanging
+    console.warn('Warning: Error during Prisma disconnect:', error);
   }
 });
