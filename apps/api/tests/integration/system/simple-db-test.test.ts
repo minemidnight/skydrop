@@ -1,6 +1,7 @@
 import { prisma } from '@skydrop/db';
 import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { cleanupTestUser, cleanupTestDropzone } from '../../helpers/safe-cleanup';
 
 describe('Simple Database Test', () => {
   let testUser: any;
@@ -31,20 +32,12 @@ describe('Simple Database Test', () => {
   });
 
   afterEach(async () => {
-    // Clean up in proper order (child records first, then parent records)
+    // Clean up using safe cleanup helpers
+    await cleanupTestUser(testUser?.id);
+    await cleanupTestDropzone(testDropzone?.id);
     try {
-      if (testUser?.id) {
-        await prisma.review.deleteMany({ where: { userId: testUser.id } });
-      }
-      await prisma.weatherData.deleteMany({ where: { dropzoneId: testDropzone?.id } });
       await prisma.currencyRate.deleteMany({});
       await prisma.partnerApiKey.deleteMany({});
-      if (testDropzone?.id) {
-        await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
-      }
-      if (testUser?.id) {
-        await prisma.user.deleteMany({ where: { id: testUser.id } });
-      }
     } catch (error) {
       // Ignore cleanup errors
     }
