@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { prisma } from '@skydrop/db';
 import { createTestUser } from '../../helpers/test-helpers';
+import { cleanupTestUser } from '../../helpers/safe-cleanup';
 
 describe('Stripe Integration', () => {
   let testUser: any;
@@ -10,11 +11,8 @@ describe('Stripe Integration', () => {
   });
 
   afterEach(async () => {
-    if (testUser) {
-      await prisma.payment.deleteMany({ where: { userId: testUser.id } });
-      await prisma.subscription.deleteMany({ where: { userId: testUser.id } });
-      await prisma.user.delete({ where: { id: testUser.id } }).catch(() => {});
-    }
+    // Clean up using safe cleanup helper
+    await cleanupTestUser(testUser?.id);
   });
 
   describe('Subscription Management', () => {

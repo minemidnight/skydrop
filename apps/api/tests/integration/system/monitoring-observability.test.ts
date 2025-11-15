@@ -12,6 +12,7 @@ import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { prisma } from '../../test-db';
+import { cleanupTestUser, cleanupTestDropzone } from '../../helpers/safe-cleanup';
 
 describe('Monitoring & Observability', () => {
   let testUser: any;
@@ -39,32 +40,15 @@ describe('Monitoring & Observability', () => {
   });
 
   afterEach(async () => {
-    // Clean up in proper order
-    try {
-      await prisma.auditLog.deleteMany({ where: { userId: testUser?.id } });
-    } catch (error) {
-      // Ignore if already deleted
-    }
+    // Clean up using safe cleanup helpers
+    await cleanupTestUser(testUser?.id);
+    await cleanupTestDropzone(testDropzone?.id);
     try {
       await prisma.partnerApiKey.deleteMany({
         where: { name: 'Monitor Test Key' },
       });
     } catch (error) {
-      // Ignore if already deleted
-    }
-    try {
-      if (testDropzone?.id) {
-        await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-      }
-    } catch (error) {
-      // Ignore if already deleted
-    }
-    try {
-      if (testUser?.id) {
-        await prisma.user.delete({ where: { id: testUser.id } });
-      }
-    } catch (error) {
-      // Ignore if already deleted
+      // Ignore cleanup errors
     }
   });
 
