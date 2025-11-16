@@ -1,9 +1,13 @@
+import { createRequire } from 'module';
 import {
   PrismaClient as PostgresPrismaClient,
   Prisma as PostgresPrisma,
 } from './generated/client/index.js';
 // Export all types and enums from the generated Postgres client by default
 export * from './generated/client/index.js';
+
+// Create require function for ESM compatibility
+const require = createRequire(import.meta.url);
 
 type PrismaClientMap = {
   postgres?: PostgresPrismaClient;
@@ -35,7 +39,8 @@ let prismaModule: PrismaModule = {
 
 if (isSqlite) {
   try {
-    prismaModule = (await import('./generated/sqlite-client/index.js')) as PrismaModule;
+    // Use require for CommonJS compatibility (avoid top-level await issues with tsx)
+    prismaModule = require('./generated/sqlite-client/index.js') as unknown as PrismaModule;
   } catch (error) {
     if (isModuleNotFoundError(error)) {
       throw new Error(

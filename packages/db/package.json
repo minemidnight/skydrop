@@ -1,6 +1,7 @@
 {
   "name": "@skydrop/db",
   "version": "1.0.0",
+  "type": "module",
   "dependencies": {
     "@prisma/client": "^6.14.0"
   },
