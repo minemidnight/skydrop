@@ -16,15 +16,11 @@ import {
   useToastStore,
 } from '@skydrop/ui';
 import { Check, Eye, Inbox, X } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Await,
   useFetcher,
-  useLoaderData,
   type ActionFunctionArgs,
-  type LoaderFunctionArgs,
 } from 'react-router-dom';
-
 
 import { env } from '~/lib/env';
 
@@ -45,15 +41,6 @@ interface ActionData {
   error?: string;
   intent?: 'approve' | 'reject';
   submissionId?: string;
-}
-
-export async function loader({ request }: LoaderFunctionArgs) {
-  const response = await fetch(`${env.VITE_API_URL}/api/admin/submissions`, {
-    headers: { Cookie: request.headers.get('Cookie') ?? '' },
-  });
-  if (!response.ok) throw response;
-  const submissions = await response.json();
-  return { submissions };
 }
 
 export async function action({
@@ -209,24 +196,41 @@ function SubmissionsTable({
 }
 
 export default function AdminSubmissionsPage() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadSubmissions = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(`${env.VITE_API_URL}/api/admin/submissions`, {
+          credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Failed to load submissions');
+        const data = await response.json();
+        setSubmissions(data);
+      } catch (error) {
+        console.error('Failed to load submissions:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadSubmissions();
+  }, []);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <h1 className="text-2xl font-bold mb-6">Pending Submissions</h1>
       <Card>
         <CardContent className="p-0">
-          <Suspense
-            fallback={
-              <div className="p-6 text-center text-gray-500">
-                Loading submissions...
-              </div>
-            }
-          >
-            <Await resolve={data.submissions}>
-              {submissions => <SubmissionsTable submissions={submissions} />}
-            </Await>
-          </Suspense>
+          {loading ? (
+            <div className="p-6 text-center text-gray-500">
+              Loading submissions...
+            </div>
+          ) : (
+            <SubmissionsTable submissions={submissions} />
+          )}
         </CardContent>
       </Card>
     </div>

@@ -8,12 +8,8 @@ import {
   Shield,
   Users,
 } from 'lucide-react';
-import {
-  NavLink,
-  Outlet,
-  useLoaderData,
-  type LoaderFunctionArgs,
-} from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 
 import { env } from '~/lib/env';
 
@@ -46,19 +42,6 @@ export interface AdminStatsResponse {
   monthlyRevenue: AdminMonthlyRevenue | null;
   recentSubmissions: AdminSubmissionSummary[];
   recentReviews: AdminReviewSummary[];
-}
-
-async function loadAdminStats(request: Request): Promise<AdminStatsResponse> {
-  const apiUrl = env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/api/admin/stats`, {
-    headers: { Cookie: request.headers.get('Cookie') ?? '' },
-  });
-  if (!response.ok) {
-    throw new Response('Failed to load admin data.', {
-      status: response.status,
-    });
-  }
-  return (await response.json()) as AdminStatsResponse;
 }
 
 const formatMonthlyRevenue = (monthlyRevenue: AdminMonthlyRevenue | null) => {
@@ -152,12 +135,38 @@ function StatsGrid({ stats }: { stats: AdminStatsResponse }) {
 }
 
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  return { stats: await loadAdminStats(request) };
-}
-
 export default function AdminLayout() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const [stats, setStats] = useState<AdminStatsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadAdminStats = async () => {
+      setLoading(true);
+      try {
+        const apiUrl = env.VITE_API_URL;
+        const response = await fetch(`${apiUrl}/api/admin/stats`, {
+          credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Failed to load admin data');
+        const data = (await response.json()) as AdminStatsResponse;
+        setStats(data);
+      } catch (error) {
+        console.error('Failed to load admin stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadAdminStats();
+  }, []);
+
+  if (loading || !stats) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <p className="text-center text-gray-500">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -166,7 +175,7 @@ export default function AdminLayout() {
         <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
       </div>
 
-      <StatsGrid stats={data.stats} />
+      <StatsGrid stats={stats} />
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-5 mt-8">
         <aside className="py-6 px-2 sm:px-6 lg:py-0 lg:px-0 lg:col-span-3">

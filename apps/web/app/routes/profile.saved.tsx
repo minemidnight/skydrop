@@ -1,39 +1,51 @@
-import {
-  useLoaderData,
-  type LoaderFunctionArgs,
-} from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
 import { DropzoneCard } from '~/components/DropzoneCard';
 import { env } from '~/lib/env';
 
-
-async function loadSavedDropzones(request: Request) {
-  const response = await fetch(`${env.VITE_API_URL}/api/saved`, {
-    headers: {
-      Cookie: request.headers.get('Cookie') ?? '',
-    },
-  });
-  if (!response.ok) throw response;
-  return response.json();
-}
-
-export async function loader({ request }: LoaderFunctionArgs) {
-  return { savedDropzones: await loadSavedDropzones(request) };
-}
-
 export default function SavedDropzonesPage() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const [savedDropzones, setSavedDropzones] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadSavedDropzones = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(`${env.VITE_API_URL}/api/saved`, {
+          credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Failed to load saved dropzones');
+        const data = await response.json();
+        setSavedDropzones(data);
+      } catch (error) {
+        console.error('Failed to load saved dropzones:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadSavedDropzones();
+  }, []);
+
+  if (loading) {
+    return (
+      <div>
+        <h2 className="text-2xl font-bold mb-6">My Saved Dropzones</h2>
+        <p className="text-gray-500">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
       <h2 className="text-2xl font-bold mb-6">My Saved Dropzones</h2>
-      {data.savedDropzones.length === 0 ? (
+      {savedDropzones.length === 0 ? (
         <p className="text-gray-500">
           You haven't saved any dropzones yet.
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.savedDropzones.map((dz: any) => (
+          {savedDropzones.map((dz: any) => (
             <DropzoneCard
               key={dz.id}
               dropzone={dz}
