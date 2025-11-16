@@ -5,6 +5,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // Disable all parallelism for complete test isolation
+    fileParallelism: false,
     poolOptions: {
       threads: {
         singleThread: true,
