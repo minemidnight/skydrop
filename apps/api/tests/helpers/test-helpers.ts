@@ -4,13 +4,13 @@
 
 import { prisma } from '@skydrop/db';
 import { nanoid } from 'nanoid';
-import { TEST_DROPZONES, TEST_USERS } from '../fixtures/test-data';
-import type { UserRole } from '@skydrop/types';
+import { TEST_DROPZONES } from '../fixtures/test-data';
+import { UserRole } from '@skydrop/types';
 
 /**
  * Create a test user with specified role
  */
-export async function createTestUser(role: UserRole = 'USER') {
+export async function createTestUser(role: UserRole = UserRole.USER) {
   const userId = nanoid();
   const email = `test-${role.toLowerCase()}-${Date.now()}-${nanoid(6)}@example.com`;
 
@@ -60,7 +60,7 @@ export async function createTestSession(userId: string, expiresInDays: number = 
 export async function createTestReview(
   userId: string,
   dropzoneId: string,
-  overrides: { rating?: number; title?: string; content?: string; approved?: boolean } = {}
+  overrides: { rating?: number; title?: string; content?: string; isApproved?: boolean } = {}
 ) {
   return await prisma.review.create({
     data: {
@@ -69,7 +69,7 @@ export async function createTestReview(
       rating: overrides.rating || 5,
       title: overrides.title || 'Great experience!',
       content: overrides.content || 'Had an amazing time at this dropzone.',
-      approved: overrides.approved ?? false,
+      isApproved: overrides.isApproved ?? false,
     },
   });
 }
@@ -82,9 +82,13 @@ export async function createTestWeatherData(dropzoneId: string, month: number, d
     data: {
       dropzoneId,
       month,
-      avgTempF: data.avgTempF || 75,
-      avgWindMph: data.avgWindMph || 10,
-      avgRainInches: data.avgRainInches || 2.0,
+      avgTempCelsius: data.avgTempCelsius || 24, // ~75°F
+      avgWindSpeedKmh: data.avgWindSpeedKmh || 16, // ~10mph
+      rainyDaysPct: data.rainyDaysPct || 20,
+      jumpableDaysPct: data.jumpableDaysPct || 80,
+      cloudCoverPct: data.cloudCoverPct || 30,
+      data: data.data || {},
+      lastUpdated: data.lastUpdated || new Date(),
     },
   });
 }
@@ -146,18 +150,21 @@ export async function createTestSubmission(
 ) {
   return await prisma.dropzoneSubmission.create({
     data: {
-      userId,
-      name: overrides.name || 'Test Dropzone',
-      city: overrides.city || 'Test City',
-      region: overrides.region || 'Test Region',
-      country: overrides.country || 'United States',
-      latitude: overrides.latitude || 40.0,
-      longitude: overrides.longitude || -100.0,
-      email: overrides.email || 'test@example.com',
-      phone: overrides.phone || '+1-555-0100',
+      submitterUserId: userId,
+      payload: overrides.payload || {
+        name: overrides.name || 'Test Dropzone',
+        city: overrides.city || 'Test City',
+        region: overrides.region || 'Test Region',
+        country: overrides.country || 'United States',
+        latitude: overrides.latitude || 40.0,
+        longitude: overrides.longitude || -100.0,
+        email: overrides.email || 'test@example.com',
+        phone: overrides.phone || '+1-555-0100',
+      },
       status: overrides.status || 'PENDING',
       submitterName: overrides.submitterName || 'Test User',
       submitterEmail: overrides.submitterEmail || 'submitter@example.com',
+      submitterIp: overrides.submitterIp || '127.0.0.1',
     },
   });
 }
@@ -170,7 +177,7 @@ export async function cleanupTestUser(userId: string) {
   await prisma.savedDropzone.deleteMany({ where: { userId } });
   await prisma.review.deleteMany({ where: { userId } });
   await prisma.magicLinkToken.deleteMany({ where: { userId } });
-  await prisma.dropzoneSubmission.deleteMany({ where: { userId } });
+  await prisma.dropzoneSubmission.deleteMany({ where: { submitterUserId: userId } });
   await prisma.auditLog.deleteMany({ where: { userId } });
   await prisma.session.deleteMany({ where: { userId } });
   await prisma.user.delete({ where: { id: userId } });
@@ -209,7 +216,7 @@ export async function cleanupAllTestData() {
 /**
  * Setup test context with user and dropzone
  */
-export async function setupTestContext(role: UserRole = 'USER') {
+export async function setupTestContext(role: UserRole = UserRole.USER) {
   const user = await createTestUser(role);
   const dropzone = await createTestDropzone();
   const session = await createTestSession(user.id);

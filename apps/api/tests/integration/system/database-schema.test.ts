@@ -11,7 +11,6 @@ import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
 import { prisma } from '../../test-db';
-import { safeDelete } from '../../helpers/safe-cleanup';
 
 describe('Database Schema Validation', () => {
   beforeAll(async () => {

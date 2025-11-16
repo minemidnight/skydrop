@@ -4,6 +4,7 @@ import {
   Prisma as PostgresPrisma,
 } from './generated/client/index.js';
 // Export all types and enums from the generated Postgres client by default
+// This includes the Prisma namespace for both type and value usage
 export * from './generated/client/index.js';
 
 // Create require function for ESM compatibility
@@ -53,7 +54,6 @@ if (isSqlite) {
 }
 
 const PrismaClientCtor = prismaModule.PrismaClient;
-const PrismaNamespace = prismaModule.Prisma;
 
 if (!globalForPrisma.prismaClients) {
   globalForPrisma.prismaClients = {};
@@ -75,4 +75,5 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export const prisma = prismaInstance as PostgresPrismaClient;
-export { PrismaNamespace as Prisma };
+// Note: Prisma namespace is exported via 'export type { Prisma }' at the top
+// PrismaNamespace is used internally but not exported to avoid shadowing the namespace
