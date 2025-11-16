@@ -9,6 +9,7 @@ import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { prisma } from '../../test-db';
+import { cleanupTestUser, cleanupTestDropzone } from '../../helpers/safe-cleanup';
 
 describe('Reviews & Ratings', () => {
   let testUser: any;
@@ -34,11 +35,9 @@ describe('Reviews & Ratings', () => {
   });
 
   afterEach(async () => {
-    await prisma.review.deleteMany({
-      where: { dropzoneId: testDropzone.id },
-    });
-    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
-    await prisma.user.deleteMany({ where: { id: testUser.id } });
+    // Clean up using safe cleanup helpers
+    await cleanupTestUser(testUser?.id);
+    await cleanupTestDropzone(testDropzone?.id);
   });
 
   describe('Review Creation and Validation', () => {
