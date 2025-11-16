@@ -1,13 +1,10 @@
 /**
- * Custom entry.server for SPA mode with React Router v7
+ * Custom entry.server for pure SPA mode
  *
- * Provides proper ServerRouter context for prerendering while avoiding
- * SSR errors from components that don't expect server-side rendering.
+ * Returns a minimal HTML shell without server-rendering React components.
+ * This avoids SSR context errors while still providing the necessary script tags.
  */
 import type { EntryContext } from 'react-router';
-import { ServerRouter } from 'react-router';
-import { renderToString } from 'react-dom/server';
-import { isbot } from 'isbot';
 
 export default function handleRequest(
   request: Request,
@@ -16,14 +13,38 @@ export default function handleRequest(
   routerContext: EntryContext,
   loadContext: unknown
 ) {
-  // Render the app with ServerRouter to provide proper context
-  const html = renderToString(
-    <ServerRouter context={routerContext} url={request.url} />
-  );
+  // Get the asset manifest from the router context
+  const { manifest, routeModules } = routerContext;
+
+  // Build script tags for client-side hydration
+  const scriptTags = Object.values(manifest.routes)
+    .flatMap((route: any) => [
+      route.module && `<link rel="modulepreload" href="${route.module}" />`,
+      ...(route.imports || []).map((imp: string) => `<link rel="modulepreload" href="${imp}" />`),
+    ])
+    .filter(Boolean)
+    .join('\n    ');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyDrop - Find Your Perfect Skydiving Dropzone</title>
+    <meta name="description" content="Discover and explore skydiving dropzones worldwide" />
+    ${manifest.url ? `<link rel="manifest" href="${manifest.url}" />` : ''}
+    ${manifest.entry.css?.map((href: string) => `<link rel="stylesheet" href="${href}" />`).join('\n    ') || ''}
+    ${scriptTags}
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="${manifest.entry.module}"></script>
+  </body>
+</html>`;
 
   responseHeaders.set('Content-Type', 'text/html');
 
-  return new Response('<!DOCTYPE html>' + html, {
+  return new Response(html, {
     headers: responseHeaders,
     status: responseStatusCode,
   });
