@@ -60,17 +60,9 @@ class MockAbortSignal {
 global.AbortController = global.AbortController;
 global.AbortSignal = MockAbortSignal as any;
 
-// Ensure AbortController creates signals that pass instanceof checks
-if (global.AbortController) {
-  const OriginalAbortController = global.AbortController;
-  global.AbortController = class extends OriginalAbortController {
-    constructor() {
-      super();
-      // Replace the signal with our mock that passes instanceof checks
-      (this as any).signal = new MockAbortSignal() as any;
-    }
-  };
-}
+// Note: Removed AbortController signal override as it's incompatible with Node.js 20+
+// The native AbortController signal property is non-configurable and cannot be set
+// Tests should work with the native implementation
 
 // Mock the `fetch` API globally for all tests with AbortSignal support
 global.fetch = vi.fn((input, init) => {
