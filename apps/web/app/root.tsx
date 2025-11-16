@@ -73,13 +73,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const data = useLoaderData() as any;
+  const locations = data?.locations || {};
 
   return (
     <AuthProvider>
       <div className="min-h-screen flex flex-col">
         <TopLoader />
         <Suspense fallback={<Header locations={{}} />}>
-          <Header locations={data.locations} />
+          <Header locations={locations} />
         </Suspense>
         <main className="flex-grow">
           <Outlet />
