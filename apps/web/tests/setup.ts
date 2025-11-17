@@ -308,9 +308,11 @@ const mockPrisma = {
       }
 
       const id = generateMockId();
+      // Use unique timestamps by adding mockIdCounter milliseconds
+      const createdAt = new Date(Date.now() + mockIdCounter);
       const data = {
         id,
-        createdAt: new Date(),
+        createdAt,
         sessionId: null,
         userId: null,
         ...args.data
