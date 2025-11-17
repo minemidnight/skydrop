@@ -1,4 +1,6 @@
-import { PrismaClient, UserRole, type Prisma } from '@skydrop/db';
+import { UserRole, type Prisma } from '@skydrop/db';
+// Import SQLite-generated Prisma client directly for E2E tests
+import { PrismaClient } from '../../../../../packages/db/src/generated/sqlite-client/index.js';
 
 import {
   DROPZONE_FIXTURES,
@@ -14,7 +16,14 @@ interface SeedOptions {
 }
 
 export async function seedTestData(databaseUrl: string, options: SeedOptions = {}) {
-  const prisma = new PrismaClient({ datasourceUrl: databaseUrl });
+  // Use SQLite client with the SQLite database URL
+  const prisma = new PrismaClient({
+    datasources: {
+      db: {
+        url: databaseUrl
+      }
+    }
+  });
   const { dropzoneCount = SEEDED_DROPZONE_COUNT } = options;
 
   if (dropzoneCount > DROPZONE_FIXTURES.length) {

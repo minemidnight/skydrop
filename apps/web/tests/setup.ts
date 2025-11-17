@@ -102,136 +102,626 @@ const ResizeObserverMock = vi.fn(() => ({
 
 vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 
-// Mock Prisma client for web tests
-const mockPrisma = {
-  dropzone: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  session: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  savedDropzone: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  user: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  review: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  weatherData: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  partnerApiKey: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  dropzoneSubmission: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  auditLog: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  apiKeyUsageLog: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
-  currencyRate: {
-    create: vi.fn(),
-    findMany: vi.fn(),
-    findUnique: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
-    deleteMany: vi.fn(),
-  },
+// Polyfill Request constructor to handle URLSearchParams properly
+// React Router v6 form submissions create Request objects with URLSearchParams bodies
+// Node.js undici has issues with URLSearchParams in test environment
+const OriginalRequest = global.Request;
+global.Request = class Request extends OriginalRequest {
+  constructor(input: RequestInfo | URL, init?: RequestInit) {
+    // Convert URLSearchParams to string to avoid undici validation issues
+    if (init?.body && typeof init.body === 'object' && init.body.constructor.name === 'URLSearchParams') {
+      const bodyString = (init.body as any).toString();
+      const newInit = {
+        ...init,
+        body: bodyString,
+        headers: {
+          ...init.headers,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      };
+      super(input, newInit);
+    } else {
+      super(input, init);
+    }
+  }
+} as any;
+
+// In-memory stores for mock data
+const mockStores = {
+  dropzones: new Map(),
+  sessions: new Map(),
+  savedDropzones: new Map(),
+  users: new Map(),
+  reviews: new Map(),
+  weatherData: new Map(),
+  partnerApiKeys: new Map(),
+  dropzoneSubmissions: new Map(),
+  auditLogs: new Map(),
+  apiKeyUsageLogs: new Map(),
+  currencyRates: new Map(),
 };
 
+// Helper to generate mock IDs
+let mockIdCounter = 0;
+const generateMockId = () => `mock-${++mockIdCounter}`;
+
+// Mock Prisma client for web tests with proper return values
+const mockPrisma = {
+  dropzone: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, createdAt: new Date(), updatedAt: new Date(), ...args.data };
+      mockStores.dropzones.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.dropzones.values());
+      let filtered = items;
+
+      if (args.where) {
+        filtered = items.filter((item: any) => {
+          if (args.where.id && item.id !== args.where.id) return false;
+          if (args.where.id?.in && !args.where.id.in.includes(item.id)) return false;
+          return true;
+        });
+      }
+
+      if (args.include?.dropzone && args.include?.dropzone === true) {
+        filtered = filtered.map((item: any) => ({
+          ...item,
+          dropzone: mockStores.dropzones.get(item.dropzoneId),
+        }));
+      }
+
+      return Promise.resolve(filtered);
+    }),
+    findUnique: vi.fn((args: any) => {
+      if (args.where.id) {
+        return Promise.resolve(mockStores.dropzones.get(args.where.id) || null);
+      }
+      return Promise.resolve(null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.dropzones.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data, updatedAt: new Date() };
+      mockStores.dropzones.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.dropzones.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.dropzones.delete(args.where.id);
+      // Cascade delete saved dropzones
+      Array.from(mockStores.savedDropzones.entries()).forEach(([id, save]: [string, any]) => {
+        if (save.dropzoneId === args.where.id) {
+          mockStores.savedDropzones.delete(id);
+        }
+      });
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.dropzones.entries());
+      let count = 0;
+      items.forEach(([id, item]: [string, any]) => {
+        let shouldDelete = true;
+        if (args.where?.id?.in && !args.where.id.in.includes(id)) {
+          shouldDelete = false;
+        }
+        if (shouldDelete) {
+          mockStores.dropzones.delete(id);
+          count++;
+        }
+      });
+      return Promise.resolve({ count });
+    }),
+  },
+  session: {
+    create: vi.fn((args: any) => {
+      const id = args.data.id || generateMockId();
+      const data = { id, createdAt: new Date(), ...args.data };
+      mockStores.sessions.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.sessions.values());
+      return Promise.resolve(items);
+    }),
+    findUnique: vi.fn((args: any) => {
+      if (args.where.id) {
+        return Promise.resolve(mockStores.sessions.get(args.where.id) || null);
+      }
+      return Promise.resolve(null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.sessions.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.sessions.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.sessions.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.sessions.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn((args: any = {}) => {
+      let count = 0;
+      if (args.where?.id) {
+        if (mockStores.sessions.has(args.where.id)) {
+          mockStores.sessions.delete(args.where.id);
+          count = 1;
+        }
+      }
+      return Promise.resolve({ count });
+    }),
+  },
+  savedDropzone: {
+    create: vi.fn((args: any) => {
+      // Enforce foreign key constraint - user must exist
+      if (args.data.userId && !mockStores.users.has(args.data.userId)) {
+        return Promise.reject(new Error('Foreign key constraint failed on the field: `userId`'));
+      }
+
+      // Enforce foreign key constraint - dropzone must exist
+      if (args.data.dropzoneId && !mockStores.dropzones.has(args.data.dropzoneId)) {
+        return Promise.reject(new Error('Foreign key constraint failed on the field: `dropzoneId`'));
+      }
+
+      // Enforce unique constraint on userId_dropzoneId
+      if (args.data.userId && args.data.dropzoneId) {
+        const existingDuplicate = Array.from(mockStores.savedDropzones.values()).find(
+          (item: any) => item.userId === args.data.userId && item.dropzoneId === args.data.dropzoneId
+        );
+        if (existingDuplicate) {
+          return Promise.reject(new Error('Unique constraint failed on the constraint: `userId_dropzoneId`'));
+        }
+      }
+
+      const id = generateMockId();
+      const data = {
+        id,
+        createdAt: new Date(),
+        sessionId: null,
+        userId: null,
+        ...args.data
+      };
+      mockStores.savedDropzones.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.savedDropzones.values());
+      let filtered = items;
+
+      if (args.where) {
+        filtered = items.filter((item: any) => {
+          if (args.where.sessionId && item.sessionId !== args.where.sessionId) return false;
+          if (args.where.userId && item.userId !== args.where.userId) return false;
+          if (args.where.dropzoneId && item.dropzoneId !== args.where.dropzoneId) return false;
+          if (args.where.OR) {
+            const orMatch = args.where.OR.some((condition: any) => {
+              if (condition.sessionId && item.sessionId === condition.sessionId) return true;
+              if (condition.dropzoneId?.in && condition.dropzoneId.in.includes(item.dropzoneId)) return true;
+              return false;
+            });
+            if (!orMatch) return false;
+          }
+          return true;
+        });
+      }
+
+      if (args.orderBy?.createdAt) {
+        filtered.sort((a: any, b: any) => {
+          const aTime = new Date(a.createdAt).getTime();
+          const bTime = new Date(b.createdAt).getTime();
+          return args.orderBy.createdAt === 'asc' ? aTime - bTime : bTime - aTime;
+        });
+      }
+
+      // Apply skip (offset)
+      if (args.skip) {
+        filtered = filtered.slice(args.skip);
+      }
+
+      // Apply take (limit)
+      if (args.take) {
+        filtered = filtered.slice(0, args.take);
+      }
+
+      if (args.include?.dropzone) {
+        filtered = filtered.map((item: any) => ({
+          ...item,
+          dropzone: mockStores.dropzones.get(item.dropzoneId),
+        }));
+      }
+
+      return Promise.resolve(filtered);
+    }),
+    findUnique: vi.fn((args: any) => {
+      if (args.where.id) {
+        return Promise.resolve(mockStores.savedDropzones.get(args.where.id) || null);
+      }
+      if (args.where.userId_dropzoneId) {
+        const found = Array.from(mockStores.savedDropzones.values()).find(
+          (item: any) =>
+            item.userId === args.where.userId_dropzoneId.userId &&
+            item.dropzoneId === args.where.userId_dropzoneId.dropzoneId
+        );
+        return Promise.resolve(found || null);
+      }
+      return Promise.resolve(null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.savedDropzones.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.savedDropzones.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.savedDropzones.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.savedDropzones.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.savedDropzones.entries());
+      let count = 0;
+      items.forEach(([id, item]: [string, any]) => {
+        let shouldDelete = false;
+        if (args.where?.sessionId && item.sessionId === args.where.sessionId) {
+          shouldDelete = true;
+        }
+        if (args.where?.userId && item.userId === args.where.userId) {
+          shouldDelete = true;
+        }
+        if (args.where?.OR) {
+          shouldDelete = args.where.OR.some((condition: any) => {
+            if (condition.sessionId && item.sessionId === condition.sessionId) return true;
+            if (condition.dropzoneId?.in && condition.dropzoneId.in.includes(item.dropzoneId)) return true;
+            return false;
+          });
+        }
+        if (shouldDelete) {
+          mockStores.savedDropzones.delete(id);
+          count++;
+        }
+      });
+      return Promise.resolve({ count });
+    }),
+  },
+  user: {
+    create: vi.fn((args: any) => {
+      const id = args.data.id || generateMockId();
+      const data = { id, createdAt: new Date(), updatedAt: new Date(), ...args.data };
+      mockStores.users.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.users.values());
+      let filtered = items;
+
+      if (args.where?.email?.contains) {
+        filtered = items.filter((item: any) =>
+          item.email?.includes(args.where.email.contains)
+        );
+      }
+
+      return Promise.resolve(filtered);
+    }),
+    findUnique: vi.fn((args: any) => {
+      if (args.where.id) {
+        return Promise.resolve(mockStores.users.get(args.where.id) || null);
+      }
+      if (args.where.email) {
+        const found = Array.from(mockStores.users.values()).find(
+          (item: any) => item.email === args.where.email
+        );
+        return Promise.resolve(found || null);
+      }
+      return Promise.resolve(null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.users.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data, updatedAt: new Date() };
+      mockStores.users.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.users.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.users.delete(args.where.id);
+      // Cascade delete saved dropzones
+      Array.from(mockStores.savedDropzones.entries()).forEach(([id, save]: [string, any]) => {
+        if (save.userId === args.where.id) {
+          mockStores.savedDropzones.delete(id);
+        }
+      });
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.users.entries());
+      let count = 0;
+      items.forEach(([id, item]: [string, any]) => {
+        let shouldDelete = false;
+        if (args.where?.email?.contains && item.email?.includes(args.where.email.contains)) {
+          shouldDelete = true;
+        }
+        if (shouldDelete) {
+          mockStores.users.delete(id);
+          count++;
+        }
+      });
+      return Promise.resolve({ count });
+    }),
+  },
+  review: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, createdAt: new Date(), ...args.data };
+      mockStores.reviews.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.reviews.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.reviews.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.reviews.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.reviews.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.reviews.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.reviews.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.reviews.size;
+      mockStores.reviews.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  weatherData: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, ...args.data };
+      mockStores.weatherData.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.weatherData.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.weatherData.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.weatherData.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.weatherData.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.weatherData.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.weatherData.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.weatherData.size;
+      mockStores.weatherData.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  partnerApiKey: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, ...args.data };
+      mockStores.partnerApiKeys.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.partnerApiKeys.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.partnerApiKeys.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.partnerApiKeys.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.partnerApiKeys.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.partnerApiKeys.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.partnerApiKeys.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.partnerApiKeys.size;
+      mockStores.partnerApiKeys.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  dropzoneSubmission: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, ...args.data };
+      mockStores.dropzoneSubmissions.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.dropzoneSubmissions.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.dropzoneSubmissions.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.dropzoneSubmissions.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.dropzoneSubmissions.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.dropzoneSubmissions.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.dropzoneSubmissions.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.dropzoneSubmissions.size;
+      mockStores.dropzoneSubmissions.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  auditLog: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, ...args.data };
+      mockStores.auditLogs.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.auditLogs.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.auditLogs.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.auditLogs.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.auditLogs.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.auditLogs.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.auditLogs.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.auditLogs.size;
+      mockStores.auditLogs.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  apiKeyUsageLog: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, ...args.data };
+      mockStores.apiKeyUsageLogs.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.apiKeyUsageLogs.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.apiKeyUsageLogs.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.apiKeyUsageLogs.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.apiKeyUsageLogs.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.apiKeyUsageLogs.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.apiKeyUsageLogs.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.apiKeyUsageLogs.size;
+      mockStores.apiKeyUsageLogs.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  currencyRate: {
+    create: vi.fn((args: any) => {
+      const id = generateMockId();
+      const data = { id, ...args.data };
+      mockStores.currencyRates.set(id, data);
+      return Promise.resolve(data);
+    }),
+    findMany: vi.fn(() => Promise.resolve(Array.from(mockStores.currencyRates.values()))),
+    findUnique: vi.fn((args: any) => {
+      return Promise.resolve(mockStores.currencyRates.get(args.where.id) || null);
+    }),
+    update: vi.fn((args: any) => {
+      const existing = mockStores.currencyRates.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      const updated = { ...existing, ...args.data };
+      mockStores.currencyRates.set(args.where.id, updated);
+      return Promise.resolve(updated);
+    }),
+    delete: vi.fn((args: any) => {
+      const existing = mockStores.currencyRates.get(args.where.id);
+      if (!existing) return Promise.reject(new Error('Not found'));
+      mockStores.currencyRates.delete(args.where.id);
+      return Promise.resolve(existing);
+    }),
+    deleteMany: vi.fn(() => {
+      const count = mockStores.currencyRates.size;
+      mockStores.currencyRates.clear();
+      return Promise.resolve({ count });
+    }),
+  },
+  $transaction: vi.fn(async (callback: any) => {
+    // Execute the transaction callback with a transaction client
+    // For mocking purposes, we use the same mock prisma client
+    const txClient = {
+      dropzone: mockPrisma.dropzone,
+      session: mockPrisma.session,
+      savedDropzone: mockPrisma.savedDropzone,
+      user: mockPrisma.user,
+      review: mockPrisma.review,
+      weatherData: mockPrisma.weatherData,
+      partnerApiKey: mockPrisma.partnerApiKey,
+      dropzoneSubmission: mockPrisma.dropzoneSubmission,
+      auditLog: mockPrisma.auditLog,
+      apiKeyUsageLog: mockPrisma.apiKeyUsageLog,
+      currencyRate: mockPrisma.currencyRate,
+    };
+    return await callback(txClient);
+  }),
+  $connect: vi.fn(() => Promise.resolve()),
+  $disconnect: vi.fn(() => Promise.resolve()),
+  $queryRaw: vi.fn(() => Promise.resolve([])),
+};
+
+// Import the actual UserRole enum to re-export in the mock
+import { UserRole } from '@skydrop/types';
+
 // Mock the @skydrop/db module
-vi.mock('@skydrop/db', () => ({
-  prisma: mockPrisma,
-}));
-
-// Set up default mock implementations
-beforeAll(() => {
-  // Set up default mock returns for common operations
-  mockPrisma.dropzone.create.mockResolvedValue({
-    id: 'test-dropzone-id',
-    name: 'Test Dropzone',
-    country: 'United States',
-    latitude: 40.7128,
-    longitude: -74.006,
-    description: 'Test dropzone',
-  });
-
-  mockPrisma.session.create.mockResolvedValue({
-    id: 'test-session-id',
-    data: {},
-  });
-
-  mockPrisma.savedDropzone.create.mockResolvedValue({
-    id: 'test-saved-id',
-    userId: 'test-user-id',
-    dropzoneId: 'test-dropzone-id',
-    sessionId: 'test-session-id',
-  });
-
-  mockPrisma.user.create.mockResolvedValue({
-    id: 'test-user-id',
-    email: 'test@example.com',
-  });
+vi.mock('@skydrop/db', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@skydrop/db')>();
+  return {
+    ...actual,
+    prisma: mockPrisma,
+    UserRole, // Re-export UserRole from @skydrop/types
+  };
 });
+
+// No beforeAll setup needed - mocks are configured inline
 
 // Ensure that we clean up the JSDOM environment after each test.
 afterEach(() => {
   cleanup();
+  // Clear all mock stores
+  mockStores.dropzones.clear();
+  mockStores.sessions.clear();
+  mockStores.savedDropzones.clear();
+  mockStores.users.clear();
+  mockStores.reviews.clear();
+  mockStores.weatherData.clear();
+  mockStores.partnerApiKeys.clear();
+  mockStores.dropzoneSubmissions.clear();
+  mockStores.auditLogs.clear();
+  mockStores.apiKeyUsageLogs.clear();
+  mockStores.currencyRates.clear();
+  // Reset mock ID counter
+  mockIdCounter = 0;
   // Reset all mocks to prevent test interference
   vi.restoreAllMocks();
   // Reset fetch mock to default

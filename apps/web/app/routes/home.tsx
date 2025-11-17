@@ -8,6 +8,17 @@ import { MapLeafletDynamic } from '~/components/MapLeafletDynamic';
 import { SearchFilters } from '~/components/SearchFilters';
 import { loadDropzoneCollection, loadSavedDropzoneIds } from '~/lib/data-loaders';
 
+// Loader function for integration tests (React Router v7 pattern)
+export async function loader({ request }: { request: Request; params: any; context: any }) {
+  const url = new URL(request.url);
+  const searchParams = new URLSearchParams(url.search);
+  const [collection, savedDropzoneIds] = await Promise.all([
+    loadDropzoneCollection(searchParams),
+    loadSavedDropzoneIds(request),
+  ]);
+  return { collection, savedDropzoneIds };
+}
+
 export function meta() {
   return [
     { title: 'SkyDrop - Discover Amazing Dropzones' },

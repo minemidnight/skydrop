@@ -8,6 +8,20 @@ import {
   loadSavedDropzoneIds,
 } from '~/lib/data-loaders';
 
+// Loader function for integration tests (React Router v7 pattern)
+export async function loader({ request, params }: { request: Request; params: any; context: any }) {
+  const countryName = params.country ? unslugify(params.country) : '';
+  const searchParams = new URLSearchParams();
+  searchParams.set('country', countryName);
+
+  const [collection, savedDropzoneIds] = await Promise.all([
+    loadDropzoneCollection(searchParams),
+    loadSavedDropzoneIds(request),
+  ]);
+
+  return { collection, savedDropzoneIds, countryName };
+}
+
 export function meta({ params }: { params: { country?: string } }) {
   const countryName = params.country ? unslugify(params.country) : 'Country';
   return [
