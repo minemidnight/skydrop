@@ -244,13 +244,26 @@ const mockPrisma = {
       const existing = mockStores.sessions.get(args.where.id);
       if (!existing) return Promise.reject(new Error('Not found'));
       mockStores.sessions.delete(args.where.id);
+      // CASCADE DELETE: Delete all savedDropzones for this session
+      Array.from(mockStores.savedDropzones.entries()).forEach(([id, save]: [string, any]) => {
+        if (save.sessionId === args.where.id) {
+          mockStores.savedDropzones.delete(id);
+        }
+      });
       return Promise.resolve(existing);
     }),
     deleteMany: vi.fn((args: any = {}) => {
       let count = 0;
       if (args.where?.id) {
         if (mockStores.sessions.has(args.where.id)) {
-          mockStores.sessions.delete(args.where.id);
+          const sessionId = args.where.id;
+          mockStores.sessions.delete(sessionId);
+          // CASCADE DELETE: Delete all savedDropzones for this session
+          Array.from(mockStores.savedDropzones.entries()).forEach(([id, save]: [string, any]) => {
+            if (save.sessionId === sessionId) {
+              mockStores.savedDropzones.delete(id);
+            }
+          });
           count = 1;
         }
       }
@@ -259,9 +272,14 @@ const mockPrisma = {
   },
   savedDropzone: {
     create: vi.fn((args: any) => {
-      // Enforce foreign key constraint - user must exist
+      // Enforce foreign key constraint - user must exist (if userId is provided and not null)
       if (args.data.userId && !mockStores.users.has(args.data.userId)) {
         return Promise.reject(new Error('Foreign key constraint failed on the field: `userId`'));
+      }
+
+      // Enforce foreign key constraint - session must exist (if sessionId is provided and not null)
+      if (args.data.sessionId && !mockStores.sessions.has(args.data.sessionId)) {
+        return Promise.reject(new Error('Foreign key constraint failed on the field: `sessionId`'));
       }
 
       // Enforce foreign key constraint - dropzone must exist
@@ -269,13 +287,23 @@ const mockPrisma = {
         return Promise.reject(new Error('Foreign key constraint failed on the field: `dropzoneId`'));
       }
 
-      // Enforce unique constraint on userId_dropzoneId
+      // Enforce unique constraint on userId_dropzoneId (when userId is not null)
       if (args.data.userId && args.data.dropzoneId) {
         const existingDuplicate = Array.from(mockStores.savedDropzones.values()).find(
           (item: any) => item.userId === args.data.userId && item.dropzoneId === args.data.dropzoneId
         );
         if (existingDuplicate) {
           return Promise.reject(new Error('Unique constraint failed on the constraint: `userId_dropzoneId`'));
+        }
+      }
+
+      // Enforce unique constraint on sessionId_dropzoneId (when sessionId is not null)
+      if (args.data.sessionId && args.data.dropzoneId) {
+        const existingDuplicate = Array.from(mockStores.savedDropzones.values()).find(
+          (item: any) => item.sessionId === args.data.sessionId && item.dropzoneId === args.data.dropzoneId
+        );
+        if (existingDuplicate) {
+          return Promise.reject(new Error('Unique constraint failed on the constraint: `sessionId_dropzoneId`'));
         }
       }
 
@@ -311,11 +339,23 @@ const mockPrisma = {
         });
       }
 
-      if (args.orderBy?.createdAt) {
+      // Apply orderBy for various fields
+      if (args.orderBy) {
         filtered.sort((a: any, b: any) => {
-          const aTime = new Date(a.createdAt).getTime();
-          const bTime = new Date(b.createdAt).getTime();
-          return args.orderBy.createdAt === 'asc' ? aTime - bTime : bTime - aTime;
+          if (args.orderBy.createdAt) {
+            const aTime = new Date(a.createdAt).getTime();
+            const bTime = new Date(b.createdAt).getTime();
+            return args.orderBy.createdAt === 'asc' ? aTime - bTime : bTime - aTime;
+          }
+          // Support nested orderBy for dropzone rating
+          if (args.orderBy.dropzone?.rating) {
+            const aDropzone = mockStores.dropzones.get(a.dropzoneId);
+            const bDropzone = mockStores.dropzones.get(b.dropzoneId);
+            const aRating = aDropzone?.rating || 0;
+            const bRating = bDropzone?.rating || 0;
+            return args.orderBy.dropzone.rating === 'asc' ? aRating - bRating : bRating - aRating;
+          }
+          return 0;
         });
       }
 
@@ -329,11 +369,28 @@ const mockPrisma = {
         filtered = filtered.slice(0, args.take);
       }
 
+      // Apply includes
       if (args.include?.dropzone) {
-        filtered = filtered.map((item: any) => ({
-          ...item,
-          dropzone: mockStores.dropzones.get(item.dropzoneId),
-        }));
+        filtered = filtered.map((item: any) => {
+          const dropzone = mockStores.dropzones.get(item.dropzoneId);
+          return {
+            ...item,
+            dropzone: dropzone || null,
+          };
+        });
+      }
+
+      // Apply select (if provided, only return selected fields)
+      if (args.select) {
+        filtered = filtered.map((item: any) => {
+          const selected: any = {};
+          Object.keys(args.select).forEach(key => {
+            if (args.select[key]) {
+              selected[key] = item[key];
+            }
+          });
+          return selected;
+        });
       }
 
       return Promise.resolve(filtered);
@@ -389,6 +446,21 @@ const mockPrisma = {
         }
       });
       return Promise.resolve({ count });
+    }),
+    count: vi.fn((args: any = {}) => {
+      const items = Array.from(mockStores.savedDropzones.values());
+      let filtered = items;
+
+      if (args.where) {
+        filtered = items.filter((item: any) => {
+          if (args.where.sessionId && item.sessionId !== args.where.sessionId) return false;
+          if (args.where.userId && item.userId !== args.where.userId) return false;
+          if (args.where.dropzoneId && item.dropzoneId !== args.where.dropzoneId) return false;
+          return true;
+        });
+      }
+
+      return Promise.resolve(filtered.length);
     }),
   },
   user: {
