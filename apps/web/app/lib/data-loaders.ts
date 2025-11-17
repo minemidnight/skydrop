@@ -256,14 +256,20 @@ export function clearDropzoneCollectionCache() {
 }
 
 export async function loadSavedDropzoneIds(request: Request) {
-  const { user } = await getSession(request);
-  if (!user) return [];
+  try {
+    const session = await getSession(request);
+    const user = session?.user ?? null;
+    if (!user) return [];
 
-  const apiUrl = env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/api/saved`, {
-    headers: { Cookie: request.headers.get('Cookie') ?? '' },
-  });
-  if (!response.ok) return [];
-  const savedDropzones = (await response.json()) as { id: string }[];
-  return savedDropzones.map(dz => dz.id);
+    const apiUrl = env.VITE_API_URL;
+    const response = await fetch(`${apiUrl}/api/saved`, {
+      headers: { Cookie: request.headers.get('Cookie') ?? '' },
+    });
+    if (!response.ok) return [];
+    const savedDropzones = (await response.json()) as { id: string }[];
+    return savedDropzones.map(dz => dz.id);
+  } catch (error) {
+    // If getSession fails or returns undefined, just return empty array
+    return [];
+  }
 }

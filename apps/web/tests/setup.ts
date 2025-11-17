@@ -316,7 +316,22 @@ const mockPrisma = {
         ...args.data
       };
       mockStores.savedDropzones.set(id, data);
-      return Promise.resolve(data);
+
+      // Handle includes
+      let result: any = { ...data };
+      if (args.include) {
+        if (args.include.dropzone && data.dropzoneId) {
+          result.dropzone = mockStores.dropzones.get(data.dropzoneId) || null;
+        }
+        if (args.include.session && data.sessionId) {
+          result.session = mockStores.sessions.get(data.sessionId) || null;
+        }
+        if (args.include.user && data.userId) {
+          result.user = mockStores.users.get(data.userId) || null;
+        }
+      }
+
+      return Promise.resolve(result);
     }),
     findMany: vi.fn((args: any = {}) => {
       const items = Array.from(mockStores.savedDropzones.values());
@@ -396,18 +411,37 @@ const mockPrisma = {
       return Promise.resolve(filtered);
     }),
     findUnique: vi.fn((args: any) => {
+      let found: any = null;
+
       if (args.where.id) {
-        return Promise.resolve(mockStores.savedDropzones.get(args.where.id) || null);
-      }
-      if (args.where.userId_dropzoneId) {
-        const found = Array.from(mockStores.savedDropzones.values()).find(
+        found = mockStores.savedDropzones.get(args.where.id);
+      } else if (args.where.userId_dropzoneId) {
+        found = Array.from(mockStores.savedDropzones.values()).find(
           (item: any) =>
             item.userId === args.where.userId_dropzoneId.userId &&
             item.dropzoneId === args.where.userId_dropzoneId.dropzoneId
         );
-        return Promise.resolve(found || null);
       }
-      return Promise.resolve(null);
+
+      if (!found) {
+        return Promise.resolve(null);
+      }
+
+      // Handle includes
+      let result: any = { ...found };
+      if (args.include) {
+        if (args.include.dropzone && found.dropzoneId) {
+          result.dropzone = mockStores.dropzones.get(found.dropzoneId) || null;
+        }
+        if (args.include.session && found.sessionId) {
+          result.session = mockStores.sessions.get(found.sessionId) || null;
+        }
+        if (args.include.user && found.userId) {
+          result.user = mockStores.users.get(found.userId) || null;
+        }
+      }
+
+      return Promise.resolve(result);
     }),
     update: vi.fn((args: any) => {
       const existing = mockStores.savedDropzones.get(args.where.id);
@@ -772,6 +806,15 @@ vi.mock('@skydrop/db', async (importOriginal) => {
     ...actual,
     prisma: mockPrisma,
     UserRole, // Re-export UserRole from @skydrop/types
+  };
+});
+
+// Mock the ~/lib/auth module globally to provide getSession
+vi.mock('~/lib/auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/lib/auth')>();
+  return {
+    ...actual,
+    getSession: vi.fn().mockResolvedValue({ user: null }),
   };
 });
 

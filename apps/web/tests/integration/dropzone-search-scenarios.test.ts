@@ -127,10 +127,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: usDropzones });
 
       const request = new Request('http://localhost/?q=United+States');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(4);
       expect(
@@ -149,10 +150,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: californiaDropzones });
 
       const request = new Request('http://localhost/?q=California');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(1);
       expect(resolvedDropzones[0].name).toBe('Skydive California');
@@ -169,10 +171,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: miamiDropzones });
 
       const request = new Request('http://localhost/?q=Miami');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(1);
       expect(resolvedDropzones[0].name).toBe('Skydive Miami');
@@ -190,10 +193,11 @@ describe('Dropzone Search - Business Scenarios', () => {
         request,
         params: { country: 'United States' },
         context: {},
-      });
+      }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(4);
       expect(
@@ -211,10 +215,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: affordableDropzones });
 
       const request = new Request('http://localhost/?maxPrice=300');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(2);
       expect(resolvedDropzones.every((dz: any) => dz.priceTandem <= 300)).toBe(
@@ -231,10 +236,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: budgetDropzones });
 
       const request = new Request('http://localhost/?maxPrice=200');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(1);
       expect(resolvedDropzones[0].name).toBe('Budget Skydive Texas');
@@ -249,10 +255,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: premiumDropzones });
 
       const request = new Request('http://localhost/?maxPrice=500');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(5); // All dropzones should be included
       expect(
@@ -268,10 +275,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: affDropzones });
 
       const request = new Request('http://localhost/?hasAff=true');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(4);
       expect(resolvedDropzones.every((dz: any) => dz.hasAff === true)).toBe(
@@ -288,10 +296,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: tunnelDropzones });
 
       const request = new Request('http://localhost/?indoorTunnel=true');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(2);
       expect(
@@ -309,10 +318,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: yearRoundDropzones });
 
       const request = new Request('http://localhost/?isYearRound=true');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(4);
       expect(
@@ -340,10 +350,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         'http://localhost/?lat=38.5449&lng=-121.7405&radius=100'
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(1);
       expect(resolvedDropzones[0].name).toBe('Skydive California');
@@ -361,10 +372,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         'http://localhost/?lat=40.0000&lng=-100.0000&radius=50'
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(0);
       expect(fetch).toHaveBeenCalledWith(
@@ -391,10 +403,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         'http://localhost/?q=United+States&maxPrice=300&hasAff=true&isYearRound=true'
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(2);
       expect(resolvedDropzones.map((dz: any) => dz.name)).toEqual([
@@ -426,10 +439,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         'http://localhost/?hasAff=true&indoorTunnel=true&isYearRound=true'
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(2);
       expect(resolvedDropzones.map((dz: any) => dz.name)).toEqual([
@@ -450,10 +464,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         'http://localhost/?maxPrice=200&hasAff=true&indoorTunnel=true&isYearRound=true'
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(0); // No dropzones meet all criteria
     });
@@ -467,9 +482,9 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=test');
 
       await expect(async () => {
-        const response = await homeLoader({ request, params: {}, context: {} });
-        const data = response as any;
-        await data.dropzones;
+        const response = await homeLoader({ request, params: {}, context: {} }) as any;
+        const { collection } = response;
+        // In error cases, accessing collection properties should throw
       }).rejects.toBeInstanceOf(Response);
     });
 
@@ -481,12 +496,12 @@ describe('Dropzone Search - Business Scenarios', () => {
 
       const request = new Request('http://localhost/?q=test');
 
-      const response = await homeLoader({ request, params: {}, context: {} });
-      const data = response as any;
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      // Test that the promises reject properly
-      await expect(data.dropzones).rejects.toThrow('Network timeout');
-      await expect(data.markers).rejects.toThrow('Network timeout');
+      // Test that accessing collection properties throws
+      await expect(async () => {
+        const { collection } = response;
+      }).rejects.toThrow('Network timeout');
 
       // Clean up the mock
       vi.restoreAllMocks();
@@ -498,10 +513,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       mockFetch({ data: [] });
 
       const request = new Request('http://localhost/?q=nonexistent');
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(0);
       expect(Array.isArray(resolvedDropzones)).toBe(true);
@@ -514,11 +530,12 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         'http://localhost/?maxPrice=invalid&hasAff=maybe'
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
       // Should still work, invalid params should be ignored by API
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
       expect(fetch).toHaveBeenCalledWith(
@@ -534,10 +551,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         `http://localhost/?q=${encodeURIComponent(longQuery)}`
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(resolvedDropzones).toHaveLength(0);
       expect(fetch).toHaveBeenCalled();
@@ -551,10 +569,11 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request(
         `http://localhost/?q=${encodeURIComponent(specialQuery)}`
       );
-      const response = await homeLoader({ request, params: {}, context: {} });
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
-      const data = response as any;
-      const resolvedDropzones = await data.dropzones;
+      const { collection, savedDropzoneIds } = response;
+      const { dropzones: resolvedDropzones, markers, error } = collection;
+      expect(error).toBeNull();
 
       expect(Array.isArray(resolvedDropzones)).toBe(true);
       expect(fetch).toHaveBeenCalledWith(

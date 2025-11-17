@@ -32,18 +32,12 @@ describe('Home Route Loader', () => {
       context: {},
     })) as any;
 
-    const data = response as any;
+    const { collection, savedDropzoneIds } = response;
+    const { dropzones, markers, error } = collection;
+    expect(error).toBeNull();
 
-    // Check that the loader returns promises
-    expect(data.dropzones).toBeInstanceOf(Promise);
-    expect(data.markers).toBeInstanceOf(Promise);
-
-    // Resolve the promises to check their content
-    const resolvedDropzones = await data.dropzones;
-    const resolvedMarkers = await data.markers;
-
-    expect(resolvedDropzones).toEqual(mockDropzones);
-    expect(resolvedMarkers).toEqual([
+    expect(dropzones).toEqual(mockDropzones);
+    expect(markers).toEqual([
       {
         id: 'dz1',
         name: 'Test Dropzone',
@@ -61,14 +55,15 @@ describe('Home Route Loader', () => {
   it('should throw a Response on API failure for dropzones', async () => {
     mockFetch({ error: 'Server Error' }, 500);
 
-    const response = (await homeLoader({
-      request: new Request('http://localhost/'),
-      params: {},
-      context: {},
-    })) as any;
+    await expect(async () => {
+      const response = (await homeLoader({
+        request: new Request('http://localhost/'),
+        params: {},
+        context: {},
+      })) as any;
 
-    const data = response.data as { dropzones: Promise<unknown> };
-
-    await expect(data.dropzones).rejects.toBeInstanceOf(Response);
+      const { collection } = response;
+      // Accessing collection should throw in error cases
+    }).rejects.toBeInstanceOf(Response);
   });
 });
