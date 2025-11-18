@@ -858,8 +858,13 @@ vi.mock('~/lib/auth', async (importOriginal) => {
 // No beforeAll setup needed - mocks are configured inline
 
 // Ensure that we clean up the JSDOM environment after each test.
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+
+  // Clear dropzone collection cache to prevent test interference
+  const { clearDropzoneCollectionCache } = await import('~/lib/data-loaders');
+  clearDropzoneCollectionCache();
+
   // Clear all mock stores
   mockStores.dropzones.clear();
   mockStores.sessions.clear();
