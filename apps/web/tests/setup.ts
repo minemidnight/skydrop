@@ -154,12 +154,15 @@ const mockPrisma = {
         id,
         createdAt: new Date(),
         updatedAt: new Date(),
-        // Add all optional fields with defaults
+        // Set ALL optional fields to null by default to match Prisma behavior
         altitude: null,
         averageRating: null,
-        reviewCount: 0,
+        reviewCount: null,
         rating: null,
-        indoorTunnel: false,
+        indoorTunnel: null,
+        city: null,
+        region: null,
+        description: null,
         ...args.data
       };
       mockStores.dropzones.set(id, data);
