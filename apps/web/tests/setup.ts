@@ -413,13 +413,19 @@ const mockPrisma = {
       }
 
       // Apply includes
-      if (args.include?.dropzone) {
+      if (args.include) {
         filtered = filtered.map((item: any) => {
-          const dropzone = mockStores.dropzones.get(item.dropzoneId);
-          return {
-            ...item,
-            dropzone: dropzone || null,
-          };
+          const result: any = { ...item };
+          if (args.include.dropzone && item.dropzoneId) {
+            result.dropzone = mockStores.dropzones.get(item.dropzoneId) || null;
+          }
+          if (args.include.session && item.sessionId) {
+            result.session = mockStores.sessions.get(item.sessionId) || null;
+          }
+          if (args.include.user && item.userId) {
+            result.user = mockStores.users.get(item.userId) || null;
+          }
+          return result;
         });
       }
 

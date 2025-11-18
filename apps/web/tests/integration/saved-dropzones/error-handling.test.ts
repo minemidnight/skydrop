@@ -50,15 +50,24 @@ describe('Error Handling and Data Consistency', () => {
 
   afterEach(async () => {
     // Cleanup
-    await prisma.savedDropzone.deleteMany({
-      where: {
-        OR: [{ userId: testUser.id }, { sessionId }],
-      },
-    });
-    await prisma.session.deleteMany({ where: { id: sessionId } });
+    // Check if testUser exists (some tests set it to null for cascade delete testing)
+    if (testUser) {
+      await prisma.savedDropzone.deleteMany({
+        where: {
+          OR: [{ userId: testUser.id }, { sessionId }],
+        },
+      });
+      await prisma.session.deleteMany({ where: { id: sessionId } });
+      await prisma.user.delete({ where: { id: testUser.id } });
+    } else {
+      // If testUser was deleted, just clean up by sessionId
+      await prisma.savedDropzone.deleteMany({
+        where: { sessionId },
+      });
+      await prisma.session.deleteMany({ where: { id: sessionId } });
+    }
     await prisma.dropzone.delete({ where: { id: testDropzone.id } });
     await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.user.delete({ where: { id: testUser.id } });
   });
 
   describe('Database Constraint Violations', () => {
