@@ -150,7 +150,18 @@ const mockPrisma = {
   dropzone: {
     create: vi.fn((args: any) => {
       const id = generateMockId();
-      const data = { id, createdAt: new Date(), updatedAt: new Date(), ...args.data };
+      const data = {
+        id,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        // Add all optional fields with defaults
+        altitude: null,
+        averageRating: null,
+        reviewCount: 0,
+        rating: null,
+        indoorTunnel: false,
+        ...args.data
+      };
       mockStores.dropzones.set(id, data);
       return Promise.resolve(data);
     }),
@@ -344,6 +355,15 @@ const mockPrisma = {
           if (args.where.sessionId && item.sessionId !== args.where.sessionId) return false;
           if (args.where.userId && item.userId !== args.where.userId) return false;
           if (args.where.dropzoneId && item.dropzoneId !== args.where.dropzoneId) return false;
+
+          // Support filtering by dropzone fields via relation
+          if (args.where.dropzone) {
+            const dropzone = mockStores.dropzones.get(item.dropzoneId);
+            if (!dropzone) return false;
+            if (args.where.dropzone.country && dropzone.country !== args.where.dropzone.country) return false;
+            if (args.where.dropzone.indoorTunnel !== undefined && dropzone.indoorTunnel !== args.where.dropzone.indoorTunnel) return false;
+          }
+
           if (args.where.OR) {
             const orMatch = args.where.OR.some((condition: any) => {
               if (condition.sessionId && item.sessionId === condition.sessionId) return true;
@@ -461,21 +481,33 @@ const mockPrisma = {
     deleteMany: vi.fn((args: any = {}) => {
       const items = Array.from(mockStores.savedDropzones.entries());
       let count = 0;
+
+      if (!args.where || Object.keys(args.where).length === 0) {
+        // Delete all if no where clause
+        count = mockStores.savedDropzones.size;
+        mockStores.savedDropzones.clear();
+        return Promise.resolve({ count });
+      }
+
       items.forEach(([id, item]: [string, any]) => {
         let shouldDelete = false;
-        if (args.where?.sessionId && item.sessionId === args.where.sessionId) {
-          shouldDelete = true;
-        }
-        if (args.where?.userId && item.userId === args.where.userId) {
-          shouldDelete = true;
-        }
-        if (args.where?.OR) {
+
+        // If OR condition exists, ONLY check OR conditions
+        if (args.where.OR) {
           shouldDelete = args.where.OR.some((condition: any) => {
             if (condition.sessionId && item.sessionId === condition.sessionId) return true;
+            if (condition.userId && item.userId === condition.userId) return true;
             if (condition.dropzoneId?.in && condition.dropzoneId.in.includes(item.dropzoneId)) return true;
             return false;
           });
+        } else {
+          // Otherwise check AND conditions
+          if (args.where.sessionId !== undefined && item.sessionId !== args.where.sessionId) return;
+          if (args.where.userId !== undefined && item.userId !== args.where.userId) return;
+          if (args.where.dropzoneId !== undefined && item.dropzoneId !== args.where.dropzoneId) return;
+          shouldDelete = true;
         }
+
         if (shouldDelete) {
           mockStores.savedDropzones.delete(id);
           count++;
