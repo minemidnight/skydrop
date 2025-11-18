@@ -154,7 +154,7 @@ const mockPrisma = {
         id,
         createdAt: new Date(),
         updatedAt: new Date(),
-        // Set ALL optional fields to null by default to match Prisma behavior
+        // Set optional fields to null/false by default to match Prisma behavior
         altitude: null,
         averageRating: null,
         reviewCount: null,
@@ -163,6 +163,9 @@ const mockPrisma = {
         city: null,
         region: null,
         description: null,
+        // Boolean fields default to false
+        hasAff: false,
+        isYearRound: false,
         ...args.data
       };
       mockStores.dropzones.set(id, data);
@@ -505,10 +508,20 @@ const mockPrisma = {
           });
         } else {
           // Otherwise check AND conditions
-          if (args.where.sessionId !== undefined && item.sessionId !== args.where.sessionId) return;
-          if (args.where.userId !== undefined && item.userId !== args.where.userId) return;
-          if (args.where.dropzoneId !== undefined && item.dropzoneId !== args.where.dropzoneId) return;
-          shouldDelete = true;
+          // First check if ALL conditions match
+          let matches = true;
+
+          if (args.where.id?.in !== undefined) {
+            if (!args.where.id.in.includes(id)) matches = false;
+          } else if (args.where.id !== undefined) {
+            if (item.id !== args.where.id) matches = false;
+          }
+
+          if (args.where.sessionId !== undefined && item.sessionId !== args.where.sessionId) matches = false;
+          if (args.where.userId !== undefined && item.userId !== args.where.userId) matches = false;
+          if (args.where.dropzoneId !== undefined && item.dropzoneId !== args.where.dropzoneId) matches = false;
+
+          shouldDelete = matches;
         }
 
         if (shouldDelete) {
