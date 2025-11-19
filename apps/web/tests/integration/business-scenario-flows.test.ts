@@ -228,14 +228,15 @@ describe('Business Scenario Flows', () => {
 
       const request = new Request('http://localhost/?q=test');
 
-      try {
-        const response = await homeLoader({ request, params: {}, context: {} }) as any;
-        const { collection } = response;
-        // In error cases, accessing collection properties should fail
-        expect.fail('Should have thrown an error');
-      } catch (error) {
-        expect(error).toBeInstanceOf(Response);
-      }
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
+      const { collection } = response;
+      const { dropzones, markers, error } = collection;
+
+      // Loader returns error object instead of throwing
+      expect(error).toBeTruthy();
+      expect(error.status).toBe(503);
+      expect(dropzones).toEqual([]);
+      expect(markers).toEqual([]);
     });
 
     it('should handle partial API failures (dropzones fail, markers succeed)', async () => {

@@ -481,11 +481,15 @@ describe('Dropzone Search - Business Scenarios', () => {
 
       const request = new Request('http://localhost/?q=test');
 
-      await expect(async () => {
-        const response = await homeLoader({ request, params: {}, context: {} }) as any;
-        const { collection } = response;
-        // In error cases, accessing collection properties should throw
-      }).rejects.toBeInstanceOf(Response);
+      const response = await homeLoader({ request, params: {}, context: {} }) as any;
+      const { collection } = response;
+      const { dropzones, markers, error } = collection;
+
+      // Loader returns error object instead of throwing
+      expect(error).toBeTruthy();
+      expect(error.status).toBe(500);
+      expect(dropzones).toEqual([]);
+      expect(markers).toEqual([]);
     });
 
     it('should handle network timeouts', async () => {
@@ -497,11 +501,14 @@ describe('Dropzone Search - Business Scenarios', () => {
       const request = new Request('http://localhost/?q=test');
 
       const response = await homeLoader({ request, params: {}, context: {} }) as any;
+      const { collection } = response;
+      const { dropzones, markers, error } = collection;
 
-      // Test that accessing collection properties throws
-      await expect(async () => {
-        const { collection } = response;
-      }).rejects.toThrow('Network timeout');
+      // Loader catches network errors and returns error object
+      expect(error).toBeTruthy();
+      expect(error.message).toContain('Network timeout');
+      expect(dropzones).toEqual([]);
+      expect(markers).toEqual([]);
 
       // Clean up the mock
       vi.restoreAllMocks();
