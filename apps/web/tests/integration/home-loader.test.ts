@@ -36,7 +36,21 @@ describe('Home Route Loader', () => {
     const { dropzones, markers, error } = collection;
     expect(error).toBeNull();
 
-    expect(dropzones).toEqual(mockDropzones);
+    // Loader returns preview fields only, not full dropzone data
+    expect(dropzones).toHaveLength(1);
+    expect(dropzones[0]).toMatchObject({
+      id: 'dz1',
+      name: 'Test Dropzone',
+      description: 'A great place for skydiving adventures.',
+      country: 'United States',
+      region: 'California',
+      city: 'Test City',
+      hasAff: true,
+      isYearRound: true,
+      indoorTunnel: false,
+      priceTandem: 250,
+    });
+
     expect(markers).toEqual([
       {
         id: 'dz1',
@@ -52,18 +66,23 @@ describe('Home Route Loader', () => {
     );
   });
 
-  it('should throw a Response on API failure for dropzones', async () => {
+  it('should return error in collection on API failure for dropzones', async () => {
     mockFetch({ error: 'Server Error' }, 500);
 
-    await expect(async () => {
-      const response = (await homeLoader({
-        request: new Request('http://localhost/'),
-        params: {},
-        context: {},
-      })) as any;
+    const response = (await homeLoader({
+      request: new Request('http://localhost/'),
+      params: {},
+      context: {},
+    })) as any;
 
-      const { collection } = response;
-      // Accessing collection should throw in error cases
-    }).rejects.toBeInstanceOf(Response);
+    const { collection } = response;
+    const { dropzones, markers, error } = collection;
+
+    // Loader returns error object instead of throwing
+    expect(error).toBeTruthy();
+    expect(error.status).toBe(500);
+    expect(error.message).toBe('Failed to fetch dropzones');
+    expect(dropzones).toEqual([]);
+    expect(markers).toEqual([]);
   });
 });
