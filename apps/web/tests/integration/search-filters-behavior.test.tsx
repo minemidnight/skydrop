@@ -13,37 +13,11 @@ import {
   act,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { mockFetch, resetMocks } from '@/test-utils';
 import { SearchFilters } from '~/components/SearchFilters';
-
-// Mock react-router-dom
-vi.mock('react-router-dom', async importOriginal => {
-  const actual = await importOriginal<typeof import('react-router-dom')>();
-  return {
-    ...actual,
-    Form: ({ children, ...props }: any) => <form {...props}>{children}</form>,
-    useSearchParams: () => {
-      const [searchParams, setSearchParams] = useState(
-        new URLSearchParams()
-      );
-      return [searchParams, setSearchParams];
-    },
-    useSubmit: () => (params: any) => {
-      // Mock submit function
-      // eslint-disable-next-line no-console
-      console.log('Submitting:', params);
-    },
-  };
-});
-
-// Mock hooks
-vi.mock('~/lib/hooks', () => ({
-  useDebounce: (value: any) => value,
-}));
 
 // Create a test router with SearchFilters
 const createTestRouter = (initialUrl = '/') => {

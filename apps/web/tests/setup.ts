@@ -830,22 +830,52 @@ const mockPrisma = {
     }),
   },
   $transaction: vi.fn(async (callback: any) => {
-    // Execute the transaction callback with a transaction client
-    // For mocking purposes, we use the same mock prisma client
-    const txClient = {
-      dropzone: mockPrisma.dropzone,
-      session: mockPrisma.session,
-      savedDropzone: mockPrisma.savedDropzone,
-      user: mockPrisma.user,
-      review: mockPrisma.review,
-      weatherData: mockPrisma.weatherData,
-      partnerApiKey: mockPrisma.partnerApiKey,
-      dropzoneSubmission: mockPrisma.dropzoneSubmission,
-      auditLog: mockPrisma.auditLog,
-      apiKeyUsageLog: mockPrisma.apiKeyUsageLog,
-      currencyRate: mockPrisma.currencyRate,
+    // Create snapshots of all stores for rollback
+    const snapshots = {
+      dropzones: new Map(mockStores.dropzones),
+      sessions: new Map(mockStores.sessions),
+      savedDropzones: new Map(mockStores.savedDropzones),
+      users: new Map(mockStores.users),
+      reviews: new Map(mockStores.reviews),
+      weatherData: new Map(mockStores.weatherData),
+      partnerApiKeys: new Map(mockStores.partnerApiKeys),
+      dropzoneSubmissions: new Map(mockStores.dropzoneSubmissions),
+      auditLogs: new Map(mockStores.auditLogs),
+      apiKeyUsageLogs: new Map(mockStores.apiKeyUsageLogs),
+      currencyRates: new Map(mockStores.currencyRates),
     };
-    return await callback(txClient);
+
+    try {
+      // Execute the transaction callback with a transaction client
+      const txClient = {
+        dropzone: mockPrisma.dropzone,
+        session: mockPrisma.session,
+        savedDropzone: mockPrisma.savedDropzone,
+        user: mockPrisma.user,
+        review: mockPrisma.review,
+        weatherData: mockPrisma.weatherData,
+        partnerApiKey: mockPrisma.partnerApiKey,
+        dropzoneSubmission: mockPrisma.dropzoneSubmission,
+        auditLog: mockPrisma.auditLog,
+        apiKeyUsageLog: mockPrisma.apiKeyUsageLog,
+        currencyRate: mockPrisma.currencyRate,
+      };
+      return await callback(txClient);
+    } catch (error) {
+      // Rollback: restore all stores to their snapshot state
+      mockStores.dropzones = snapshots.dropzones;
+      mockStores.sessions = snapshots.sessions;
+      mockStores.savedDropzones = snapshots.savedDropzones;
+      mockStores.users = snapshots.users;
+      mockStores.reviews = snapshots.reviews;
+      mockStores.weatherData = snapshots.weatherData;
+      mockStores.partnerApiKeys = snapshots.partnerApiKeys;
+      mockStores.dropzoneSubmissions = snapshots.dropzoneSubmissions;
+      mockStores.auditLogs = snapshots.auditLogs;
+      mockStores.apiKeyUsageLogs = snapshots.apiKeyUsageLogs;
+      mockStores.currencyRates = snapshots.currencyRates;
+      throw error;
+    }
   }),
   $connect: vi.fn(() => Promise.resolve()),
   $disconnect: vi.fn(() => Promise.resolve()),
