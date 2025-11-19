@@ -288,7 +288,8 @@ describe('Business Scenario Flows', () => {
 
       mockFetch({ data: manyDropzones });
 
-      const request = new Request('http://localhost/?q=United+States');
+      // Request with limit=100 to get all results (default is 20)
+      const request = new Request('http://localhost/?q=United+States&limit=100');
       const response = await homeLoader({ request, params: {}, context: {} }) as any;
 
       const { collection, savedDropzoneIds } = response;
