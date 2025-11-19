@@ -170,6 +170,19 @@ async function fetchDropzoneCollection(
       markers.push(dropzoneMarkerSchema.parse(dropzone));
     }
 
+    // If data was returned but all entries were invalid, treat as error
+    if (data.length > 0 && previews.length === 0) {
+      return {
+        previews: [],
+        markers: [],
+        total: 0,
+        error: {
+          status: 500,
+          message: 'Invalid dropzone data received',
+        },
+      };
+    }
+
     return {
       previews,
       markers,

@@ -81,7 +81,7 @@ describe('Home Route Loader', () => {
     // Loader returns error object instead of throwing
     expect(error).toBeTruthy();
     expect(error.status).toBe(500);
-    expect(error.message).toBe('Failed to fetch dropzones');
+    expect(error.message).toBe('Server Error'); // Uses error field from response
     expect(dropzones).toEqual([]);
     expect(markers).toEqual([]);
   });
