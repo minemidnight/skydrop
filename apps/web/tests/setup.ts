@@ -879,7 +879,18 @@ const mockPrisma = {
   }),
   $connect: vi.fn(() => Promise.resolve()),
   $disconnect: vi.fn(() => Promise.resolve()),
-  $queryRaw: vi.fn(() => Promise.resolve([])),
+  $queryRaw: vi.fn((query: any) => {
+    // Handle table introspection queries
+    if (query && query[0] && query[0].includes('information_schema.tables')) {
+      return Promise.resolve([
+        { table_name: 'Dropzone' },
+        { table_name: 'SavedDropzone' },
+        { table_name: 'Session' },
+        { table_name: 'User' },
+      ]);
+    }
+    return Promise.resolve([]);
+  }),
 };
 
 // Import the actual UserRole enum to re-export in the mock

@@ -66,8 +66,17 @@ describe('Error Handling and Data Consistency', () => {
       });
       await prisma.session.deleteMany({ where: { id: sessionId } });
     }
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
+    // Try to delete dropzones, but don't fail if they were already deleted by the test
+    try {
+      await prisma.dropzone.delete({ where: { id: testDropzone.id } });
+    } catch {
+      // Already deleted
+    }
+    try {
+      await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
+    } catch {
+      // Already deleted
+    }
   });
 
   describe('Database Constraint Violations', () => {
