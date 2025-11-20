@@ -127,6 +127,7 @@ export const dropzonePreviewSchema = dropzoneSchema.pick({
   city: true,
   hasAff: true,
   isYearRound: true,
+  indoorTunnel: true,
   priceTandem: true,
   pricing: true,
 });

@@ -1,30 +1,13 @@
 import { Card, CardContent, cn } from '@skydrop/ui';
 import { User, Heart, Settings } from 'lucide-react';
-import {
-  useLoaderData,
-  Outlet,
-  NavLink,
-  type LoaderFunctionArgs,
-} from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, NavLink } from 'react-router-dom';
 
 import { env } from '~/lib/env';
 
 interface Profile {
   name: string | null;
   email: string;
-}
-
-async function loadUserProfile(request: Request) {
-  const apiUrl = env.VITE_API_URL;
-  const response = await fetch(`${apiUrl}/api/profile/me`, {
-    headers: { Cookie: request.headers.get('Cookie') ?? '' },
-  });
-  if (!response.ok) throw response;
-  return response.json();
-}
-
-export async function loader({ request }: LoaderFunctionArgs) {
-  return { profile: await loadUserProfile(request) };
 }
 
 function ProfileSidebar({ profile }: { profile: Profile }) {
@@ -67,13 +50,43 @@ function ProfileSidebar({ profile }: { profile: Profile }) {
 
 
 export default function ProfileLayout() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadUserProfile = async () => {
+      setLoading(true);
+      try {
+        const apiUrl = env.VITE_API_URL;
+        const response = await fetch(`${apiUrl}/api/profile/me`, {
+          credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Failed to load profile');
+        const data = await response.json();
+        setProfile(data);
+      } catch (error) {
+        console.error('Failed to load profile:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadUserProfile();
+  }, []);
+
+  if (loading || !profile) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <p className="text-center text-gray-500">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         <div className="lg:col-span-1">
-          <ProfileSidebar profile={data.profile} />
+          <ProfileSidebar profile={profile} />
         </div>
         <div className="lg:col-span-3">
           <Outlet />

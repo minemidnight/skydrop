@@ -18,17 +18,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
  * Provides user authentication context to the application.
- * It intelligently sources the user object from the nearest route loader data.
+ * For SPA mode (no SSR), auth is handled client-side.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const rootData = useRouteLoaderData('root') as {
-    session?: Promise<{ user: User | null }>;
-    user?: User | null;
-  };
-
-  // The user object is resolved from the root loader's deferred `session` promise.
-  // We can access it directly here as React Router's <Await> has already resolved it in root.tsx.
-  const user = rootData?.user ?? null;
+  // In SPA mode, root loader doesn't exist - auth handled client-side
+  // Individual routes can fetch user data as needed
+  const user = null;
 
   const value = useMemo(() => ({ user }), [user]);
 

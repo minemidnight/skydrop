@@ -32,18 +32,26 @@ describe('Home Route Loader', () => {
       context: {},
     })) as any;
 
-    const data = response as any;
+    const { collection, savedDropzoneIds } = response;
+    const { dropzones, markers, error } = collection;
+    expect(error).toBeNull();
 
-    // Check that the loader returns promises
-    expect(data.dropzones).toBeInstanceOf(Promise);
-    expect(data.markers).toBeInstanceOf(Promise);
+    // Loader returns preview fields only, not full dropzone data
+    expect(dropzones).toHaveLength(1);
+    expect(dropzones[0]).toMatchObject({
+      id: 'dz1',
+      name: 'Test Dropzone',
+      description: 'A great place for skydiving adventures.',
+      country: 'United States',
+      region: 'California',
+      city: 'Test City',
+      hasAff: true,
+      isYearRound: true,
+      indoorTunnel: false,
+      priceTandem: 250,
+    });
 
-    // Resolve the promises to check their content
-    const resolvedDropzones = await data.dropzones;
-    const resolvedMarkers = await data.markers;
-
-    expect(resolvedDropzones).toEqual(mockDropzones);
-    expect(resolvedMarkers).toEqual([
+    expect(markers).toEqual([
       {
         id: 'dz1',
         name: 'Test Dropzone',
@@ -58,7 +66,7 @@ describe('Home Route Loader', () => {
     );
   });
 
-  it('should throw a Response on API failure for dropzones', async () => {
+  it('should return error in collection on API failure for dropzones', async () => {
     mockFetch({ error: 'Server Error' }, 500);
 
     const response = (await homeLoader({
@@ -67,8 +75,14 @@ describe('Home Route Loader', () => {
       context: {},
     })) as any;
 
-    const data = response.data as { dropzones: Promise<unknown> };
+    const { collection } = response;
+    const { dropzones, markers, error } = collection;
 
-    await expect(data.dropzones).rejects.toBeInstanceOf(Response);
+    // Loader returns error object instead of throwing
+    expect(error).toBeTruthy();
+    expect(error.status).toBe(500);
+    expect(error.message).toBe('Server Error'); // Uses error field from response
+    expect(dropzones).toEqual([]);
+    expect(markers).toEqual([]);
   });
 });

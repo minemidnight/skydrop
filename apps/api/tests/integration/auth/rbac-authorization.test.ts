@@ -15,6 +15,7 @@ import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { prisma } from '../../test-db';
+import { cleanupTestUser } from '../../helpers/safe-cleanup';
 
 describe('RBAC & Authorization', () => {
   let adminUser: User;
@@ -57,18 +58,11 @@ describe('RBAC & Authorization', () => {
   });
 
   afterEach(async () => {
-    await prisma.user.deleteMany({
-      where: {
-        id: {
-          in: [
-            adminUser.id,
-            moderatorUser.id,
-            regularUser.id,
-            superAdminUser.id,
-          ],
-        },
-      },
-    });
+    // Clean up all test users using safe cleanup
+    await cleanupTestUser(adminUser?.id);
+    await cleanupTestUser(moderatorUser?.id);
+    await cleanupTestUser(regularUser?.id);
+    await cleanupTestUser(superAdminUser?.id);
   });
 
   describe('Role Hierarchy and Permissions', () => {

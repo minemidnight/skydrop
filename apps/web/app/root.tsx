@@ -5,17 +5,14 @@ import {
   Meta,
   Outlet,
   Scripts,
-  useLoaderData,
   type LinksFunction,
-  type LoaderFunctionArgs,
 } from 'react-router-dom';
 
 
 import { RouteErrorBoundary } from '~/components/ErrorBoundary';
 import { Header } from '~/components/Header';
 import { TopLoader } from '~/components/TopLoader';
-import { AuthProvider, getSession } from '~/lib/auth';
-import { env } from '~/lib/env';
+import { AuthProvider } from '~/lib/auth';
 import './tailwind.css';
 
 export const links: LinksFunction = () => [
@@ -31,28 +28,8 @@ export const links: LinksFunction = () => [
   },
 ];
 
-async function loadLocations() {
-  try {
-    const response = await fetch(`${env.VITE_API_URL}/api/dropzones/locations`);
-    if (!response.ok) return {};
-    const data = await response.json();
-    return data.data ?? {};
-  } catch {
-    return {};
-  }
-}
-
-export async function loader({ request }: LoaderFunctionArgs) {
-  const sessionPromise = getSession(request);
-  const locationsPromise = loadLocations();
-  return {
-    session: await sessionPromise,
-    locations: await locationsPromise,
-  };
-}
-
-// Add id to the root route for easy access with useRouteLoaderData
-export const id = 'root';
+// Root loader removed - locations are fetched client-side in Header component
+// Session management moved to individual routes that need it
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -72,14 +49,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const data = useLoaderData() as any;
-
   return (
     <AuthProvider>
       <div className="min-h-screen flex flex-col">
         <TopLoader />
         <Suspense fallback={<Header locations={{}} />}>
-          <Header locations={data.locations} />
+          <Header locations={{}} />
         </Suspense>
         <main className="flex-grow">
           <Outlet />

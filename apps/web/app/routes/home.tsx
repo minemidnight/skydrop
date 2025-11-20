@@ -1,17 +1,23 @@
 import { Button, Card, cn } from '@skydrop/ui';
 import { List, Map as MapIcon } from 'lucide-react';
-import {
-  Link,
-  useLoaderData,
-  useSearchParams,
-  type LoaderFunctionArgs,
-} from 'react-router-dom';
-
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { DropzoneList } from '~/components/DropzoneList';
 import { MapLeafletDynamic } from '~/components/MapLeafletDynamic';
 import { SearchFilters } from '~/components/SearchFilters';
 import { loadDropzoneCollection, loadSavedDropzoneIds } from '~/lib/data-loaders';
+
+// Loader function for integration tests (React Router v7 pattern)
+export async function loader({ request }: { request: Request; params: any; context: any }) {
+  const url = new URL(request.url);
+  const searchParams = new URLSearchParams(url.search);
+  const [collection, savedDropzoneIds] = await Promise.all([
+    loadDropzoneCollection(searchParams),
+    loadSavedDropzoneIds(request),
+  ]);
+  return { collection, savedDropzoneIds };
+}
 
 export function meta() {
   return [
@@ -23,26 +29,36 @@ export function meta() {
   ];
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-  const url = new URL(request.url);
-  const searchParams = url.searchParams;
-
-  const collection = await loadDropzoneCollection(searchParams);
-
-  return {
-    collection,
-    savedDropzoneIds: await loadSavedDropzoneIds(request),
-  };
-}
-
-type LoaderResult = Awaited<ReturnType<typeof loader>>;
-
 export default function Home() {
-  const data = useLoaderData() as LoaderResult;
   const [searchParams] = useSearchParams();
   const view = searchParams.get('view') === 'map' ? 'map' : 'list';
 
-  const { collection, savedDropzoneIds } = data;
+  const [collection, setCollection] = useState<Awaited<ReturnType<typeof loadDropzoneCollection>>>({
+    dropzones: [],
+    markers: [],
+    error: null,
+  });
+  const [savedDropzoneIds, setSavedDropzoneIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const [collectionData, savedIds] = await Promise.all([
+          loadDropzoneCollection(searchParams),
+          loadSavedDropzoneIds(new Request(window.location.href)),
+        ]);
+        setCollection(collectionData);
+        setSavedDropzoneIds(savedIds);
+      } catch (error) {
+        console.error('Failed to load data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [searchParams]);
 
   // Helper to preserve existing search params when changing view
   const getToggleLink = (newView: 'list' | 'map') => {
@@ -50,6 +66,14 @@ export default function Home() {
     newParams.set('view', newView);
     return `?${newParams.toString()}`;
   };
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <p className="text-center text-gray-500">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <>

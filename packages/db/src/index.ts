@@ -1,9 +1,14 @@
+import { createRequire } from 'module';
 import {
   PrismaClient as PostgresPrismaClient,
   Prisma as PostgresPrisma,
 } from './generated/client/index.js';
 // Export all types and enums from the generated Postgres client by default
+// This includes the Prisma namespace for both type and value usage
 export * from './generated/client/index.js';
+
+// Create require function for ESM compatibility
+const require = createRequire(import.meta.url);
 
 type PrismaClientMap = {
   postgres?: PostgresPrismaClient;
@@ -35,7 +40,8 @@ let prismaModule: PrismaModule = {
 
 if (isSqlite) {
   try {
-    prismaModule = (await import('./generated/sqlite-client/index.js')) as PrismaModule;
+    // Use require for CommonJS compatibility (avoid top-level await issues with tsx)
+    prismaModule = require('./generated/sqlite-client/index.js') as unknown as PrismaModule;
   } catch (error) {
     if (isModuleNotFoundError(error)) {
       throw new Error(
@@ -48,7 +54,6 @@ if (isSqlite) {
 }
 
 const PrismaClientCtor = prismaModule.PrismaClient;
-const PrismaNamespace = prismaModule.Prisma;
 
 if (!globalForPrisma.prismaClients) {
   globalForPrisma.prismaClients = {};
@@ -70,4 +75,5 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export const prisma = prismaInstance as PostgresPrismaClient;
-export { PrismaNamespace as Prisma };
+// Note: Prisma namespace is exported via 'export type { Prisma }' at the top
+// PrismaNamespace is used internally but not exported to avoid shadowing the namespace

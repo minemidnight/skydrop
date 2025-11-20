@@ -16,13 +16,10 @@ import {
   useToastStore,
 } from '@skydrop/ui';
 import { Check, Eye, Inbox, Star, X } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Await,
   useFetcher,
-  useLoaderData,
   type ActionFunctionArgs,
-  type LoaderFunctionArgs,
 } from 'react-router-dom';
 
 import { env } from '~/lib/env';
@@ -42,15 +39,6 @@ interface ActionData {
   error?: string;
   intent?: 'approve' | 'reject';
   reviewId?: string;
-}
-
-export async function loader({ request }: LoaderFunctionArgs) {
-  const response = await fetch(`${env.VITE_API_URL}/api/admin/reviews`, {
-    headers: { Cookie: request.headers.get('Cookie') ?? '' },
-  });
-  if (!response.ok) throw response;
-  const reviews = await response.json();
-  return { reviews };
 }
 
 export async function action({
@@ -231,24 +219,41 @@ function ReviewsTable({ reviews: initialReviews }: { reviews: Review[] }) {
 }
 
 export default function AdminReviewsPage() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadReviews = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(`${env.VITE_API_URL}/api/admin/reviews`, {
+          credentials: 'include',
+        });
+        if (!response.ok) throw new Error('Failed to load reviews');
+        const data = await response.json();
+        setReviews(data);
+      } catch (error) {
+        console.error('Failed to load reviews:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadReviews();
+  }, []);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <h1 className="text-2xl font-bold mb-6">Pending Reviews</h1>
       <Card>
         <CardContent className="p-0">
-          <Suspense
-            fallback={
-              <div className="p-6 text-center text-gray-500">
-                Loading reviews...
-              </div>
-            }
-          >
-            <Await resolve={data.reviews}>
-              {reviews => <ReviewsTable reviews={reviews} />}
-            </Await>
-          </Suspense>
+          {loading ? (
+            <div className="p-6 text-center text-gray-500">
+              Loading reviews...
+            </div>
+          ) : (
+            <ReviewsTable reviews={reviews} />
+          )}
         </CardContent>
       </Card>
     </div>

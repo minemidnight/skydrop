@@ -1,24 +1,11 @@
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@skydrop/ui';
 import { AlertTriangle, Home, ArrowLeft } from 'lucide-react';
-import { useRouteError, isRouteErrorResponse, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 export function RouteErrorBoundary() {
-  const error = useRouteError();
-
-  let title = 'Something went wrong';
-  let message = 'We encountered an unexpected error. Please try again later.';
-
-  if (isRouteErrorResponse(error)) {
-    if (error.status === 404) {
-      title = 'Page Not Found';
-      message = "Sorry, we couldn't find the page you're looking for.";
-    } else {
-      title = `Error ${error.status}`;
-      message = error.statusText ?? 'An unexpected error occurred.';
-    }
-  } else if (error instanceof Error) {
-    message = error.message;
-  }
+  // Simplified error boundary without useRouteError for SSR compatibility
+  const title = 'Something went wrong';
+  const message = 'We encountered an unexpected error. Please try again later.';
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">

@@ -47,15 +47,18 @@ describe('Registered User Saved Dropzones', () => {
 
   afterEach(async () => {
     // Cleanup in proper order due to foreign key constraints
-    await prisma.savedDropzone.deleteMany({
-      where: { userId: testUser.id },
-    });
-    await prisma.session.deleteMany({
-      where: { userId: testUser.id },
-    });
+    // Check if testUser exists (some tests set it to null for cascade delete testing)
+    if (testUser) {
+      await prisma.savedDropzone.deleteMany({
+        where: { userId: testUser.id },
+      });
+      await prisma.session.deleteMany({
+        where: { userId: testUser.id },
+      });
+      await prisma.user.delete({ where: { id: testUser.id } });
+    }
     await prisma.dropzone.delete({ where: { id: testDropzone.id } });
     await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.user.delete({ where: { id: testUser.id } });
   });
 
   describe('User-based Save Operations', () => {

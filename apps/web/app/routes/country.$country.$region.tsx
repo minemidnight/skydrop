@@ -1,9 +1,6 @@
 import { unslugify } from '@skydrop/utils';
-import {
-  useLoaderData,
-  type LoaderFunctionArgs,
-} from 'react-router-dom';
-
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 import { LocationPage } from '~/components/LocationPage';
 import {
@@ -27,31 +24,52 @@ export function meta({
   ];
 }
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
-  const { country, region } = params;
-  if (!country || !region) {
-    throw new Response('Not Found', { status: 404 });
-  }
-
-  const countryName = unslugify(country);
-  const regionName = unslugify(region);
-
-  const searchParams = new URLSearchParams();
-  searchParams.set('country', countryName);
-  searchParams.set('region', regionName);
-
-  const collection = await loadDropzoneCollection(searchParams);
-
-  return {
-    collection,
-    savedDropzoneIds: await loadSavedDropzoneIds(request),
-    countryName,
-    regionName,
-  };
-}
-
 export default function RegionPage() {
-  const data = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const { country, region } = useParams<{ country: string; region: string }>();
+  const [data, setData] = useState<{
+    collection: Awaited<ReturnType<typeof loadDropzoneCollection>>;
+    savedDropzoneIds: string[];
+    countryName: string;
+    regionName: string;
+  } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!country || !region) return;
+
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const countryName = unslugify(country);
+        const regionName = unslugify(region);
+
+        const searchParams = new URLSearchParams();
+        searchParams.set('country', countryName);
+        searchParams.set('region', regionName);
+
+        const [collection, savedDropzoneIds] = await Promise.all([
+          loadDropzoneCollection(searchParams),
+          loadSavedDropzoneIds(new Request(window.location.href)),
+        ]);
+
+        setData({ collection, savedDropzoneIds, countryName, regionName });
+      } catch (error) {
+        console.error('Failed to load region data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [country, region]);
+
+  if (loading || !data) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <p className="text-center text-gray-500">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <LocationPage

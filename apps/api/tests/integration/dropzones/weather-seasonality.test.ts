@@ -21,10 +21,16 @@ describe('Weather & Seasonality', () => {
   });
 
   afterEach(async () => {
-    await prisma.weatherData.deleteMany({
-      where: { dropzoneId: testDropzone.id },
-    });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
+    try {
+      if (testDropzone?.id) {
+        await prisma.weatherData.deleteMany({
+          where: { dropzoneId: testDropzone.id },
+        });
+        await prisma.dropzone.delete({ where: { id: testDropzone.id } });
+      }
+    } catch (error) {
+      // Ignore cleanup errors
+    }
   });
 
   it('should store weather data by month', async () => {

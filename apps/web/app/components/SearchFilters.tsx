@@ -1,21 +1,22 @@
 import { Button, Card, Input, Label, Switch } from '@skydrop/ui';
 import { Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Form, useSearchParams, useSubmit } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 import { useDebounce } from '~/lib/hooks';
 
 export function SearchFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const submit = useSubmit();
   const [query, setQuery] = useState(searchParams.get('q') ?? '');
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') ?? '');
   const debouncedQuery = useDebounce(query, 300);
+  const debouncedMaxPrice = useDebounce(maxPrice, 500);
 
   const hasActiveFilters = Array.from(searchParams.keys()).some(
     key => key !== 'view' && searchParams.get(key)
   );
 
-  // Effect to submit form when debounced query changes
+  // Effect to update search params when debounced query changes
   useEffect(() => {
     const currentQuery = searchParams.get('q') ?? '';
     if (debouncedQuery !== currentQuery) {
@@ -33,9 +34,37 @@ export function SearchFilters() {
     }
   }, [debouncedQuery, searchParams, setSearchParams]);
 
-  // Handle immediate changes for switches and price
-  const handleImmediateChange = (form: HTMLFormElement) => {
-    submit(form, { replace: true });
+  // Effect to update search params when debounced price changes
+  useEffect(() => {
+    const currentPrice = searchParams.get('maxPrice') ?? '';
+    if (debouncedMaxPrice !== currentPrice) {
+      setSearchParams(
+        prev => {
+          if (debouncedMaxPrice) {
+            prev.set('maxPrice', debouncedMaxPrice);
+          } else {
+            prev.delete('maxPrice');
+          }
+          return prev;
+        },
+        { replace: true }
+      );
+    }
+  }, [debouncedMaxPrice, searchParams, setSearchParams]);
+
+  // Handle switch toggle changes
+  const handleSwitchChange = (name: string, checked: boolean) => {
+    setSearchParams(
+      prev => {
+        if (checked) {
+          prev.set(name, 'true');
+        } else {
+          prev.delete(name);
+        }
+        return prev;
+      },
+      { replace: true }
+    );
   };
 
   const handleClear = () => {
@@ -45,19 +74,13 @@ export function SearchFilters() {
       newParams.set('view', view);
     }
     setQuery('');
+    setMaxPrice('');
     setSearchParams(newParams, { replace: true });
   };
 
   return (
     <Card className="p-6">
-      <Form
-        role="search"
-        onChange={e => {
-          if ((e.target as any).name !== 'q') {
-            handleImmediateChange(e.currentTarget);
-          }
-        }}
-      >
+      <div role="search">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="md:col-span-2 lg:col-span-1">
             <Label htmlFor="search-input">Search</Label>
@@ -81,8 +104,8 @@ export function SearchFilters() {
               type="number"
               name="maxPrice"
               placeholder="e.g., 300"
-              defaultValue={searchParams.get('maxPrice') ?? ''}
-              onBlur={e => handleImmediateChange(e.currentTarget.form!)}
+              value={maxPrice}
+              onChange={e => setMaxPrice(e.target.value)}
             />
           </div>
         </div>
@@ -91,13 +114,8 @@ export function SearchFilters() {
             <Switch
               id="hasAff"
               name="hasAff"
-              value="true"
               checked={searchParams.get('hasAff') === 'true'}
-              onCheckedChange={() =>
-                handleImmediateChange(
-                  document.querySelector('form[role="search"]')!
-                )
-              }
+              onCheckedChange={checked => handleSwitchChange('hasAff', checked)}
             />
             <Label htmlFor="hasAff">AFF Program</Label>
           </div>
@@ -105,13 +123,8 @@ export function SearchFilters() {
             <Switch
               id="isYearRound"
               name="isYearRound"
-              value="true"
               checked={searchParams.get('isYearRound') === 'true'}
-              onCheckedChange={() =>
-                handleImmediateChange(
-                  document.querySelector('form[role="search"]')!
-                )
-              }
+              onCheckedChange={checked => handleSwitchChange('isYearRound', checked)}
             />
             <Label htmlFor="isYearRound">Open Year-Round</Label>
           </div>
@@ -119,13 +132,8 @@ export function SearchFilters() {
             <Switch
               id="indoorTunnel"
               name="indoorTunnel"
-              value="true"
               checked={searchParams.get('indoorTunnel') === 'true'}
-              onCheckedChange={() =>
-                handleImmediateChange(
-                  document.querySelector('form[role="search"]')!
-                )
-              }
+              onCheckedChange={checked => handleSwitchChange('indoorTunnel', checked)}
             />
             <Label htmlFor="indoorTunnel">Indoor Tunnel</Label>
           </div>
@@ -141,7 +149,7 @@ export function SearchFilters() {
             </Button>
           )}
         </div>
-      </Form>
+      </div>
     </Card>
   );
 }

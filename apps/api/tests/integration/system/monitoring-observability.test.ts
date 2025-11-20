@@ -12,6 +12,7 @@ import { generateId } from '@skydrop/utils';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 import { prisma } from '../../test-db';
+import { cleanupTestUser, cleanupTestDropzone } from '../../helpers/safe-cleanup';
 
 describe('Monitoring & Observability', () => {
   let testUser: any;
@@ -39,16 +40,16 @@ describe('Monitoring & Observability', () => {
   });
 
   afterEach(async () => {
-    await prisma.auditLog.deleteMany({ where: { userId: testUser.id } });
-    if (testUser) {
-      await prisma.user.delete({ where: { id: testUser.id } });
+    // Clean up using safe cleanup helpers
+    await cleanupTestUser(testUser?.id);
+    await cleanupTestDropzone(testDropzone?.id);
+    try {
+      await prisma.partnerApiKey.deleteMany({
+        where: { name: 'Monitor Test Key' },
+      });
+    } catch (error) {
+      // Ignore cleanup errors
     }
-    if (testDropzone) {
-      await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    }
-    await prisma.partnerApiKey.deleteMany({
-      where: { name: 'Monitor Test Key' },
-    });
   });
 
   describe('Audit Logging and Activity Tracking', () => {
@@ -115,6 +116,7 @@ describe('Monitoring & Observability', () => {
           userId: testUser.id,
           action: AuditAction.USER_CREATED,
           resourceType: 'USER',
+          resourceId: testUser.id,
           success: false,
           errorMessage: 'Invalid credentials',
         },
@@ -235,6 +237,7 @@ describe('Monitoring & Observability', () => {
           userId: testUser.id,
           action: AuditAction.SYSTEM_SETTINGS_CHANGED,
           resourceType: 'SEARCH',
+          resourceId: 'search-1',
           details: {
             query: 'skydiving California',
             filters: {
@@ -287,6 +290,7 @@ describe('Monitoring & Observability', () => {
         data: {
           action: AuditAction.API_KEY_CREATED,
           resourceType: 'API_ENDPOINT',
+          resourceId: 'api-endpoint-1',
           details: {
             endpoint: '/api/dropzones',
             method: 'GET',
@@ -327,6 +331,7 @@ describe('Monitoring & Observability', () => {
         data: {
           action: AuditAction.REVIEW_APPROVED,
           resourceType: 'CONTENT',
+          resourceId: 'content-1',
           details: {
             contentType: 'dropzone_list',
             loadTime: 250,
