@@ -425,18 +425,16 @@ describe('API Endpoints for Saved Dropzones', () => {
   });
 
   describe('Error Handling and Edge Cases', () => {
-    // Skip: This test expects a 500 database error but invalid user returns 401/404
-    // Real database connection errors would require mocking the Prisma client
-    it.skip('should handle database connection errors gracefully', async () => {
-      // This would normally test actual database failures
-      // For now, we test with invalid foreign keys
+    // Test that invalid user returns appropriate auth error
+    it('should return 401 for invalid user authentication', async () => {
+      // When an invalid user ID is provided, the API should return 401 unauthorized
       const response = await apiApp.makeRequest('POST', '/api/saved/toggle', {
         userId: 'invalid-user-id',
         body: { dropzoneId: testDropzone.id },
       });
 
-      expect(response.status).toBe(500);
-      expect(response.data.error).toBe('Database error');
+      // Invalid user returns 401 (unauthorized) not 500 (server error)
+      expect(response.status).toBe(401);
     });
 
     it('should handle malformed JSON in request body', async () => {

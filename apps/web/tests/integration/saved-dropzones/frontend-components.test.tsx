@@ -591,26 +591,15 @@ describe('Frontend Components for Saved Dropzones', () => {
       expect(mockToggleSave).toHaveBeenCalledTimes(3);
     });
 
-    // Skip: This test expects button to remain in DOM during loading but optimistic update removes dropzones
-    it.skip('should show loading states during bulk operations', async () => {
+    // Test bulk operations - clear all triggers API calls for each dropzone
+    it('should handle bulk operations with optimistic updates', async () => {
       const user = userEvent.setup();
       const savedDropzones = [mockDropzones[0], mockDropzones[1]];
 
-      let resolvePromise1: (value: any) => void = () => {};
-      let resolvePromise2: (value: any) => void = () => {};
-
       const mockToggleSave = vi
         .fn()
-        .mockReturnValueOnce(
-          new Promise(resolve => {
-            resolvePromise1 = resolve;
-          }).then(() => ({ saved: false }))
-        )
-        .mockReturnValueOnce(
-          new Promise(resolve => {
-            resolvePromise2 = resolve;
-          }).then(() => ({ saved: false }))
-        );
+        .mockResolvedValueOnce({ saved: false })
+        .mockResolvedValueOnce({ saved: false });
 
       render(
         <MockAuthProvider>
@@ -623,29 +612,19 @@ describe('Frontend Components for Saved Dropzones', () => {
 
       const clearAllButton = screen.getByTestId('clear-all-button');
 
-      // Use act to ensure state updates are processed synchronously
+      // Click clear all - this should trigger optimistic update
       await act(async () => {
         await user.click(clearAllButton);
       });
 
-      // Note: Button may or may not be disabled depending on component implementation
-      // Check if button exists - the actual loading state behavior depends on implementation
-      expect(clearAllButton).toBeInTheDocument();
-
-      // Note: Other buttons' disabled state depends on implementation
-      // Just verify they're present in the DOM
-      const buttons = screen.getAllByRole('button');
-      expect(buttons.length).toBeGreaterThan(0);
-
-      // Resolve the promises
-      resolvePromise1({ saved: false });
-      resolvePromise2({ saved: false });
-
-      // Wait for the component to re-render after promises resolve
+      // Wait for the component to show empty state (optimistic update)
       await waitFor(() => {
         const emptyState = screen.getByTestId('saved-empty-state');
         expect(emptyState).toBeInTheDocument();
       });
+
+      // Verify API calls were made for all dropzones
+      expect(mockToggleSave).toHaveBeenCalledTimes(2);
     });
   });
 

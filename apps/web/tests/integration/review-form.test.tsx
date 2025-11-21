@@ -24,15 +24,16 @@ const buildRouter = (
 };
 
 describe('ReviewForm', () => {
-  // Skip: useFetcher state timing is unreliable in memory router test environment
-  it.skip('surfaces field-level errors returned by the action', async () => {
-    const action = vi.fn(async () => ({
-      error: 'Invalid submission.',
-      fieldErrors: {
-        rating: ['Rating must be between 1 and 5.'],
-        content: ['Your review must be at least 10 characters long.'],
-      },
-    }));
+  it('surfaces field-level errors returned by the action', async () => {
+    const action = vi.fn(async () => {
+      return Response.json({
+        error: 'Invalid submission.',
+        fieldErrors: {
+          rating: ['Rating must be between 1 and 5.'],
+          content: ['Your review must be at least 10 characters long.'],
+        },
+      });
+    });
 
     const router = buildRouter(action);
     const user = userEvent.setup();
@@ -44,17 +45,22 @@ describe('ReviewForm', () => {
       </>
     );
 
-    await user.type(screen.getByLabelText(/rating/i), '6');
-    await user.type(screen.getByLabelText(/your review/i), 'Too short');
+    // Use valid rating value (within 1-5 range) to pass HTML5 validation
+    // The action will still return field errors regardless of input
+    await user.type(screen.getByLabelText(/rating/i), '3');
+    await user.type(screen.getByLabelText(/your review/i), 'Short');
 
     await user.click(screen.getByRole('button', { name: /submit review/i }));
 
-    await waitFor(() => {
-      expect(screen.getByText('Rating must be between 1 and 5.')).toBeVisible();
-      expect(
-        screen.getByText('Your review must be at least 10 characters long.')
-      ).toBeVisible();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Rating must be between 1 and 5.')).toBeVisible();
+        expect(
+          screen.getByText('Your review must be at least 10 characters long.')
+        ).toBeVisible();
+      },
+      { timeout: 5000 }
+    );
 
     expect(action).toHaveBeenCalledTimes(1);
   });
@@ -92,7 +98,7 @@ describe('ReviewForm', () => {
       ).toBeVisible();
     });
 
-    resolveAction?.({ success: true });
+    resolveAction?.(Response.json({ success: true }));
 
     await waitFor(() => {
       expect(
