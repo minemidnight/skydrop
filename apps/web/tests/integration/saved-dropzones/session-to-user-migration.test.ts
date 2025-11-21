@@ -66,9 +66,9 @@ describe('Session to User Migration', () => {
     await prisma.user.deleteMany({
       where: { email: { contains: 'migration-test' } },
     });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone3.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone3.id } });
   });
 
   describe('Basic Migration Scenarios', () => {

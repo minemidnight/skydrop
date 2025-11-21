@@ -49,26 +49,45 @@ describe('Session to User Migration', () => {
   });
 
   afterEach(async () => {
-    // Cleanup in proper order
-    await prisma.savedDropzone.deleteMany({
-      where: {
-        OR: [
-          { sessionId },
-          {
-            dropzoneId: {
-              in: [testDropzone.id, testDropzone2.id, testDropzone3.id],
-            },
-          },
-        ],
-      },
-    });
-    await prisma.session.deleteMany({ where: { id: sessionId } });
-    await prisma.user.deleteMany({
-      where: { email: { contains: 'migration-test' } },
-    });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone3.id } });
+    // Cleanup in proper order - use try/catch to avoid errors if records don't exist
+    try {
+      const dropzoneIds = [
+        testDropzone?.id,
+        testDropzone2?.id,
+        testDropzone3?.id,
+      ].filter(Boolean);
+
+      await prisma.savedDropzone.deleteMany({
+        where: {
+          OR: [
+            { sessionId },
+            { dropzoneId: { in: dropzoneIds } },
+          ],
+        },
+      });
+    } catch (_e) { /* ignore */ }
+
+    try {
+      await prisma.session.deleteMany({ where: { id: sessionId } });
+    } catch (_e) { /* ignore */ }
+
+    try {
+      await prisma.user.deleteMany({
+        where: { email: { contains: 'migration-test' } },
+      });
+    } catch (_e) { /* ignore */ }
+
+    try {
+      const dropzoneIds = [
+        testDropzone?.id,
+        testDropzone2?.id,
+        testDropzone3?.id,
+      ].filter(Boolean);
+
+      if (dropzoneIds.length > 0) {
+        await prisma.dropzone.deleteMany({ where: { id: { in: dropzoneIds } } });
+      }
+    } catch (_e) { /* ignore */ }
   });
 
   describe('Basic Migration Scenarios', () => {

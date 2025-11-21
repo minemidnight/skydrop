@@ -55,10 +55,10 @@ describe('Registered User Saved Dropzones', () => {
       await prisma.session.deleteMany({
         where: { userId: testUser.id },
       });
-      await prisma.user.delete({ where: { id: testUser.id } });
+      await prisma.user.deleteMany({ where: { id: testUser.id } });
     }
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
   });
 
   describe('User-based Save Operations', () => {

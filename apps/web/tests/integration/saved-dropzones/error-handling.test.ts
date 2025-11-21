@@ -58,7 +58,7 @@ describe('Error Handling and Data Consistency', () => {
         },
       });
       await prisma.session.deleteMany({ where: { id: sessionId } });
-      await prisma.user.delete({ where: { id: testUser.id } });
+      await prisma.user.deleteMany({ where: { id: testUser.id } });
     } else {
       // If testUser was deleted, just clean up by sessionId
       await prisma.savedDropzone.deleteMany({
@@ -66,17 +66,9 @@ describe('Error Handling and Data Consistency', () => {
       });
       await prisma.session.deleteMany({ where: { id: sessionId } });
     }
-    // Try to delete dropzones, but don't fail if they were already deleted by the test
-    try {
-      await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    } catch {
-      // Already deleted
-    }
-    try {
-      await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    } catch {
-      // Already deleted
-    }
+    // Delete dropzones (deleteMany doesn't throw if record doesn't exist)
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
   });
 
   describe('Database Constraint Violations', () => {

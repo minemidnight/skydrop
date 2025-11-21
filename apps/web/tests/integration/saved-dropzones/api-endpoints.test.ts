@@ -140,9 +140,9 @@ describe('API Endpoints for Saved Dropzones', () => {
       },
     });
     await prisma.session.deleteMany({ where: { id: sessionId } });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.user.delete({ where: { id: testUser.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
+    await prisma.user.deleteMany({ where: { id: testUser.id } });
   });
 
   describe('GET /api/saved - Retrieve Saved Dropzones', () => {
