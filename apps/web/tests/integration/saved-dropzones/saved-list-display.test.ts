@@ -295,8 +295,8 @@ describe('Saved List Display', () => {
       expect(dropzone?.city).toBeNull();
       expect(dropzone?.region).toBeNull();
       expect(dropzone?.description).toBeNull();
-      expect(dropzone?.hasAff).toBe(false); // Default value
-      expect(dropzone?.isYearRound).toBe(false); // Default value
+      expect(dropzone?.hasAff).toBe(true); // Schema default is true
+      expect(dropzone?.isYearRound).toBe(true); // Schema default is true
       expect(dropzone?.rating).toBeNull();
       // reviewCount is not available in the schema, skip this check
 
