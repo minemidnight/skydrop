@@ -515,7 +515,8 @@ describe('Saved List Display', () => {
       });
 
       expect(remaining).toHaveLength(2);
-      expect(remaining.map(s => s.dropzone.name)).toEqual([
+      // Order is not guaranteed by database, so sort for comparison
+      expect(remaining.map(s => s.dropzone.name).sort()).toEqual([
         'Alpine Skydiving Center',
         'Mountain Peak Skydiving',
       ]);
