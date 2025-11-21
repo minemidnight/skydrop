@@ -382,9 +382,9 @@ describe('Registered User Saved Dropzones', () => {
         expect(queryTime).toBeLessThan(100); // Should be fast due to indexing
       } finally {
         // Cleanup performance test dropzones
-        await Promise.all(
-          dropzones.map(dz => prisma.dropzone.delete({ where: { id: dz.id } }))
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: dropzones.map(dz => dz.id) } },
+        });
       }
     });
   });

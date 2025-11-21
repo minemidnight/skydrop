@@ -140,8 +140,8 @@ describe('Saved Dropzones - Complete Integration Test Suite', () => {
         await prisma.savedDropzone.deleteMany({
           where: { userId: testUser.id },
         });
-        await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-        await prisma.user.delete({ where: { id: testUser.id } });
+        await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+        await prisma.user.deleteMany({ where: { id: testUser.id } });
       }
     });
   });
@@ -252,8 +252,8 @@ describe('Saved Dropzones - Complete Integration Test Suite', () => {
         await prisma.savedDropzone.deleteMany({
           where: { userId: testUser.id },
         });
-        await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-        await prisma.user.delete({ where: { id: testUser.id } });
+        await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+        await prisma.user.deleteMany({ where: { id: testUser.id } });
       }
     });
 
@@ -313,12 +313,10 @@ describe('Saved Dropzones - Complete Integration Test Suite', () => {
         expect(page1).toHaveLength(10);
         expect(page2).toHaveLength(10);
       } finally {
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
-        await prisma.user.delete({ where: { id: testUser.id } });
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
+        await prisma.user.deleteMany({ where: { id: testUser.id } });
       }
     });
   });
@@ -375,9 +373,8 @@ describe('Saved Dropzones - Complete Integration Test Suite', () => {
         await prisma.savedDropzone.deleteMany({
           where: { userId: { in: [user1.id, user2.id] } },
         });
-        await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-        await prisma.user.delete({ where: { id: user1.id } });
-        await prisma.user.delete({ where: { id: user2.id } });
+        await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+        await prisma.user.deleteMany({ where: { id: { in: [user1.id, user2.id] } } });
       }
     });
 
@@ -429,7 +426,7 @@ describe('Saved Dropzones - Complete Integration Test Suite', () => {
         await prisma.session.deleteMany({
           where: { id: { in: [session1.id, session2.id] } },
         });
-        await prisma.dropzone.delete({ where: { id: testDropzone.id } });
+        await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
       }
     });
   });

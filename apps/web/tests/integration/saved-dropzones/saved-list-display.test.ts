@@ -301,7 +301,7 @@ describe('Saved List Display', () => {
       // reviewCount is not available in the schema, skip this check
 
       // Cleanup
-      await prisma.dropzone.delete({ where: { id: minimalDropzone.id } });
+      await prisma.dropzone.deleteMany({ where: { id: minimalDropzone.id } });
     });
   });
 
@@ -375,11 +375,9 @@ describe('Saved List Display', () => {
         expect(uniqueIds.size).toBe(allIds.length); // No duplicates
       } finally {
         // Cleanup performance test dropzones
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
 
@@ -646,7 +644,7 @@ describe('Saved List Display', () => {
       });
 
       // Delete the dropzone (cascade should remove saved entry)
-      await prisma.dropzone.delete({ where: { id: testDropzones[0].id } });
+      await prisma.dropzone.deleteMany({ where: { id: testDropzones[0].id } });
       // Remove from test array to prevent cleanup issues
       testDropzones = testDropzones.slice(1);
 
@@ -700,11 +698,9 @@ describe('Saved List Display', () => {
         expect(totalCount).toBe(50);
       } finally {
         // Cleanup stress test dropzones
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });

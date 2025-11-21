@@ -280,7 +280,7 @@ describe('Error Handling and Data Consistency', () => {
       });
 
       // Delete the dropzone (should cascade delete the save)
-      await prisma.dropzone.delete({ where: { id: testDropzone.id } });
+      await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
 
       // Verify save was cascade deleted
       const orphanedSave = await prisma.savedDropzone.findUnique({
@@ -439,11 +439,9 @@ describe('Error Handling and Data Consistency', () => {
         expect(saves).toHaveLength(100);
       } finally {
         // Cleanup
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
 
@@ -493,11 +491,9 @@ describe('Error Handling and Data Consistency', () => {
 
         expect(allSaves).toHaveLength(50);
       } finally {
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });
@@ -534,7 +530,7 @@ describe('Error Handling and Data Consistency', () => {
         expect(savedWithDropzone?.dropzone.name).toBe('');
         expect(savedWithDropzone?.dropzone.description).toBeNull();
       } finally {
-        await prisma.dropzone.delete({ where: { id: edgeCaseDropzone.id } });
+        await prisma.dropzone.deleteMany({ where: { id: edgeCaseDropzone.id } });
       }
     });
 
@@ -592,7 +588,7 @@ describe('Error Handling and Data Consistency', () => {
         expect(savedWithDropzone?.dropzone.name).toBe('🪂 Sküdiving Çenter 🚁');
         expect(savedWithDropzone?.dropzone.country).toBe('Ñórwäÿ');
       } finally {
-        await prisma.dropzone.delete({ where: { id: unicodeDropzone.id } });
+        await prisma.dropzone.deleteMany({ where: { id: unicodeDropzone.id } });
       }
     });
   });

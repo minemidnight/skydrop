@@ -231,7 +231,7 @@ describe('Guest User Saved Dropzones', () => {
       expect(savedDropzones[1]?.dropzone.name).toBe('Guest Test Dropzone 2');
 
       // Cleanup additional dropzone
-      await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
+      await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
     });
   });
 

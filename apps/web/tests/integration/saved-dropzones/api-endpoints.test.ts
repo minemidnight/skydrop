@@ -244,11 +244,9 @@ describe('API Endpoints for Saved Dropzones', () => {
         expect(response.data).toHaveLength(20);
         expect(queryTime).toBeLessThan(100); // Should be efficient
       } finally {
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });
@@ -545,11 +543,9 @@ describe('API Endpoints for Saved Dropzones', () => {
         expect(response.status).toBe(200);
         expect(operationTime).toBeLessThan(100); // Should still be fast
       } finally {
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });
