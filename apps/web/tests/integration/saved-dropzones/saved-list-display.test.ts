@@ -35,9 +35,7 @@ describe('Saved List Display', () => {
           description: 'Premier skydiving experience with mountain views',
           hasAff: true,
           isYearRound: true,
-          altitude: 15000,
-          averageRating: 4.8,
-          reviewCount: 156,
+          altitudeMeters: 15000,
           rating: 4.8,
         },
       }),
@@ -52,9 +50,7 @@ describe('Saved List Display', () => {
           description: 'Amazing ocean views and perfect weather year-round',
           hasAff: false,
           isYearRound: true,
-          altitude: 10000,
-          averageRating: 4.6,
-          reviewCount: 89,
+          altitudeMeters: 10000,
           rating: 4.6,
         },
       }),
@@ -69,9 +65,7 @@ describe('Saved List Display', () => {
           description: 'Spectacular mountain and forest views',
           hasAff: true,
           isYearRound: false,
-          altitude: 18000,
-          averageRating: 4.9,
-          reviewCount: 203,
+          altitudeMeters: 18000,
           rating: 4.9,
         },
       }),
@@ -86,9 +80,7 @@ describe('Saved List Display', () => {
           description: 'Clear desert skies and unique landscape views',
           hasAff: true,
           isYearRound: true,
-          altitude: 12000,
-          averageRating: 4.5,
-          reviewCount: 67,
+          altitudeMeters: 12000,
           rating: 4.5,
         },
       }),
@@ -103,9 +95,7 @@ describe('Saved List Display', () => {
           description: 'Historic European location with castle views',
           hasAff: false,
           isYearRound: false,
-          altitude: 8000,
-          averageRating: 4.3,
-          reviewCount: 42,
+          altitudeMeters: 8000,
           rating: 4.3,
         },
       }),
@@ -113,14 +103,24 @@ describe('Saved List Display', () => {
   });
 
   afterEach(async () => {
-    // Cleanup
-    await prisma.savedDropzone.deleteMany({
-      where: { userId: testUser.id },
-    });
-    await prisma.user.delete({ where: { id: testUser.id } });
-    await Promise.all(
-      testDropzones.map(dz => prisma.dropzone.delete({ where: { id: dz.id } }))
-    );
+    // Cleanup - use deleteMany/try-catch to avoid errors if already cleaned up
+    try {
+      await prisma.savedDropzone.deleteMany({
+        where: { userId: testUser?.id },
+      });
+    } catch (_e) { /* ignore */ }
+    try {
+      if (testUser?.id) {
+        await prisma.user.deleteMany({ where: { id: testUser.id } });
+      }
+    } catch (_e) { /* ignore */ }
+    try {
+      if (testDropzones?.length) {
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: testDropzones.map(dz => dz.id) } },
+        });
+      }
+    } catch (_e) { /* ignore */ }
   });
 
   describe('Basic List Display', () => {
@@ -167,9 +167,8 @@ describe('Saved List Display', () => {
         description: 'Premier skydiving experience with mountain views',
         hasAff: true,
         isYearRound: true,
-        altitude: 15000,
-        averageRating: 4.8,
-        reviewCount: 156,
+        altitudeMeters: 15000,
+        rating: 4.8,
       });
     });
 
