@@ -24,6 +24,17 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
+    "@storybook/addon-a11y": "^8.4.7",
+    "@storybook/addon-essentials": "^8.4.7",
+    "@storybook/addon-interactions": "^8.4.7",
+    "@storybook/addon-links": "^8.4.7",
+    "@storybook/addon-viewport": "^8.4.7",
+    "@storybook/manager-api": "^8.4.7",
+    "@storybook/react": "^8.4.7",
+    "@storybook/react-vite": "^8.4.7",
+    "@storybook/test": "^8.4.7",
+    "@storybook/theming": "^8.4.7",
+    "storybook": "^8.4.7",
     "@skydrop/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "^4.1.1",
     "@testing-library/jest-dom": "^6.6.3",
@@ -65,7 +76,10 @@
     "test:ui": "vitest --ui",
     "test:unit": "vitest run tests/unit --passWithNoTests",
     "test:watch": "vitest",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build",
+    "test-storybook": "test-storybook"
   },
   "type": "module"
 }
