@@ -1,7 +1,7 @@
-import { PrismaClient } from '../src/generated/client';
-import { importUspaDropzones } from '../src/seed/uspa-importer';
+import { PrismaClient } from '../src/generated/client/client.js';
+import { importUspaDropzones } from '../src/seed/uspa-importer.js';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL } as any);
 
 async function main(): Promise<void> {
   const result = await importUspaDropzones(prisma);

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const projectRoot = join(__dirname, '..');
-const prismaDir = join(projectRoot, 'packages/db/prisma');
+const prismaDir = join(projectRoot, 'packages/db/prisma/schema');
 const baseSchemaPath = join(prismaDir, 'schema.prisma');
 const generatedRoot = join(projectRoot, 'packages/db/src/generated');
 type GeneratedTarget = {
@@ -32,7 +32,7 @@ const generatedTargets: GeneratedTarget[] = [
     ensure: () => runDbScript('db:generate-sqlite-client'),
   },
 ];
-const requiredFiles = ['index.js', 'index.d.ts', 'package.json'] as const;
+const requiredFiles = ['client.ts'] as const;
 
 function collectSchemaFiles(dir: string): string[] {
   const entries = readdirSync(dir, { withFileTypes: true });

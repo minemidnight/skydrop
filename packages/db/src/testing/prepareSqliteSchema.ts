@@ -10,7 +10,7 @@ export interface PrepareSqliteSchemaOptions {
   generatorOutput?: string;
 }
 
-const PRISMA_DIR_SEGMENTS = ['packages', 'db', 'prisma'];
+const PRISMA_DIR_SEGMENTS = ['packages', 'db', 'prisma', 'schema'];
 const DEFAULT_TMP_DIR_SEGMENTS = ['packages', 'db', 'prisma-test-tmp'];
 
 /**

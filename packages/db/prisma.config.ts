@@ -1,8 +1,8 @@
-import path from 'node:path';
+import { defineConfig } from '@prisma/config';
 
-export default {
-  schema: path.join('prisma'),
-  migrations: {
-    path: path.join('prisma', 'migrations'),
+export default defineConfig({
+  datasource: {
+    url: process.env.DATABASE_URL ?? '',
   },
-};
+  schema: 'prisma/schema',
+});

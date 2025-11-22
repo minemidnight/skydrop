@@ -34,7 +34,7 @@ spec:
       containers:
         - name: web
           image: skydrop-web:local
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 47200

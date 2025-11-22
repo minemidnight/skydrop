@@ -3,25 +3,25 @@
   "description": "Kubernetes infrastructure management for SkyDrop",
   "version": "1.0.0",
   "dependencies": {
-    "@1password/sdk": "0.3.1",
-    "chalk": "^5.3.0",
-    "commander": "14.0.1",
-    "execa": "^9.5.2",
-    "fs-extra": "^11.2.0",
-    "inquirer": "^12.0.0",
+    "@1password/sdk": "0.4.0-beta.2",
+    "chalk": "^5.6.2",
+    "commander": "14.0.2",
+    "execa": "^9.6.0",
+    "fs-extra": "^11.3.2",
+    "inquirer": "^13.0.1",
     "node-fetch": "^3.3.2",
     "ora": "9.0.0",
-    "yaml": "^2.4.1"
+    "yaml": "^2.8.1"
   },
   "devDependencies": {
     "@skydrop/eslint-config": "workspace:*",
     "@skydrop/tsconfig": "workspace:*",
     "@types/fs-extra": "^11.0.4",
-    "@types/inquirer": "^9.0.7",
-    "@types/node": "24.6.0",
-    "eslint": "^9.35.0",
-    "tsx": "^4.20.5",
-    "typescript": "5.9.2"
+    "@types/inquirer": "^9.0.9",
+    "@types/node": "24.10.1",
+    "eslint": "^9.39.1",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -31,7 +31,11 @@
     "build": "echo 'No infrastructure scripts to build'",
     "dev": "tsc --watch",
     "lint": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "setup:local": "tsx scripts/setup-local.ts",
+    "cluster:start": "k3d cluster start skydrop",
+    "cluster:stop": "k3d cluster stop skydrop",
+    "deploy:local": "kubectl apply -k local"
   },
   "type": "module"
 }

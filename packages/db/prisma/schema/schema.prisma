@@ -1,0 +1,14 @@
+// Main schema file for the SkyDrop project.
+// This file contains the datasource and generator for Prisma.
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider        = "prisma-client"
+  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
+  // Generate the client into a predictable location within our package
+  output          = "../../src/generated/client"
+  previewFeatures = ["prismaSchemaFolder"]
+}

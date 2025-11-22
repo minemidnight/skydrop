@@ -267,7 +267,7 @@ adminRoutes.post(
 
       return c.json(updatedSubmission);
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && (error as any).code === 'P2025') {
         return c.json(
           { error: 'Pending submission not found or already processed' },
           404

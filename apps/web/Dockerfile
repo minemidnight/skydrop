@@ -32,7 +32,8 @@ COPY --from=builder /app/package.json ./
 COPY --from=builder /app/pnpm-lock.yaml ./
 
 # Copy the built application from the 'builder' stage.
-COPY --from=builder --chown=skydrop:nodejs /app/apps/web/build ./build
+# Copy the built application from the 'builder' stage.
+COPY --from=builder --chown=skydrop:nodejs /app/apps/web/dist ./dist
 COPY --from=builder --chown=skydrop:nodejs /app/apps/web/public ./public
 COPY --from=builder --chown=skydrop:nodejs /app/apps/web/package.json ./package.json
 
@@ -43,5 +44,5 @@ USER skydrop
 
 EXPOSE 47200
 
-# The React Router server is the entrypoint for the web app.
-CMD ["node", "build/server/index.js"]
+# Serve the static files using 'serve'
+CMD ["./node_modules/.bin/serve", "-s", "dist", "-l", "47200"]

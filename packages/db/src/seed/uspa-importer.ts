@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Prisma, PrismaClient } from '../generated/client/index.js';
+import type { Prisma, PrismaClient } from '../generated/client/client.js';
 
 export interface ProcessedDropzone {
   id: string;

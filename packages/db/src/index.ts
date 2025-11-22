@@ -2,13 +2,13 @@ import { createRequire } from 'module';
 import {
   PrismaClient as PostgresPrismaClient,
   Prisma as PostgresPrisma,
-} from './generated/client/index.js';
+} from './generated/client/client.js';
 // Export all types and enums from the generated Postgres client by default
 // This includes the Prisma namespace for both type and value usage
-export * from './generated/client/index.js';
+export * from './generated/client/client.js';
 
 // Create require function for ESM compatibility
-const require = createRequire(import.meta.url);
+const requireModule = createRequire(import.meta.url);
 
 type PrismaClientMap = {
   postgres?: PostgresPrismaClient;
@@ -41,7 +41,7 @@ let prismaModule: PrismaModule = {
 if (isSqlite) {
   try {
     // Use require for CommonJS compatibility (avoid top-level await issues with tsx)
-    prismaModule = require('./generated/sqlite-client/index.js') as unknown as PrismaModule;
+    prismaModule = requireModule('./generated/sqlite-client/index.js') as unknown as PrismaModule;
   } catch (error) {
     if (isModuleNotFoundError(error)) {
       throw new Error(
@@ -64,11 +64,12 @@ const existingClient = globalForPrisma.prismaClients[clientKey];
 const prismaInstance =
   existingClient ??
   new PrismaClientCtor({
+    datasourceUrl: process.env.DATABASE_URL,
     log:
       process.env.NODE_ENV === 'development'
         ? ['query', 'error', 'warn']
         : ['error'],
-  });
+  } as any);
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prismaClients[clientKey] = prismaInstance;

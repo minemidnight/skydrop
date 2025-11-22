@@ -9,16 +9,20 @@ interface WaitOptions {
   logMessage?: string;
 }
 
+import { execSync } from 'node:child_process';
+
 export async function waitForMagicLink(
   email: string,
   options: WaitOptions = {},
 ): Promise<string> {
   const logPath = process.env.E2E_API_LOG_PATH;
-  if (!logPath) {
-    throw new Error('E2E_API_LOG_PATH environment variable is not set.');
+  const k8sNamespace = process.env.E2E_KUBERNETES_NAMESPACE;
+
+  if (!logPath && !k8sNamespace) {
+    throw new Error('Neither E2E_API_LOG_PATH nor E2E_KUBERNETES_NAMESPACE environment variable is set.');
   }
 
-  const resolvedLogPath = path.resolve(logPath);
+  const resolvedLogPath = logPath ? path.resolve(logPath) : null;
   const timeoutMs = options.timeoutMs ?? 15000;
   const startedAt = options.startTime ?? Date.now();
   const logMessage = options.logMessage ?? MAGIC_LINK_LOG_MESSAGE;
@@ -29,9 +33,14 @@ export async function waitForMagicLink(
   while (Date.now() < deadline) {
     let content = '';
     try {
-      content = await fs.readFile(resolvedLogPath, 'utf8');
+      if (resolvedLogPath) {
+        content = await fs.readFile(resolvedLogPath, 'utf8');
+      } else if (k8sNamespace) {
+        // Fetch logs from the API pod
+        content = execSync(`kubectl logs -n ${k8sNamespace} -l app=api --tail=100`, { encoding: 'utf8' });
+      }
     } catch {
-      // File may not exist yet; wait and retry
+      // File may not exist yet or kubectl failed; wait and retry
     }
 
     if (content) {
@@ -87,7 +96,7 @@ export async function waitForMagicLink(
       }
     }
 
-    await new Promise(resolve => setTimeout(resolve, 250));
+    await new Promise(resolve => setTimeout(resolve, 1000)); // Poll every 1s for k8s to avoid spamming
   }
 
   throw new Error(`Magic link for ${email} not found within ${timeoutMs}ms.`);

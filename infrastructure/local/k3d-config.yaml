@@ -8,7 +8,7 @@ agents: 2
 kubeAPI:
   host: "127.0.0.1"
   hostIP: "127.0.0.1"
-  hostPort: "6443"
+  hostPort: "6444"
 image: rancher/k3s:v1.29.1-k3s2
 ports:
   # HTTP
@@ -35,7 +35,7 @@ env:
 options:
   k3d:
     wait: true
-    timeout: "60s"
+    timeout: "120s"
     disableLoadbalancer: false
   k3s:
     extraArgs:
@@ -50,5 +50,5 @@ registries:
   create:
     name: skydrop-registry
     host: "127.0.0.1"
-    hostPort: "5001"
+    hostPort: "5002"
 # Note: Volumes removed for portability. Docker images are built and imported instead.

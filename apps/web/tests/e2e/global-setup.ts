@@ -45,6 +45,9 @@ async function runCommand(
 }
 
 export default async function globalSetup(_config: FullConfig) {
+  if (process.env.E2E_SKIP_LOCAL_SETUP) {
+    return;
+  }
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
   const repoRoot = path.resolve(__dirname, '../../../..');

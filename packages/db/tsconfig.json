@@ -2,7 +2,11 @@
   "extends": "@skydrop/tsconfig/base.json",
   "compilerOptions": {
     "outDir": "dist",
-    "rootDir": "."
+    "rootDir": ".",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "declaration": false,
+    "declarationMap": false
   },
   "include": [
     "src/**/*.ts",

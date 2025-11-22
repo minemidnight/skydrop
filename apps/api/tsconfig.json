@@ -12,7 +12,9 @@
       "@skydrop/utils": ["../../packages/utils/src/index.ts"],
       "@skydrop/utils/*": ["../../packages/utils/src/*"]
     },
-    "types": ["@cloudflare/workers-types", "node", "vitest/globals"]
+    "types": ["@cloudflare/workers-types", "node", "vitest/globals"],
+    "declaration": false,
+    "declarationMap": false
   },
   "include": ["src/**/*", "tests/**/*"],
   "exclude": ["node_modules", "dist"]

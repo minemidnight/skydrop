@@ -24,6 +24,7 @@ export default defineConfig({
     baseURL: APP_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    ignoreHTTPSErrors: true,
   },
   projects: [
     {

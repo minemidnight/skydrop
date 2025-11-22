@@ -11,7 +11,7 @@ const __dirname = dirname(__filename);
 
 const repoRoot = join(__dirname, '..', '..', '..');
 const packageRoot = join(repoRoot, 'packages', 'db');
-const tmpSchemaDir = join(packageRoot, 'prisma-sqlite-tmp');
+const tmpSchemaDir = join(packageRoot, 'prisma-sqlite-tmp/schema');
 const tmpDbDir = join(packageRoot, '.tmp');
 const tmpDbPath = join(tmpDbDir, 'sqlite-client.db');
 
@@ -20,7 +20,7 @@ mkdirSync(tmpDbDir, { recursive: true });
 const sqliteSchemaDir = prepareSqliteSchema({
   projectRoot: repoRoot,
   targetDir: tmpSchemaDir,
-  generatorOutput: '../src/generated/sqlite-client',
+  generatorOutput: '../../src/generated/sqlite-client',
 });
 
 type ExecEnv = NodeJS.ProcessEnv & {

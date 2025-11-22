@@ -22,7 +22,7 @@ jobs:
           cache-dependency-path: "pnpm-lock.yaml"
 
       - name: Enable Corepack
-        run: corepack enable pnpm
+        run: corepack enable 
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile

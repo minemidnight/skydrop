@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { PrismaClient } from '../src/generated/client';
+import type { PrismaClient } from '../src/generated/client/client.js';
 import {
   cleanPhoneNumber,
   convertProcessedDropzones,
@@ -13,7 +13,7 @@ import {
   normaliseCountryName,
   resolveProcessedDatasetPath,
   type ProcessedDataset,
-} from '../src/seed/uspa-importer';
+} from '../src/seed/uspa-importer.js';
 
 const tempPaths: string[] = [];
 

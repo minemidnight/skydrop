@@ -17,6 +17,8 @@ spec:
         - app.local.skydrop.zone
         - api.local.skydrop.zone
         - admin.local.skydrop.zone
+        - app.127.0.0.1.nip.io
+        - api.127.0.0.1.nip.io
       secretName: skydrop-tls
   rules:
     # Main application
@@ -30,9 +32,29 @@ spec:
                 name: skydrop-web
                 port:
                   name: http
+    - host: app.127.0.0.1.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: skydrop-web
+                port:
+                  name: http
 
     # API service
     - host: api.local.skydrop.zone
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: skydrop-api
+                port:
+                  name: http
+    - host: api.127.0.0.1.nip.io
       http:
         paths:
           - path: /

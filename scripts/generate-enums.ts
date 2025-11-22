@@ -9,8 +9,8 @@ import {
 import { join, dirname } from 'path';
 
 const projectRoot = join(__dirname, '..');
-const prismaModelsPath = join(projectRoot, 'packages/db/prisma');
-const basePrismaPath = join(projectRoot, 'packages/db/prisma/schema.prisma');
+const prismaModelsPath = join(projectRoot, 'packages/db/prisma/schema');
+const basePrismaPath = join(projectRoot, 'packages/db/prisma/schema/schema.prisma');
 const outputPath = join(projectRoot, 'packages/types/src/generated/enums.ts');
 
 function findPrismaFiles(dir: string): string[] {
