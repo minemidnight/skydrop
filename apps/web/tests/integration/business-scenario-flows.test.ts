@@ -224,7 +224,7 @@ describe('Business Scenario Flows', () => {
   describe('User Journey: Error Recovery', () => {
     it('should handle API failures gracefully during search', async () => {
       // Scenario: API is temporarily unavailable
-      mockFetch({ error: 'Service Temporarily Unavailable' }, 503);
+      mockFetch({ error: 'Service Temporarily Unavailable' }, { status: 503, ok: false });
 
       const request = new Request('http://localhost/?q=test');
 

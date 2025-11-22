@@ -11,7 +11,10 @@ describe('Submit Dropzone Page', () => {
       {
         path: '/submit',
         element: <SubmitPage />,
-        action: () => Promise.resolve(actionResponse),
+        action: async () => {
+          // Return a Response object like the real action does
+          return Response.json(actionResponse);
+        },
       },
     ];
     const router = createMemoryRouter(routes, { initialEntries: ['/submit'] });
@@ -31,14 +34,22 @@ describe('Submit Dropzone Page', () => {
     };
     const { user } = await renderSubmitPage(actionResponse);
 
+    // Fill required fields to allow form submission (browser validation)
+    await user.type(screen.getByLabelText(/dropzone name/i), 'AB'); // Too short - action returns error
+    await user.type(screen.getByLabelText(/country/i), 'USA');
+    await user.type(screen.getByLabelText(/your email/i), 'test@example.com');
+
     const submitButton = screen.getByRole('button', {
       name: /submit dropzone/i,
     });
     await user.click(submitButton);
 
-    await waitFor(() => {
-      expect(screen.getByText('Name is required')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Name is required')).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
   });
 
   it('should show a success message after a valid submission', async () => {
@@ -54,8 +65,11 @@ describe('Submit Dropzone Page', () => {
     });
     await user.click(submitButton);
 
-    await waitFor(() => {
-      expect(screen.getByText('Submission Received!')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Submission Received!')).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
   });
 });

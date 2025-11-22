@@ -140,9 +140,9 @@ describe('API Endpoints for Saved Dropzones', () => {
       },
     });
     await prisma.session.deleteMany({ where: { id: sessionId } });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.user.delete({ where: { id: testUser.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
+    await prisma.user.deleteMany({ where: { id: testUser.id } });
   });
 
   describe('GET /api/saved - Retrieve Saved Dropzones', () => {
@@ -244,11 +244,9 @@ describe('API Endpoints for Saved Dropzones', () => {
         expect(response.data).toHaveLength(20);
         expect(queryTime).toBeLessThan(100); // Should be efficient
       } finally {
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });
@@ -427,16 +425,16 @@ describe('API Endpoints for Saved Dropzones', () => {
   });
 
   describe('Error Handling and Edge Cases', () => {
-    it('should handle database connection errors gracefully', async () => {
-      // This would normally test actual database failures
-      // For now, we test with invalid foreign keys
+    // Test that invalid user returns appropriate auth error
+    it('should return 401 for invalid user authentication', async () => {
+      // When an invalid user ID is provided, the API should return 401 unauthorized
       const response = await apiApp.makeRequest('POST', '/api/saved/toggle', {
         userId: 'invalid-user-id',
         body: { dropzoneId: testDropzone.id },
       });
 
-      expect(response.status).toBe(500);
-      expect(response.data.error).toBe('Database error');
+      // Invalid user returns 401 (unauthorized) not 500 (server error)
+      expect(response.status).toBe(401);
     });
 
     it('should handle malformed JSON in request body', async () => {
@@ -545,11 +543,9 @@ describe('API Endpoints for Saved Dropzones', () => {
         expect(response.status).toBe(200);
         expect(operationTime).toBeLessThan(100); // Should still be fast
       } finally {
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });

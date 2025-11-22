@@ -35,9 +35,7 @@ describe('Saved List Display', () => {
           description: 'Premier skydiving experience with mountain views',
           hasAff: true,
           isYearRound: true,
-          altitude: 15000,
-          averageRating: 4.8,
-          reviewCount: 156,
+          altitudeMeters: 15000,
           rating: 4.8,
         },
       }),
@@ -52,9 +50,7 @@ describe('Saved List Display', () => {
           description: 'Amazing ocean views and perfect weather year-round',
           hasAff: false,
           isYearRound: true,
-          altitude: 10000,
-          averageRating: 4.6,
-          reviewCount: 89,
+          altitudeMeters: 10000,
           rating: 4.6,
         },
       }),
@@ -69,9 +65,7 @@ describe('Saved List Display', () => {
           description: 'Spectacular mountain and forest views',
           hasAff: true,
           isYearRound: false,
-          altitude: 18000,
-          averageRating: 4.9,
-          reviewCount: 203,
+          altitudeMeters: 18000,
           rating: 4.9,
         },
       }),
@@ -86,9 +80,7 @@ describe('Saved List Display', () => {
           description: 'Clear desert skies and unique landscape views',
           hasAff: true,
           isYearRound: true,
-          altitude: 12000,
-          averageRating: 4.5,
-          reviewCount: 67,
+          altitudeMeters: 12000,
           rating: 4.5,
         },
       }),
@@ -103,9 +95,7 @@ describe('Saved List Display', () => {
           description: 'Historic European location with castle views',
           hasAff: false,
           isYearRound: false,
-          altitude: 8000,
-          averageRating: 4.3,
-          reviewCount: 42,
+          altitudeMeters: 8000,
           rating: 4.3,
         },
       }),
@@ -113,14 +103,24 @@ describe('Saved List Display', () => {
   });
 
   afterEach(async () => {
-    // Cleanup
-    await prisma.savedDropzone.deleteMany({
-      where: { userId: testUser.id },
-    });
-    await prisma.user.delete({ where: { id: testUser.id } });
-    await Promise.all(
-      testDropzones.map(dz => prisma.dropzone.delete({ where: { id: dz.id } }))
-    );
+    // Cleanup - use deleteMany/try-catch to avoid errors if already cleaned up
+    try {
+      await prisma.savedDropzone.deleteMany({
+        where: { userId: testUser?.id },
+      });
+    } catch (_e) { /* ignore */ }
+    try {
+      if (testUser?.id) {
+        await prisma.user.deleteMany({ where: { id: testUser.id } });
+      }
+    } catch (_e) { /* ignore */ }
+    try {
+      if (testDropzones?.length) {
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: testDropzones.map(dz => dz.id) } },
+        });
+      }
+    } catch (_e) { /* ignore */ }
   });
 
   describe('Basic List Display', () => {
@@ -167,9 +167,8 @@ describe('Saved List Display', () => {
         description: 'Premier skydiving experience with mountain views',
         hasAff: true,
         isYearRound: true,
-        altitude: 15000,
-        averageRating: 4.8,
-        reviewCount: 156,
+        altitudeMeters: 15000,
+        rating: 4.8,
       });
     });
 
@@ -296,13 +295,13 @@ describe('Saved List Display', () => {
       expect(dropzone?.city).toBeNull();
       expect(dropzone?.region).toBeNull();
       expect(dropzone?.description).toBeNull();
-      expect(dropzone?.hasAff).toBe(false); // Default value
-      expect(dropzone?.isYearRound).toBe(false); // Default value
+      expect(dropzone?.hasAff).toBe(true); // Schema default is true
+      expect(dropzone?.isYearRound).toBe(true); // Schema default is true
       expect(dropzone?.rating).toBeNull();
       // reviewCount is not available in the schema, skip this check
 
       // Cleanup
-      await prisma.dropzone.delete({ where: { id: minimalDropzone.id } });
+      await prisma.dropzone.deleteMany({ where: { id: minimalDropzone.id } });
     });
   });
 
@@ -376,11 +375,9 @@ describe('Saved List Display', () => {
         expect(uniqueIds.size).toBe(allIds.length); // No duplicates
       } finally {
         // Cleanup performance test dropzones
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
 
@@ -518,7 +515,8 @@ describe('Saved List Display', () => {
       });
 
       expect(remaining).toHaveLength(2);
-      expect(remaining.map(s => s.dropzone.name)).toEqual([
+      // Order is not guaranteed by database, so sort for comparison
+      expect(remaining.map(s => s.dropzone.name).sort()).toEqual([
         'Alpine Skydiving Center',
         'Mountain Peak Skydiving',
       ]);
@@ -647,7 +645,7 @@ describe('Saved List Display', () => {
       });
 
       // Delete the dropzone (cascade should remove saved entry)
-      await prisma.dropzone.delete({ where: { id: testDropzones[0].id } });
+      await prisma.dropzone.deleteMany({ where: { id: testDropzones[0].id } });
       // Remove from test array to prevent cleanup issues
       testDropzones = testDropzones.slice(1);
 
@@ -701,11 +699,9 @@ describe('Saved List Display', () => {
         expect(totalCount).toBe(50);
       } finally {
         // Cleanup stress test dropzones
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });

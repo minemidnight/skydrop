@@ -66,9 +66,9 @@ describe('Session to User Migration', () => {
     await prisma.user.deleteMany({
       where: { email: { contains: 'migration-test' } },
     });
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone3.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone3.id } });
   });
 
   describe('Basic Migration Scenarios', () => {
@@ -349,7 +349,7 @@ describe('Session to User Migration', () => {
       });
 
       // Step 2: Delete dropzone (simulating real-world scenario)
-      await prisma.dropzone.delete({ where: { id: tempDropzone.id } });
+      await prisma.dropzone.deleteMany({ where: { id: tempDropzone.id } });
 
       // Step 3: Create user for migration
       const user = await prisma.user.create({
@@ -583,11 +583,9 @@ describe('Session to User Migration', () => {
         expect(userSaves).toHaveLength(20);
       } finally {
         // Cleanup performance test dropzones
-        await Promise.all(
-          manyDropzones.map(dz =>
-            prisma.dropzone.delete({ where: { id: dz.id } })
-          )
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: manyDropzones.map(dz => dz.id) } },
+        });
       }
     });
   });

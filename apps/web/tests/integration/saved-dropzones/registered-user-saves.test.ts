@@ -55,10 +55,10 @@ describe('Registered User Saved Dropzones', () => {
       await prisma.session.deleteMany({
         where: { userId: testUser.id },
       });
-      await prisma.user.delete({ where: { id: testUser.id } });
+      await prisma.user.deleteMany({ where: { id: testUser.id } });
     }
-    await prisma.dropzone.delete({ where: { id: testDropzone.id } });
-    await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone.id } });
+    await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
   });
 
   describe('User-based Save Operations', () => {
@@ -382,9 +382,9 @@ describe('Registered User Saved Dropzones', () => {
         expect(queryTime).toBeLessThan(100); // Should be fast due to indexing
       } finally {
         // Cleanup performance test dropzones
-        await Promise.all(
-          dropzones.map(dz => prisma.dropzone.delete({ where: { id: dz.id } }))
-        );
+        await prisma.dropzone.deleteMany({
+          where: { id: { in: dropzones.map(dz => dz.id) } },
+        });
       }
     });
   });

@@ -35,7 +35,7 @@ describe('Guest User Saved Dropzones', () => {
     await prisma.session.deleteMany({
       where: { id: sessionId },
     });
-    await prisma.dropzone.delete({
+    await prisma.dropzone.deleteMany({
       where: { id: testDropzone.id },
     });
   });
@@ -231,7 +231,7 @@ describe('Guest User Saved Dropzones', () => {
       expect(savedDropzones[1]?.dropzone.name).toBe('Guest Test Dropzone 2');
 
       // Cleanup additional dropzone
-      await prisma.dropzone.delete({ where: { id: testDropzone2.id } });
+      await prisma.dropzone.deleteMany({ where: { id: testDropzone2.id } });
     });
   });
 
