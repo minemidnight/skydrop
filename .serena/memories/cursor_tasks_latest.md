@@ -1,1 +1,0 @@
-SkyDrop authoritative onboarding/tasks written to .cursor/tasks.md with architecture, run instructions, guardrails, TDD plan, per-package checklists, current status, backlog, and quick commands. If .cursor is inaccessible, replicate this content under the proper .cursor/rules/tasks.mdc or request file system permission to write .cursor/tasks.md.
