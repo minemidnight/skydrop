@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: skydrop-web-dev
+  namespace: skydrop
+  labels:
+    app.kubernetes.io/name: skydrop-web
+    app.kubernetes.io/instance: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: skydrop-web
+      app.kubernetes.io/instance: dev
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: skydrop-web
+        app.kubernetes.io/instance: dev
+    spec:
+      containers:
+        - name: web
+          image: skydrop-web:local
+          imagePullPolicy: Never
+          command: ["/bin/sh", "-c"]
+          args: ["cd /app/apps/web && npx vite --host 0.0.0.0 --port 47200"]
+          workingDir: /app
+          env:
+            - name: NODE_ENV
+              value: "development"
+          ports:
+            - containerPort: 47200
+          volumeMounts:
+            - name: web-app
+              mountPath: /app/apps/web/app
+            - name: vite-cache
+              mountPath: /app/node_modules/.vite
+      volumes:
+        - name: web-app
+          hostPath:
+            path: /Users/jsilva/github/skydrop/apps/web/app
+        - name: vite-cache
+          emptyDir: {}

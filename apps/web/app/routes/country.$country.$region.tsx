@@ -1,75 +1,58 @@
+import type { LoaderFunctionArgs, MetaFunction } from 'react-router-dom';
+import { useLoaderData } from 'react-router-dom';
 import { unslugify } from '@skydrop/utils';
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-
 import { LocationPage } from '~/components/LocationPage';
-import {
-  loadDropzoneCollection,
-  loadSavedDropzoneIds,
-} from '~/lib/data-loaders';
+import { env } from '~/lib/env';
 
-export function meta({
-  params,
-}: {
-  params: { country?: string; region?: string };
-}) {
-  const countryName = params.country ? unslugify(params.country) : 'Country';
-  const regionName = params.region ? unslugify(params.region) : 'Region';
+export const meta: MetaFunction<typeof loader> = ({ data }) => {
+  if (!data) {
+    return [{ title: 'Region Not Found | SkyDrop' }];
+  }
+
+  const { countryName, regionName } = data;
+  const title = `Skydiving in ${regionName}, ${countryName} | SkyDrop`;
+  const description = `Find and compare the best skydiving dropzones in ${regionName}, ${countryName}. Compare prices, read reviews, and book your jump.`;
+
   return [
-    { title: `Skydiving in ${regionName}, ${countryName} | SkyDrop` },
-    {
-      name: 'description',
-      content: `Find and compare skydiving dropzones in ${regionName}, ${countryName}.`,
-    },
+    { title },
+    { name: 'description', content: description },
+    { property: 'og:title', content: title },
+    { property: 'og:description', content: description },
   ];
+};
+
+export async function loader({ params }: LoaderFunctionArgs) {
+  const { country, region } = params;
+
+  if (!country || !region) {
+    throw new Response('Country and region required', { status: 400 });
+  }
+
+  const countryName = unslugify(country);
+  const regionName = unslugify(region);
+
+  const searchParams = new URLSearchParams();
+  searchParams.set('country', countryName);
+  searchParams.set('region', regionName);
+
+  const response = await fetch(`${env.VITE_API_URL}/api/dropzones?${searchParams}`);
+  
+  if (!response.ok) {
+    throw new Response('Failed to load dropzones', { status: 500 });
+  }
+
+  const responseData = await response.json();
+
+  return {
+    collection: responseData,
+    savedDropzoneIds: [], // TODO: Load from session
+    countryName,
+    regionName,
+  };
 }
 
 export default function RegionPage() {
-  const { country, region } = useParams<{ country: string; region: string }>();
-  const [data, setData] = useState<{
-    collection: Awaited<ReturnType<typeof loadDropzoneCollection>>;
-    savedDropzoneIds: string[];
-    countryName: string;
-    regionName: string;
-  } | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!country || !region) return;
-
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const countryName = unslugify(country);
-        const regionName = unslugify(region);
-
-        const searchParams = new URLSearchParams();
-        searchParams.set('country', countryName);
-        searchParams.set('region', regionName);
-
-        const [collection, savedDropzoneIds] = await Promise.all([
-          loadDropzoneCollection(searchParams),
-          loadSavedDropzoneIds(new Request(window.location.href)),
-        ]);
-
-        setData({ collection, savedDropzoneIds, countryName, regionName });
-      } catch (error) {
-        console.error('Failed to load region data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [country, region]);
-
-  if (loading || !data) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <p className="text-center text-gray-500">Loading...</p>
-      </div>
-    );
-  }
+  const data = useLoaderData<typeof loader>();
 
   return (
     <LocationPage

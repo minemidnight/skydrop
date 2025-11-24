@@ -51,4 +51,7 @@ registries:
     name: skydrop-registry
     host: "127.0.0.1"
     hostPort: "5002"
-# Note: Volumes removed for portability. Docker images are built and imported instead.
+volumes:
+  - volume: /Users/jsilva/github/skydrop:/Users/jsilva/github/skydrop
+    nodeFilters:
+      - all

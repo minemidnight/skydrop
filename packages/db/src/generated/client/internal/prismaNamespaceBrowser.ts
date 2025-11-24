@@ -194,6 +194,14 @@ export const DropzoneScalarFieldEnum = {
   hasAccommodation: 'hasAccommodation',
   hasRestaurant: 'hasRestaurant',
   hasEquipmentRental: 'hasEquipmentRental',
+  isClaimed: 'isClaimed',
+  claimedBy: 'claimedBy',
+  claimedAt: 'claimedAt',
+  verifiedPrice: 'verifiedPrice',
+  lastPriceUpdate: 'lastPriceUpdate',
+  outboundClicks: 'outboundClicks',
+  isFeatured: 'isFeatured',
+  featuredUntil: 'featuredUntil',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

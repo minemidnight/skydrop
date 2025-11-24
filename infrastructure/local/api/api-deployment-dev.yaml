@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: skydrop-api-dev
+  namespace: skydrop
+  labels:
+    app.kubernetes.io/name: skydrop-api
+    app.kubernetes.io/instance: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: skydrop-api
+      app.kubernetes.io/instance: dev
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: skydrop-api
+        app.kubernetes.io/instance: dev
+    spec:
+      containers:
+        - name: api
+          image: skydrop-api:local
+          imagePullPolicy: Never
+          command: ["/bin/sh", "-c"]
+          args: ["npm install -g tsx && rm -rf /app/node_modules/@skydrop /app/apps/api/node_modules/@skydrop && cd /app/apps/api && tsx watch src/index.ts"]
+          workingDir: /app
+          env:
+            - name: NODE_ENV
+              value: "development"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: skydrop-secrets
+                  key: DATABASE_URL
+          ports:
+            - containerPort: 47201
+          volumeMounts:
+            - name: api-src
+              mountPath: /app/apps/api/src
+            - name: pkg-shared
+              mountPath: /app/packages/shared
+            - name: pkg-types
+              mountPath: /app/packages/types
+            - name: pkg-db
+              mountPath: /app/packages/db
+            - name: pkg-utils
+              mountPath: /app/packages/utils
+            - name: api-tsconfig
+              mountPath: /app/apps/api/tsconfig.json
+            - name: pkg-tsconfig
+              mountPath: /app/packages/tsconfig
+      volumes:
+        - name: api-src
+          hostPath:
+            path: /Users/jsilva/github/skydrop/apps/api/src
+        - name: api-tsconfig
+          hostPath:
+            path: /Users/jsilva/github/skydrop/apps/api/tsconfig.json
+        - name: pkg-shared
+          hostPath:
+            path: /Users/jsilva/github/skydrop/packages/shared
+        - name: pkg-types
+          hostPath:
+            path: /Users/jsilva/github/skydrop/packages/types
+        - name: pkg-db
+          hostPath:
+            path: /Users/jsilva/github/skydrop/packages/db
+        - name: pkg-utils
+          hostPath:
+            path: /Users/jsilva/github/skydrop/packages/utils
+        - name: pkg-tsconfig
+          hostPath:
+            path: /Users/jsilva/github/skydrop/packages/tsconfig

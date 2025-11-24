@@ -16,6 +16,7 @@ import reviewRoutes from './routes/reviews';
 import savedRoutes from './routes/saved';
 import submissionRoutes from './routes/submissions';
 import weatherRoutes from './routes/weather';
+import sitemapRoutes from './routes/sitemap';
 
 // Use OpenAPIHono for automatic spec generation
 const app = new OpenAPIHono();
@@ -91,6 +92,7 @@ app.route('/api/weather', weatherRoutes);
 // --- System and Documentation Routes ---
 app.get('/metrics', printMetrics);
 app.get('/', c => c.json({ message: 'SkyDrop API Server', version: '1.0.0' }));
+app.route('/', sitemapRoutes); // Sitemap at /sitemap.xml
 
 // OpenAPI Specification
 app.doc('/api/openapi.json', {

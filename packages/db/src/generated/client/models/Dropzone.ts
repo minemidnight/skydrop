@@ -33,6 +33,7 @@ export type DropzoneAvgAggregateOutputType = {
   priceAff: number | null
   altitudeMeters: number | null
   rating: number | null
+  outboundClicks: number | null
 }
 
 export type DropzoneSumAggregateOutputType = {
@@ -42,6 +43,7 @@ export type DropzoneSumAggregateOutputType = {
   priceAff: number | null
   altitudeMeters: number | null
   rating: number | null
+  outboundClicks: number | null
 }
 
 export type DropzoneMinAggregateOutputType = {
@@ -68,6 +70,14 @@ export type DropzoneMinAggregateOutputType = {
   hasAccommodation: boolean | null
   hasRestaurant: boolean | null
   hasEquipmentRental: boolean | null
+  isClaimed: boolean | null
+  claimedBy: string | null
+  claimedAt: Date | null
+  verifiedPrice: boolean | null
+  lastPriceUpdate: Date | null
+  outboundClicks: number | null
+  isFeatured: boolean | null
+  featuredUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -96,6 +106,14 @@ export type DropzoneMaxAggregateOutputType = {
   hasAccommodation: boolean | null
   hasRestaurant: boolean | null
   hasEquipmentRental: boolean | null
+  isClaimed: boolean | null
+  claimedBy: string | null
+  claimedAt: Date | null
+  verifiedPrice: boolean | null
+  lastPriceUpdate: Date | null
+  outboundClicks: number | null
+  isFeatured: boolean | null
+  featuredUntil: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -128,6 +146,14 @@ export type DropzoneCountAggregateOutputType = {
   hasAccommodation: number
   hasRestaurant: number
   hasEquipmentRental: number
+  isClaimed: number
+  claimedBy: number
+  claimedAt: number
+  verifiedPrice: number
+  lastPriceUpdate: number
+  outboundClicks: number
+  isFeatured: number
+  featuredUntil: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -141,6 +167,7 @@ export type DropzoneAvgAggregateInputType = {
   priceAff?: true
   altitudeMeters?: true
   rating?: true
+  outboundClicks?: true
 }
 
 export type DropzoneSumAggregateInputType = {
@@ -150,6 +177,7 @@ export type DropzoneSumAggregateInputType = {
   priceAff?: true
   altitudeMeters?: true
   rating?: true
+  outboundClicks?: true
 }
 
 export type DropzoneMinAggregateInputType = {
@@ -176,6 +204,14 @@ export type DropzoneMinAggregateInputType = {
   hasAccommodation?: true
   hasRestaurant?: true
   hasEquipmentRental?: true
+  isClaimed?: true
+  claimedBy?: true
+  claimedAt?: true
+  verifiedPrice?: true
+  lastPriceUpdate?: true
+  outboundClicks?: true
+  isFeatured?: true
+  featuredUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -204,6 +240,14 @@ export type DropzoneMaxAggregateInputType = {
   hasAccommodation?: true
   hasRestaurant?: true
   hasEquipmentRental?: true
+  isClaimed?: true
+  claimedBy?: true
+  claimedAt?: true
+  verifiedPrice?: true
+  lastPriceUpdate?: true
+  outboundClicks?: true
+  isFeatured?: true
+  featuredUntil?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -236,6 +280,14 @@ export type DropzoneCountAggregateInputType = {
   hasAccommodation?: true
   hasRestaurant?: true
   hasEquipmentRental?: true
+  isClaimed?: true
+  claimedBy?: true
+  claimedAt?: true
+  verifiedPrice?: true
+  lastPriceUpdate?: true
+  outboundClicks?: true
+  isFeatured?: true
+  featuredUntil?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -355,6 +407,14 @@ export type DropzoneGroupByOutputType = {
   hasAccommodation: boolean
   hasRestaurant: boolean
   hasEquipmentRental: boolean
+  isClaimed: boolean
+  claimedBy: string | null
+  claimedAt: Date | null
+  verifiedPrice: boolean
+  lastPriceUpdate: Date | null
+  outboundClicks: number
+  isFeatured: boolean
+  featuredUntil: Date | null
   createdAt: Date
   updatedAt: Date
   _count: DropzoneCountAggregateOutputType | null
@@ -410,6 +470,14 @@ export type DropzoneWhereInput = {
   hasAccommodation?: Prisma.BoolFilter<"Dropzone"> | boolean
   hasRestaurant?: Prisma.BoolFilter<"Dropzone"> | boolean
   hasEquipmentRental?: Prisma.BoolFilter<"Dropzone"> | boolean
+  isClaimed?: Prisma.BoolFilter<"Dropzone"> | boolean
+  claimedBy?: Prisma.StringNullableFilter<"Dropzone"> | string | null
+  claimedAt?: Prisma.DateTimeNullableFilter<"Dropzone"> | Date | string | null
+  verifiedPrice?: Prisma.BoolFilter<"Dropzone"> | boolean
+  lastPriceUpdate?: Prisma.DateTimeNullableFilter<"Dropzone"> | Date | string | null
+  outboundClicks?: Prisma.IntFilter<"Dropzone"> | number
+  isFeatured?: Prisma.BoolFilter<"Dropzone"> | boolean
+  featuredUntil?: Prisma.DateTimeNullableFilter<"Dropzone"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Dropzone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Dropzone"> | Date | string
   savedBy?: Prisma.SavedDropzoneListRelationFilter
@@ -447,6 +515,14 @@ export type DropzoneOrderByWithRelationInput = {
   hasAccommodation?: Prisma.SortOrder
   hasRestaurant?: Prisma.SortOrder
   hasEquipmentRental?: Prisma.SortOrder
+  isClaimed?: Prisma.SortOrder
+  claimedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  claimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedPrice?: Prisma.SortOrder
+  lastPriceUpdate?: Prisma.SortOrderInput | Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  featuredUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   savedBy?: Prisma.SavedDropzoneOrderByRelationAggregateInput
@@ -487,6 +563,14 @@ export type DropzoneWhereUniqueInput = Prisma.AtLeast<{
   hasAccommodation?: Prisma.BoolFilter<"Dropzone"> | boolean
   hasRestaurant?: Prisma.BoolFilter<"Dropzone"> | boolean
   hasEquipmentRental?: Prisma.BoolFilter<"Dropzone"> | boolean
+  isClaimed?: Prisma.BoolFilter<"Dropzone"> | boolean
+  claimedBy?: Prisma.StringNullableFilter<"Dropzone"> | string | null
+  claimedAt?: Prisma.DateTimeNullableFilter<"Dropzone"> | Date | string | null
+  verifiedPrice?: Prisma.BoolFilter<"Dropzone"> | boolean
+  lastPriceUpdate?: Prisma.DateTimeNullableFilter<"Dropzone"> | Date | string | null
+  outboundClicks?: Prisma.IntFilter<"Dropzone"> | number
+  isFeatured?: Prisma.BoolFilter<"Dropzone"> | boolean
+  featuredUntil?: Prisma.DateTimeNullableFilter<"Dropzone"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Dropzone"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Dropzone"> | Date | string
   savedBy?: Prisma.SavedDropzoneListRelationFilter
@@ -524,6 +608,14 @@ export type DropzoneOrderByWithAggregationInput = {
   hasAccommodation?: Prisma.SortOrder
   hasRestaurant?: Prisma.SortOrder
   hasEquipmentRental?: Prisma.SortOrder
+  isClaimed?: Prisma.SortOrder
+  claimedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  claimedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedPrice?: Prisma.SortOrder
+  lastPriceUpdate?: Prisma.SortOrderInput | Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  featuredUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DropzoneCountOrderByAggregateInput
@@ -564,6 +656,14 @@ export type DropzoneScalarWhereWithAggregatesInput = {
   hasAccommodation?: Prisma.BoolWithAggregatesFilter<"Dropzone"> | boolean
   hasRestaurant?: Prisma.BoolWithAggregatesFilter<"Dropzone"> | boolean
   hasEquipmentRental?: Prisma.BoolWithAggregatesFilter<"Dropzone"> | boolean
+  isClaimed?: Prisma.BoolWithAggregatesFilter<"Dropzone"> | boolean
+  claimedBy?: Prisma.StringNullableWithAggregatesFilter<"Dropzone"> | string | null
+  claimedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Dropzone"> | Date | string | null
+  verifiedPrice?: Prisma.BoolWithAggregatesFilter<"Dropzone"> | boolean
+  lastPriceUpdate?: Prisma.DateTimeNullableWithAggregatesFilter<"Dropzone"> | Date | string | null
+  outboundClicks?: Prisma.IntWithAggregatesFilter<"Dropzone"> | number
+  isFeatured?: Prisma.BoolWithAggregatesFilter<"Dropzone"> | boolean
+  featuredUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Dropzone"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Dropzone"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Dropzone"> | Date | string
 }
@@ -596,6 +696,14 @@ export type DropzoneCreateInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneCreateNestedManyWithoutDropzoneInput
@@ -633,6 +741,14 @@ export type DropzoneUncheckedCreateInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedCreateNestedManyWithoutDropzoneInput
@@ -670,6 +786,14 @@ export type DropzoneUpdateInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUpdateManyWithoutDropzoneNestedInput
@@ -707,6 +831,14 @@ export type DropzoneUncheckedUpdateInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedUpdateManyWithoutDropzoneNestedInput
@@ -744,6 +876,14 @@ export type DropzoneCreateManyInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -776,6 +916,14 @@ export type DropzoneUpdateManyMutationInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -808,6 +956,14 @@ export type DropzoneUncheckedUpdateManyInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -840,6 +996,14 @@ export type DropzoneCountOrderByAggregateInput = {
   hasAccommodation?: Prisma.SortOrder
   hasRestaurant?: Prisma.SortOrder
   hasEquipmentRental?: Prisma.SortOrder
+  isClaimed?: Prisma.SortOrder
+  claimedBy?: Prisma.SortOrder
+  claimedAt?: Prisma.SortOrder
+  verifiedPrice?: Prisma.SortOrder
+  lastPriceUpdate?: Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  featuredUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -851,6 +1015,7 @@ export type DropzoneAvgOrderByAggregateInput = {
   priceAff?: Prisma.SortOrder
   altitudeMeters?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
 }
 
 export type DropzoneMaxOrderByAggregateInput = {
@@ -877,6 +1042,14 @@ export type DropzoneMaxOrderByAggregateInput = {
   hasAccommodation?: Prisma.SortOrder
   hasRestaurant?: Prisma.SortOrder
   hasEquipmentRental?: Prisma.SortOrder
+  isClaimed?: Prisma.SortOrder
+  claimedBy?: Prisma.SortOrder
+  claimedAt?: Prisma.SortOrder
+  verifiedPrice?: Prisma.SortOrder
+  lastPriceUpdate?: Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  featuredUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -905,6 +1078,14 @@ export type DropzoneMinOrderByAggregateInput = {
   hasAccommodation?: Prisma.SortOrder
   hasRestaurant?: Prisma.SortOrder
   hasEquipmentRental?: Prisma.SortOrder
+  isClaimed?: Prisma.SortOrder
+  claimedBy?: Prisma.SortOrder
+  claimedAt?: Prisma.SortOrder
+  verifiedPrice?: Prisma.SortOrder
+  lastPriceUpdate?: Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
+  isFeatured?: Prisma.SortOrder
+  featuredUntil?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -916,6 +1097,7 @@ export type DropzoneSumOrderByAggregateInput = {
   priceAff?: Prisma.SortOrder
   altitudeMeters?: Prisma.SortOrder
   rating?: Prisma.SortOrder
+  outboundClicks?: Prisma.SortOrder
 }
 
 export type DropzoneScalarRelationFilter = {
@@ -1044,6 +1226,14 @@ export type DropzoneCreateWithoutWeatherInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneCreateNestedManyWithoutDropzoneInput
@@ -1080,6 +1270,14 @@ export type DropzoneUncheckedCreateWithoutWeatherInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedCreateNestedManyWithoutDropzoneInput
@@ -1132,6 +1330,14 @@ export type DropzoneUpdateWithoutWeatherInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUpdateManyWithoutDropzoneNestedInput
@@ -1168,6 +1374,14 @@ export type DropzoneUncheckedUpdateWithoutWeatherInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedUpdateManyWithoutDropzoneNestedInput
@@ -1204,6 +1418,14 @@ export type DropzoneCreateWithoutListingInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneCreateNestedManyWithoutDropzoneInput
@@ -1240,6 +1462,14 @@ export type DropzoneUncheckedCreateWithoutListingInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedCreateNestedManyWithoutDropzoneInput
@@ -1292,6 +1522,14 @@ export type DropzoneUpdateWithoutListingInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUpdateManyWithoutDropzoneNestedInput
@@ -1328,6 +1566,14 @@ export type DropzoneUncheckedUpdateWithoutListingInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedUpdateManyWithoutDropzoneNestedInput
@@ -1364,6 +1610,14 @@ export type DropzoneCreateWithoutReviewsInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneCreateNestedManyWithoutDropzoneInput
@@ -1400,6 +1654,14 @@ export type DropzoneUncheckedCreateWithoutReviewsInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedCreateNestedManyWithoutDropzoneInput
@@ -1452,6 +1714,14 @@ export type DropzoneUpdateWithoutReviewsInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUpdateManyWithoutDropzoneNestedInput
@@ -1488,6 +1758,14 @@ export type DropzoneUncheckedUpdateWithoutReviewsInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedUpdateManyWithoutDropzoneNestedInput
@@ -1524,6 +1802,14 @@ export type DropzoneCreateWithoutSavedByInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.ReviewCreateNestedManyWithoutDropzoneInput
@@ -1560,6 +1846,14 @@ export type DropzoneUncheckedCreateWithoutSavedByInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutDropzoneInput
@@ -1612,6 +1906,14 @@ export type DropzoneUpdateWithoutSavedByInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.ReviewUpdateManyWithoutDropzoneNestedInput
@@ -1648,6 +1950,14 @@ export type DropzoneUncheckedUpdateWithoutSavedByInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutDropzoneNestedInput
@@ -1684,6 +1994,14 @@ export type DropzoneCreateWithoutSubmissionsInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneCreateNestedManyWithoutDropzoneInput
@@ -1720,6 +2038,14 @@ export type DropzoneUncheckedCreateWithoutSubmissionsInput = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: string | null
+  claimedAt?: Date | string | null
+  verifiedPrice?: boolean
+  lastPriceUpdate?: Date | string | null
+  outboundClicks?: number
+  isFeatured?: boolean
+  featuredUntil?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedCreateNestedManyWithoutDropzoneInput
@@ -1772,6 +2098,14 @@ export type DropzoneUpdateWithoutSubmissionsInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUpdateManyWithoutDropzoneNestedInput
@@ -1808,6 +2142,14 @@ export type DropzoneUncheckedUpdateWithoutSubmissionsInput = {
   hasAccommodation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasRestaurant?: Prisma.BoolFieldUpdateOperationsInput | boolean
   hasEquipmentRental?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClaimed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  claimedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  claimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedPrice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastPriceUpdate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  outboundClicks?: Prisma.IntFieldUpdateOperationsInput | number
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  featuredUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedBy?: Prisma.SavedDropzoneUncheckedUpdateManyWithoutDropzoneNestedInput
@@ -1902,6 +2244,14 @@ export type DropzoneSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: boolean
+  claimedAt?: boolean
+  verifiedPrice?: boolean
+  lastPriceUpdate?: boolean
+  outboundClicks?: boolean
+  isFeatured?: boolean
+  featuredUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   savedBy?: boolean | Prisma.Dropzone$savedByArgs<ExtArgs>
@@ -1940,6 +2290,14 @@ export type DropzoneSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: boolean
+  claimedAt?: boolean
+  verifiedPrice?: boolean
+  lastPriceUpdate?: boolean
+  outboundClicks?: boolean
+  isFeatured?: boolean
+  featuredUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["dropzone"]>
@@ -1972,6 +2330,14 @@ export type DropzoneSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: boolean
+  claimedAt?: boolean
+  verifiedPrice?: boolean
+  lastPriceUpdate?: boolean
+  outboundClicks?: boolean
+  isFeatured?: boolean
+  featuredUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["dropzone"]>
@@ -2004,11 +2370,19 @@ export type DropzoneSelectScalar = {
   hasAccommodation?: boolean
   hasRestaurant?: boolean
   hasEquipmentRental?: boolean
+  isClaimed?: boolean
+  claimedBy?: boolean
+  claimedAt?: boolean
+  verifiedPrice?: boolean
+  lastPriceUpdate?: boolean
+  outboundClicks?: boolean
+  isFeatured?: boolean
+  featuredUntil?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DropzoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "country" | "region" | "city" | "latitude" | "longitude" | "currency" | "priceTandem" | "priceAff" | "website" | "phone" | "email" | "description" | "altitudeMeters" | "aircraft" | "facilities" | "isYearRound" | "indoorTunnel" | "hasAff" | "rating" | "openingMonths" | "logoUrl" | "photos" | "hasAccommodation" | "hasRestaurant" | "hasEquipmentRental" | "createdAt" | "updatedAt", ExtArgs["result"]["dropzone"]>
+export type DropzoneOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "country" | "region" | "city" | "latitude" | "longitude" | "currency" | "priceTandem" | "priceAff" | "website" | "phone" | "email" | "description" | "altitudeMeters" | "aircraft" | "facilities" | "isYearRound" | "indoorTunnel" | "hasAff" | "rating" | "openingMonths" | "logoUrl" | "photos" | "hasAccommodation" | "hasRestaurant" | "hasEquipmentRental" | "isClaimed" | "claimedBy" | "claimedAt" | "verifiedPrice" | "lastPriceUpdate" | "outboundClicks" | "isFeatured" | "featuredUntil" | "createdAt" | "updatedAt", ExtArgs["result"]["dropzone"]>
 export type DropzoneInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   savedBy?: boolean | Prisma.Dropzone$savedByArgs<ExtArgs>
   reviews?: boolean | Prisma.Dropzone$reviewsArgs<ExtArgs>
@@ -2057,6 +2431,14 @@ export type $DropzonePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     hasAccommodation: boolean
     hasRestaurant: boolean
     hasEquipmentRental: boolean
+    isClaimed: boolean
+    claimedBy: string | null
+    claimedAt: Date | null
+    verifiedPrice: boolean
+    lastPriceUpdate: Date | null
+    outboundClicks: number
+    isFeatured: boolean
+    featuredUntil: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["dropzone"]>
@@ -2514,6 +2896,14 @@ export interface DropzoneFieldRefs {
   readonly hasAccommodation: Prisma.FieldRef<"Dropzone", 'Boolean'>
   readonly hasRestaurant: Prisma.FieldRef<"Dropzone", 'Boolean'>
   readonly hasEquipmentRental: Prisma.FieldRef<"Dropzone", 'Boolean'>
+  readonly isClaimed: Prisma.FieldRef<"Dropzone", 'Boolean'>
+  readonly claimedBy: Prisma.FieldRef<"Dropzone", 'String'>
+  readonly claimedAt: Prisma.FieldRef<"Dropzone", 'DateTime'>
+  readonly verifiedPrice: Prisma.FieldRef<"Dropzone", 'Boolean'>
+  readonly lastPriceUpdate: Prisma.FieldRef<"Dropzone", 'DateTime'>
+  readonly outboundClicks: Prisma.FieldRef<"Dropzone", 'Int'>
+  readonly isFeatured: Prisma.FieldRef<"Dropzone", 'Boolean'>
+  readonly featuredUntil: Prisma.FieldRef<"Dropzone", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Dropzone", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Dropzone", 'DateTime'>
 }

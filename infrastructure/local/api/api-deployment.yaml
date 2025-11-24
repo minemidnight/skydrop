@@ -38,7 +38,7 @@ spec:
             - name: PORT
               value: "47201"
             - name: NODE_ENV
-              value: "development"
+              value: "production"
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:

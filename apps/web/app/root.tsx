@@ -13,7 +13,13 @@ import { RouteErrorBoundary } from '~/components/ErrorBoundary';
 import { Header } from '~/components/Header';
 import { TopLoader } from '~/components/TopLoader';
 import { AuthProvider } from '~/lib/auth';
+import { initAnalytics } from '~/lib/analytics';
 import './tailwind.css';
+
+// Initialize analytics on client side
+if (typeof window !== 'undefined') {
+  initAnalytics();
+}
 
 export const links: LinksFunction = () => [
   { rel: 'preconnect', href: 'https://fonts.googleapis.com' },

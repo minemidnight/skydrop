@@ -1,0 +1,9 @@
+-- AlterTable
+ALTER TABLE "Dropzone" ADD COLUMN "isClaimed" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Dropzone" ADD COLUMN "claimedBy" TEXT;
+ALTER TABLE "Dropzone" ADD COLUMN "claimedAt" TIMESTAMP(3);
+ALTER TABLE "Dropzone" ADD COLUMN "verifiedPrice" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Dropzone" ADD COLUMN "lastPriceUpdate" TIMESTAMP(3);
+ALTER TABLE "Dropzone" ADD COLUMN "outboundClicks" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Dropzone" ADD COLUMN "isFeatured" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "Dropzone" ADD COLUMN "featuredUntil" TIMESTAMP(3);

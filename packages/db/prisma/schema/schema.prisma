@@ -6,9 +6,8 @@ datasource db {
 }
 
 generator client {
-  provider        = "prisma-client"
-  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
+  provider      = "prisma-client"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
   // Generate the client into a predictable location within our package
-  output          = "../../src/generated/client"
-  previewFeatures = ["prismaSchemaFolder"]
+  output        = "../../src/generated/client"
 }

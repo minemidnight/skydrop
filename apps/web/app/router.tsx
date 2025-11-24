@@ -1,6 +1,6 @@
 import { Toaster } from '@skydrop/ui';
 import { Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, Route, Outlet } from 'react-router-dom';
 
 import { Header } from '~/components/Header';
 import { TopLoader } from '~/components/TopLoader';
@@ -23,7 +23,7 @@ import ProfileLayout from '~/routes/profile';
 import ProfileIndex from '~/routes/profile.index';
 import ProfileSaved from '~/routes/profile.saved';
 
-export default function App() {
+function RootLayout() {
   return (
     <AuthProvider>
       <div className="min-h-screen flex flex-col">
@@ -32,28 +32,7 @@ export default function App() {
           <Header locations={{}} />
         </Suspense>
         <main className="flex-grow">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/dropzone/:id" element={<DropzoneDetail />} />
-            <Route path="/country/:country" element={<DropzonesByCountry />} />
-            <Route path="/country/:country/:region" element={<DropzonesByRegion />} />
-            <Route path="/for-dropzones" element={<ForDropzones />} />
-            <Route path="/submit" element={<Submit />} />
-            <Route path="/login" element={<Login />} />
-
-            {/* Protected routes */}
-            <Route element={<ProtectedLayout />}>
-              <Route path="/profile" element={<ProfileLayout />}>
-                <Route index element={<ProfileIndex />} />
-                <Route path="saved" element={<ProfileSaved />} />
-              </Route>
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<AdminIndex />} />
-                <Route path="submissions" element={<AdminSubmissions />} />
-                <Route path="reviews" element={<AdminReviews />} />
-              </Route>
-            </Route>
-          </Routes>
+          <Outlet />
         </main>
         <footer className="bg-gray-800 text-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
@@ -67,3 +46,30 @@ export default function App() {
     </AuthProvider>
   );
 }
+
+export const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<RootLayout />}>
+      <Route path="/" element={<Home />} />
+      <Route path="/dropzone/:id" element={<DropzoneDetail />} />
+      <Route path="/country/:country" element={<DropzonesByCountry />} />
+      <Route path="/country/:country/:region" element={<DropzonesByRegion />} />
+      <Route path="/for-dropzones" element={<ForDropzones />} />
+      <Route path="/submit" element={<Submit />} />
+      <Route path="/login" element={<Login />} />
+
+      {/* Protected routes */}
+      <Route element={<ProtectedLayout />}>
+        <Route path="/profile" element={<ProfileLayout />}>
+          <Route index element={<ProfileIndex />} />
+          <Route path="saved" element={<ProfileSaved />} />
+        </Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminIndex />} />
+          <Route path="submissions" element={<AdminSubmissions />} />
+          <Route path="reviews" element={<AdminReviews />} />
+        </Route>
+      </Route>
+    </Route>
+  )
+);

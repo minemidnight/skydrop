@@ -22,6 +22,7 @@ import {
   normalizeDropzoneCollection,
   normalizeDropzoneWithReviews,
 } from './dropzones/transformers';
+import clickRoutes from './dropzones/clicks';
 
 type DropzoneWithReviewRecord = DbDropzone & {
   reviews: (DbReview & { user: { name: string | null } | null })[];
@@ -123,6 +124,9 @@ class DropzoneRoutes extends BaseRoute<OpenAPIHono> {
       getDropzoneByIdRoute,
       this.getDropzone.bind(this)
     );
+    
+    // Mount click tracking routes
+    this.app.route('/', clickRoutes);
   }
 
   private async getLocations(c: Context) {

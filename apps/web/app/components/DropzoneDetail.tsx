@@ -291,6 +291,60 @@ export function DropzoneDetail({ dropzone, reviews }: DropzoneDetailProps) {
                   </li>
                 )}
               </ul>
+              
+              {/* LEAD GEN: Book Now Button */}
+              {dropzone.website && (
+                <a
+                  href={dropzone.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 block w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg text-center transition-colors"
+                  onClick={async () => {
+                    // Track in PostHog
+                    if (typeof window !== 'undefined' && (window as any).posthog) {
+                      (window as any).posthog.capture('dropzone_book_click', {
+                        dropzone_id: dropzone.id,
+                        dropzone_name: dropzone.name,
+                        website: dropzone.website,
+                      });
+                    }
+                    
+                    // Track in database (fire and forget)
+                    try {
+                      const apiUrl = typeof window !== 'undefined' 
+                        ? (window as any).__ENV__?.VITE_API_URL || 'http://localhost:47201'
+                        : 'http://localhost:47201';
+                      fetch(`${apiUrl}/api/dropzones/${dropzone.id}/track-click`, {
+                        method: 'POST',
+                      }).catch(() => {
+                        // Silently fail - don't block navigation
+                      });
+                    } catch {
+                      // Silently fail
+                    }
+                  }}
+                >
+                  Book Now →
+                </a>
+              )}
+              
+              {/* LEAD GEN: Claim Listing CTA */}
+              {!dropzone.isClaimed && (
+                <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <p className="text-sm font-semibold text-yellow-900 mb-2">
+                    Own this dropzone?
+                  </p>
+                  <p className="text-xs text-yellow-700 mb-3">
+                    Claim your listing to update pricing, photos, and get featured placement.
+                  </p>
+                  <a
+                    href="/for-dropzones"
+                    className="block w-full bg-yellow-600 hover:bg-yellow-700 text-white font-medium py-2 px-4 rounded text-center text-sm transition-colors"
+                  >
+                    Claim This Listing
+                  </a>
+                </div>
+              )}
             </CardContent>
           </Card>
 

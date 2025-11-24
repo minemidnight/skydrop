@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: skydrop-web-dev
+  namespace: skydrop
+spec:
+  selector:
+    app.kubernetes.io/name: skydrop-web
+    app.kubernetes.io/instance: dev
+  ports:
+    - name: http
+      port: 80
+      targetPort: 47200
+      protocol: TCP

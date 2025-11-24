@@ -3,6 +3,10 @@ import {
   PrismaClient as PostgresPrismaClient,
   Prisma as PostgresPrisma,
 } from './generated/client/client.js';
+import pg from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+
+const { Pool } = pg;
 // Export all types and enums from the generated Postgres client by default
 // This includes the Prisma namespace for both type and value usage
 export * from './generated/client/client.js';
@@ -61,15 +65,31 @@ if (!globalForPrisma.prismaClients) {
 
 const existingClient = globalForPrisma.prismaClients[clientKey];
 
-const prismaInstance =
-  existingClient ??
-  new PrismaClientCtor({
-    datasourceUrl: process.env.DATABASE_URL,
-    log:
-      process.env.NODE_ENV === 'development'
-        ? ['query', 'error', 'warn']
-        : ['error'],
-  } as any);
+let prismaInstance: PostgresPrismaClient;
+
+if (existingClient) {
+  prismaInstance = existingClient;
+} else {
+  if (isSqlite) {
+    prismaInstance = new PrismaClientCtor({
+      log:
+        process.env.NODE_ENV === 'development'
+          ? ['query', 'error', 'warn']
+          : ['error'],
+    } as any);
+  } else {
+    const connectionString = process.env.DATABASE_URL;
+    const pool = new Pool({ connectionString });
+    const adapter = new PrismaPg(pool);
+    prismaInstance = new PrismaClientCtor({
+      adapter,
+      log:
+        process.env.NODE_ENV === 'development'
+          ? ['query', 'error', 'warn']
+          : ['error'],
+    } as any);
+  }
+}
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prismaClients[clientKey] = prismaInstance;

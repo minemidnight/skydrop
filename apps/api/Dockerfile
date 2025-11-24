@@ -30,15 +30,21 @@ ENV PORT=47201
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/pnpm-lock.yaml ./
-
-# Copy the built application from the 'builder' stage
-COPY --from=builder --chown=skydrop:nodejs /app/apps/api/dist ./dist
+COPY --from=builder /app/pnpm-workspace.yaml ./
 
 # Copy all workspace packages
 COPY --from=builder --chown=skydrop:nodejs /app/packages ./packages
+COPY --from=builder --chown=skydrop:nodejs /app/apps/api/package.json ./apps/api/package.json
 
-USER skydrop
+RUN pnpm install --prod
+
+# Copy the built application from the 'builder' stage
+COPY --from=builder --chown=skydrop:nodejs /app/apps/api/dist ./apps/api/dist
+
+
+
+
 
 EXPOSE 47201
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "apps/api/dist/index.js"]

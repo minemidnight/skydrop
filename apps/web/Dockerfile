@@ -45,4 +45,4 @@ USER skydrop
 EXPOSE 47200
 
 # Serve the static files using 'serve'
-CMD ["./node_modules/.bin/serve", "-s", "dist", "-l", "47200"]
+CMD ["./node_modules/.pnpm/node_modules/.bin/serve", "-s", "dist", "-l", "47200"]

@@ -298,6 +298,17 @@ export function normalizeDropzone(record: DbDropzone): Dropzone {
     hasAccommodation: record.hasAccommodation,
     hasRestaurant: record.hasRestaurant,
     hasEquipmentRental: record.hasEquipmentRental,
+    
+    // Lead Gen & Monetization
+    isClaimed: record.isClaimed,
+    claimedBy: record.claimedBy ?? null,
+    claimedAt: record.claimedAt?.toISOString() ?? null,
+    verifiedPrice: record.verifiedPrice,
+    lastPriceUpdate: record.lastPriceUpdate?.toISOString() ?? null,
+    outboundClicks: record.outboundClicks,
+    isFeatured: record.isFeatured,
+    featuredUntil: record.featuredUntil?.toISOString() ?? null,
+    
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
   };

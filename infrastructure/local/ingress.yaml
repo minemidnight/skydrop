@@ -10,7 +10,7 @@ metadata:
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
-    traefik.ingress.kubernetes.io/router.middlewares: security@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: skydrop-security@kubernetescrd
 spec:
   tls:
     - hosts:
@@ -92,7 +92,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.tls: "true"
     traefik.ingress.kubernetes.io/router.service: api@internal
     # Apply the basic authentication middleware
-    traefik.ingress.kubernetes.io/router.middlewares: dashboard-auth@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: skydrop-dashboard-auth@kubernetescrd
 spec:
   tls:
     - hosts:

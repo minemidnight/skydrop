@@ -106,6 +106,17 @@ export const dropzoneSchema = z.object({
   hasAccommodation: z.boolean(),
   hasRestaurant: z.boolean(),
   hasEquipmentRental: z.boolean(),
+  
+  // Lead Gen & Monetization
+  isClaimed: z.boolean(),
+  claimedBy: z.string().nullable(),
+  claimedAt: z.string().datetime().nullable(),
+  verifiedPrice: z.boolean(),
+  lastPriceUpdate: z.string().datetime().nullable(),
+  outboundClicks: z.number().int(),
+  isFeatured: z.boolean(),
+  featuredUntil: z.string().datetime().nullable(),
+  
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
