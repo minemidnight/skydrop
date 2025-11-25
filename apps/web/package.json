@@ -14,7 +14,7 @@
     "isbot": "5.1.32",
     "leaflet": "^1.9.4",
     "lucide-react": "0.554.0",
-    "posthog-js": "^1.297.2",
+    "posthog-js": "^1.298.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-leaflet": "5.0.0",
